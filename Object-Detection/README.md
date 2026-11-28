@@ -28,11 +28,13 @@ label changes, so a run can always be traced to the exact data it used.
 
 ## Results
 
-| Version | Selected model | Validation mAP50:95 | Test mAP50:95 | Test images |
+| Version | Selected model | Validation mAP50 / mAP50:95 | Test mAP50 / mAP50:95 | Test images |
 | --- | --- | ---: | ---: | ---: |
-| [baseline](baseline/bf938f526d2c/runs/baseline-01/RESULTS.md) | YOLO11s | 42.7% | 39.4% | 20 |
-| [v4](v4/01760a841333/runs/v4-reviewed-01/RESULTS.md) (app) | YOLO11s | 35.1% | 32.7% | 53 |
-| [v9](v9/RESULTS.md) | YOLO11s-A | 68.4% | 68.2% | 299 |
+| [baseline](baseline/bf938f526d2c/runs/baseline-01/RESULTS.md) | YOLO11s | 67.3% / 42.7% | 70.8% / 39.4% | 20 |
+| [v4](v4/01760a841333/runs/v4-reviewed-01/RESULTS.md) (in the app) | YOLO11s | 61.3% / 35.1% | 63.1% / 32.7% | 53 |
+| [v9](v9/RESULTS.md) (latest) | YOLO11s-A | 92.0% / 68.4% | **90.5% / 68.2%** | 299 |
+
+![v4 against v9 detector scores](../docs/images/detector_v4_vs_v9.png)
 
 The three datasets have different test sets, so the scores are not directly
 comparable. The v9 test set includes AI-generated scenes related to training

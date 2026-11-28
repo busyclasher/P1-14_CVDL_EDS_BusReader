@@ -396,19 +396,25 @@ DETR was still improving when training ended (lowest validation loss at epoch
 epochs, so DETR's scores here show what it reaches within the same budget as
 YOLO, not its best possible result.
 
-**Detector in the app (v4 dataset).**
+**Detector results, v4 against v9.** The same three models were trained on
+both datasets. The v9 dataset (3,030 images) raised every model's score.
 
-```mermaid
-xychart-beta
-    title "v4 validation mAP50:95 (higher is better)"
-    x-axis ["YOLO11n", "YOLO11s (selected)", "DETR-ResNet50"]
-    y-axis "mAP50:95" 0 --> 0.4
-    bar [0.3383, 0.3510, 0.1746]
-```
+<img src="docs/images/detector_v4_vs_v9.png" alt="Grouped bar charts of mAP50 and mAP50:95 for the v4 and v9 datasets. Validation mAP50 rises from 0.625 to 0.914 for YOLO11n, 0.613 to 0.922 for YOLO11s and 0.438 to 0.887 for DETR; on the held-out test the selected model rises from 0.631 (v4 YOLO11s) to 0.905 (v9 YOLO11s-A). mAP50:95 rises from 0.338 to 0.635, 0.351 to 0.639 and 0.175 to 0.543 on validation, and from 0.327 to 0.682 on the held-out test" width="100%">
 
-Held-out test (53 images): mAP50 0.631, mAP50:95 0.327, one false detection on
-12 empty images, median 26 ms per image on a CUDA GPU.
-[Full results](Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md).
+| Model | v4: mAP50 / mAP50:95 | v9: mAP50 / mAP50:95 |
+| --- | ---: | ---: |
+| YOLO11n (validation) | 0.625 / 0.338 | 0.914 / 0.635 |
+| YOLO11s (validation) | 0.613 / 0.351 | 0.922 / 0.639 |
+| DETR-ResNet50 (validation) | 0.438 / 0.175 | 0.887 / 0.543 |
+| **Selected model, held-out test** | YOLO11s: 0.631 / 0.327 (53 real photos) | **YOLO11s-A: 0.905 / 0.682** (299 images) |
+
+The v9 validation rows are the baselines without augmentation. With gentle
+augmentation (strategy A, below) YOLO11s reached 0.920 / 0.684 on validation
+and was selected. The app currently runs the v4 YOLO11s (one false detection on
+12 empty test images, median 26 ms per image on a CUDA GPU). The chart is drawn
+by `scripts/plot_detector_comparison.py`.
+[v4 results](Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md),
+[v9 results](Object-Detection/v9/RESULTS.md).
 
 **Training behaviour.** The curves below come from each run's `results.csv`
 (Ultralytics' own validation pass during training, so the v9 values differ
@@ -456,11 +462,11 @@ strategies were tested on top of each YOLO baseline:
 
 | Model | Baseline | A: gentle augmentation | B: localisation |
 | --- | ---: | ---: | ---: |
-| YOLO11n | 63.5% | 66.8% | 67.4% |
-| YOLO11s | 63.9% | **68.4% (selected)** | 65.3% |
-| DETR-ResNet50 | 54.3% | not run | not run |
+| YOLO11n | 91.4% / 63.5% | 91.7% / 66.8% | 91.9% / 67.4% |
+| YOLO11s | 92.2% / 63.9% | **92.0% / 68.4% (selected)** | 93.1% / 65.3% |
+| DETR-ResNet50 | 88.7% / 54.3% | not run | not run |
 
-*Validation mAP50:95, 294 images.*
+*Validation mAP50 / mAP50:95, 294 images. Selection used mAP50:95.*
 
 Both strategies raised mAP50:95 for both model sizes. YOLO11s-A scored
 **90.5% mAP50 and 68.2% mAP50:95** on the 299-image held-out test. This test

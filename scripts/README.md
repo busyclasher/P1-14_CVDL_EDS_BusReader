@@ -241,6 +241,7 @@ and [training handoff](../docs/archive/data_preparation/TRAINING_READINESS.md).
 | Script | Purpose |
 | --- | --- |
 | `export_optimised_detector.py` | Export the app's YOLO11s to ONNX and OpenVINO (FP32, INT8) and compare speed and boxes with PyTorch ([results](../Object-Detection/optimisation/README.md)) |
+| `plot_detector_comparison.py` | Draw the v4 against v9 detector chart (`docs/images/detector_v4_vs_v9.png`) from the values in the v4 and v9 results files |
 | `prepare_container_context.py` | Build the Docker context for the base image ([hosting](../docs/HOSTING.md)) |
 | `prepare_torchserve_context.py` | Package the detector as a TorchServe model archive; `--onnx` packages the ONNX export |
 | `capture_ui_evidence.cjs` | Screenshots of every page and an axe accessibility audit (app must be running) |

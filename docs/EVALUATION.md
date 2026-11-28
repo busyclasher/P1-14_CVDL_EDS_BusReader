@@ -11,7 +11,7 @@ OCR results under [`OCR/`](../OCR/README.md), and whole-system results
 | --- | --- | --- | --- |
 | Detection, latest model (v9, 7 models) | [RESULTS.md](../Object-Detection/v9/RESULTS.md) | 299 test images | mAP50 90.5%, mAP50:95 68.2% (YOLO11s-A) |
 | Detection, model in the app (v4 YOLO11s) | [RESULTS.md](../Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md) | 53 test images | mAP50 63.1%, mAP50:95 32.7% |
-| Detection, first baseline (2026-10-30 export) | [RESULTS.md](../Object-Detection/baseline/bf938f526d2c/runs/baseline-01/RESULTS.md) | 20 test images | mAP50:95 39.4% (YOLO11s) |
+| Detection, first baseline (2026-10-30 export) | [RESULTS.md](../Object-Detection/baseline/bf938f526d2c/runs/baseline-01/RESULTS.md) | 20 test images | mAP50 70.8%, mAP50:95 39.4% (YOLO11s) |
 | Detection, optimised exports (ONNX, OpenVINO) | [README.md](../Object-Detection/optimisation/README.md) | 44 sample photos | CPU latency and agreement with PyTorch |
 | OCR, three models before and after fine-tuning | [OCR_RESULTS.md](../OCR/OCR_RESULTS.md), raw predictions: [run index](../OCR/runs/README.md) | 45 test crops, 130 validation crops | CER, WER, exact match |
 | OCR, real + synthetic training | [OCR_RESULTS_SYNTHETIC.md](../OCR/OCR_RESULTS_SYNTHETIC.md) | Same crops | CER, WER, exact match |
@@ -40,6 +40,7 @@ OCR results under [`OCR/`](../OCR/README.md), and whole-system results
 ## Tools
 
 - `scripts/evaluate_detector.py`: detector mAP with the Ultralytics validation API.
+- `scripts/plot_detector_comparison.py`: v4 against v9 detector chart in the README.
 - `scripts/score_ocr_crops.py` and `backend/app/evaluation/crop_scoring.py`:
   CER, WER and exact match on saved OCR predictions
   ([method](archive/ocr/OCR_CROP_SCORING.md)).
