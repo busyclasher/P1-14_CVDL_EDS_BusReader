@@ -17,8 +17,10 @@ first visit after a quiet period loads more slowly while the container starts.
 - **Whole app on 53 real test photos:** the correct service number for 17 of 22
   legible signs and the correct destination for 10 of 16, with 1 wrong of each;
   nothing announced on the 12 photos without a sign.
-- **Detector (YOLO11s):** test mAP50 63.1%, mAP50:95 32.7% on real photos; the
-  OpenVINO export runs 6 times faster on a CPU.
+- **Detector (YOLO11s):** the latest model (v9, trained on 3,030 images)
+  scores test mAP50 90.5% and mAP50:95 68.2% on a test set of real and
+  generated images. The app currently runs the earlier v4 model (63.1% and
+  32.7% on real photos). The OpenVINO export runs 6 times faster on a CPU.
 - **OCR (fine-tuned PaddleOCR):** exact match on test crops rose from 64.4% to
   82.2% after fine-tuning.
 - **Speed:** 357 ms per frame on a laptop CPU, 536 ms through the Azure
@@ -793,8 +795,8 @@ No study with visually impaired users has been run yet (see
 
 | Stage | Test result | Source |
 | --- | --- | --- |
-| Detection, app model (v4 YOLO11s) | mAP50 0.631, mAP50:95 0.327 (53 images) | [RESULTS.md](Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md) |
-| Detection, latest experiment (v9 YOLO11s-A) | mAP50 0.905, mAP50:95 0.682 (299 images)\*\* | [RESULTS.md](Object-Detection/v9/RESULTS.md) |
+| Detection, latest model (v9 YOLO11s-A) | mAP50 0.905, mAP50:95 0.682 (299 images)\*\* | [RESULTS.md](Object-Detection/v9/RESULTS.md) |
+| Detection, model in the app (v4 YOLO11s) | mAP50 0.631, mAP50:95 0.327 (53 images) | [RESULTS.md](Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md) |
 | OCR (fine-tuned PaddleOCR) | Exact match 64.4% → 82.2%, CER 11.6% → 8.2% (45 crops)\* | [OCR_RESULTS.md](OCR/OCR_RESULTS.md) |
 | **Whole app on real test photos** (detector + OCR + matching) | Services 17 of 22 correct, 1 wrong; destinations 10 of 16 correct, 1 wrong; 0 announcements on 12 photos without a sign\* | [end_to_end/RESULTS.md](evaluation/end_to_end/RESULTS.md) |
 | Reference matching (labelled sign boxes) | Destinations 68.8% → 93.8% correct, 0 wrong (16 displays)\* | [REFERENCE_MATCHING_RESULTS.md](evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) |
