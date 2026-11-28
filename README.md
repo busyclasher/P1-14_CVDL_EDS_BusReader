@@ -53,9 +53,17 @@ git clone https://github.com/busyclasher/P1-14_CVDL_EDS_BusReader.git
 cd P1-14_CVDL_EDS_BusReader
 ```
 
-The selected detector checkpoint (YOLO11s, 18 MB) and the fine-tuned PaddleOCR
-weights are included in the repository. Both are checked against a SHA-256
-hash at start-up.
+The app's detector checkpoint (v4 YOLO11s, 18 MB) and the fine-tuned PaddleOCR
+weights are included as normal files. Both are checked against a SHA-256 hash
+at start-up.
+
+The v4 archive and v9 detector experiment checkpoints (about 925 MB) are stored
+with [Git LFS](https://git-lfs.com). The app doesn't need them. To clone
+without downloading them:
+
+```sh
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/busyclasher/P1-14_CVDL_EDS_BusReader.git
+```
 
 ### Step 2: Set up the app environment
 
@@ -179,20 +187,30 @@ flowchart LR
     SP --> AN["Auto-annotate<br/>then review every image"]
     AN --> AU["Audit labels<br/>and overlap"]
     AU --> AG["Augment<br/>training set only"]
-    AG --> DS[("Reviewed dataset<br/>735 · 53 · 53")]
+    AG --> DS[("Detector datasets<br/>v4 · v9")]
 ```
 
 Each image is labelled with four box classes: **EDS panel**, **service
 number**, **route / landmark** and **destination**. Validation and test images
-are never augmented. Sign-free images (147 train, 10 validation, 12 test) teach
-the detector when to find nothing.
+are never augmented. Sign-free images teach the detector when to find nothing.
+
+Two dataset versions were used:
+
+| Version | Train | Validation | Test | Sign-free (train / val / test) | Used for |
+| --- | ---: | ---: | ---: | --- | --- |
+| **v4**, reviewed | 735 | 53 | 53 | 147 / 10 / 12 | The detector the app runs today |
+| **v9**, source-isolated | 6,858 | 294 | 299 | 579 / 20 / 20 | The latest detector experiment |
+
+v9 is about nine times larger. Its splits keep every image from the same
+source in one split, so near-duplicates can't leak between training and test.
+Human review of the v9 labels is still open.
 
 ```mermaid
 xychart-beta
-    title "Reviewed dataset (images)"
-    x-axis ["Train", "Validation", "Test"]
-    y-axis "Images" 0 --> 800
-    bar [735, 53, 53]
+    title "Training images per dataset version"
+    x-axis ["v4 train", "v9 train"]
+    y-axis "Images" 0 --> 7000
+    bar [735, 6858]
 ```
 
 <details>
@@ -228,20 +246,46 @@ Details: [scripts/README.md](scripts/README.md),
 
 ### 3.3 Detection
 
-YOLO11n, YOLO11s and DETR-ResNet50 were trained on the same dataset (640 px,
-batch 4, up to 60 epochs). **YOLO11s** was selected for the highest validation
-mAP50:95 and zero false alarms on sign-free validation images.
+Each dataset version had its own comparison. In both, the model was chosen on
+validation mAP50:95 and tested once on the held-out test set.
+
+**v4 (the detector the app runs).** YOLO11n, YOLO11s and DETR-ResNet50 were
+trained on the same dataset (640 px, batch 4, up to 60 epochs). **YOLO11s**
+was selected for the highest validation mAP50:95 and zero false alarms on
+sign-free validation images.
 
 ```mermaid
 xychart-beta
-    title "Validation mAP50:95 (higher is better)"
+    title "v4: validation mAP50:95 (higher is better)"
     x-axis ["YOLO11n", "YOLO11s (selected)", "DETR-ResNet50"]
     y-axis "mAP50:95" 0 --> 0.4
     bar [0.3383, 0.3510, 0.1746]
 ```
 
-On the held-out test set, YOLO11s scored **mAP50 0.631** and **mAP50:95
+On the v4 test set (53 images), YOLO11s scored **mAP50 0.631** and **mAP50:95
 0.327**. The app uses confidence 0.50 and NMS 0.70.
+
+**v9 (latest experiment).** The same three baselines were retrained on v9
+(batch 32, up to 60 epochs, patience 15). Four YOLO variants then tested two
+tuning ideas: **A, gentle augmentation** (small brightness, shift and scale
+changes at 640 px) and **B, localisation** (800 px input, box-loss weight 8.5
+instead of 7.5). **YOLO11s-A** was selected.
+
+```mermaid
+xychart-beta
+    title "v9: validation mAP50:95 (%)"
+    x-axis ["11n", "11s", "DETR", "11n-A", "11n-B", "11s-A (selected)", "11s-B"]
+    y-axis "mAP50:95 (%)" 0 --> 80
+    bar [63.5, 63.9, 54.3, 66.8, 67.4, 68.4, 65.3]
+```
+
+On the v9 test set (299 images), YOLO11s-A scored **mAP50 90.5%** and
+**mAP50:95 68.2%**, at a median 16.3 ms per image on a CUDA laptop GPU. The
+v9 and v4 test sets are different, so the scores aren't directly comparable.
+The app still runs v4; v9 isn't connected to the app yet.
+
+Results: [v4](evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md) ·
+[v9](Object-Detection-v9/RESULTS.md) · [v4 archive](Object-Detection-v4/README.md).
 
 ### 3.4 OCR (reading the text)
 
@@ -345,7 +389,8 @@ for example "Sign cut off on the left. Turn slightly left."
 
 | Stage | Test result | Source |
 | --- | --- | --- |
-| Detection (YOLO11s) | mAP50 0.631, mAP50:95 0.327 (53 images) | [RESULTS.md](evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md) |
+| Detection, v4 YOLO11s (in the app) | mAP50 0.631, mAP50:95 0.327 (53 images) | [v4 RESULTS.md](evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md) |
+| Detection, v9 YOLO11s-A (experiment) | mAP50 90.5%, mAP50:95 68.2% (299 images) | [v9 RESULTS.md](Object-Detection-v9/RESULTS.md) |
 | OCR (fine-tuned PaddleOCR) | Exact match 64.4% → 82.2%, CER 11.6% → 8.2% (45 crops) | [OCR_RESULTS.md](evaluation/OCR_RESULTS.md) |
 | Reference matching | Destinations 68.8% → 93.8% correct (16 displays) | [REFERENCE_MATCHING_RESULTS.md](evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) |
 | Speech wording | Destinations heard exactly 20.4% → 62.2% | [evaluation/tts](evaluation/tts/README.md) |
@@ -387,7 +432,11 @@ scripts/            Setup, launch, data preparation, evaluation
 colab/ocr_finetune/ OCR fine-tuning notebooks and training scripts
 models/             Fine-tuned and pretrained PaddleOCR weights
 data/               Reference route table, samples, dataset manifests
-evaluation/         Detector runs, OCR scores, matching, speech and latency results
+evaluation/         v4 detector run (used by the app), OCR, matching, speech, latency
+Object-Detection-v9/  v9 detector experiment: 7 runs, results, checkpoints (LFS)
+Object-Detection-v4/  Archive of the v4 detector results and OCR handoff (LFS)
+YOLO_Weights/       Backup copies of the v4 and v9 YOLO checkpoints (LFS)
+notebooks/          Detector benchmark and data visual checks
 tests/              Backend, frontend and browser tests
 docs/               Detailed documentation
 ```
@@ -419,7 +468,7 @@ npm run test:browser   # needs Google Chrome and the server running
 | Topic | Document |
 | --- | --- |
 | Data preparation | [docs/data_preparation](docs/data_preparation/README.md), [annotation guide](docs/annotation/guide.md) |
-| Detection | [Run results](evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md), [deployment](docs/OBJECT_DETECTION_DEPLOYMENT.md) |
+| Detection | [v4 results](evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md), [v9 results](Object-Detection-v9/RESULTS.md), [benchmark notebook](notebooks/object_detection_benchmark.ipynb), [deployment](docs/OBJECT_DETECTION_DEPLOYMENT.md) |
 | OCR | [OCR overview](docs/OCR_README.md), [results](evaluation/OCR_RESULTS.md), [fine-tuning](colab/ocr_finetune/README.md) |
 | Reference matching | [Rules and settings](docs/REFERENCE_MATCHING.md), [results](evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) |
 | Speech | [Wording evaluation](evaluation/tts/README.md) |
