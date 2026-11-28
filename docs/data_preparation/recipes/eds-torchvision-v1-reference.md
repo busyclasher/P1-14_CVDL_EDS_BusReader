@@ -21,8 +21,8 @@ The current `splits/` already contains images; use it as the annotation input.
 
 `scripts/02_auto_annotate.py` uses a local Autodistill Grounding DINO adapter.
 It plans by default; `--run` explicitly downloads weights and generates proposals.
-See the [annotation README](../annotation/README.md) and
-[annotation guide](../annotation/guide.md) for scope and classes.
+See the [annotation README](../../annotation/README.md) and
+[annotation guide](../../annotation/guide.md) for scope and classes.
 
 Draft output stays under `experiments/eds_autodistill/outputs/<run>/`, with plain
 images and COCO JSON separate from rendered overlays. It never writes accepted
