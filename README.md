@@ -12,6 +12,20 @@ project repository, [waiyan0x/CVDL-P1-14](https://github.com/waiyan0x/CVDL-P1-14
 [6.2](#62-cloud-torchserve-on-azure)). The app scales to zero when idle, so the
 first visit after a quiet period loads more slowly while the container starts.
 
+**Results at a glance** (details and caveats in [section 8](#8-results)):
+
+- **Whole app on 53 real test photos:** the correct service number for 17 of 22
+  legible signs and the correct destination for 10 of 16, with 1 wrong of each;
+  nothing announced on the 12 photos without a sign.
+- **Detector (YOLO11s):** test mAP50 63.1%, mAP50:95 32.7% on real photos; the
+  OpenVINO export runs 6 times faster on a CPU.
+- **OCR (fine-tuned PaddleOCR):** exact match on test crops rose from 64.4% to
+  82.2% after fine-tuning.
+- **Speed:** 357 ms per frame on a laptop CPU, 536 ms through the Azure
+  deployment, including the network.
+- The OCR model and the matching cutoff were chosen with the test data in view,
+  so the OCR and whole-app figures are not untouched estimates.
+
 ```mermaid
 flowchart LR
     A["Camera frame<br/>or photo"] --> B["Detect sign and fields<br/>YOLO11s"]
@@ -290,7 +304,8 @@ Details: [OCR/README.md](OCR/README.md).
 ### 4.3 Route reference table
 
 `data/bus_information.csv` lists each service's origin and destination. It was
-cleaned without adding services: 2 duplicate rows dropped, 1 spelling fixed,
+web-scraped from Wikipedia's [List of bus routes in Singapore](https://en.wikipedia.org/wiki/List_of_bus_routes_in_Singapore) and added to
+the project on 6 October 2026. It was cleaned without adding services: 2 duplicate rows dropped, 1 spelling fixed,
 spaces and letter case tidied ([data/reference/README.md](data/reference/README.md)).
 An abbreviation list (`AVE` → `AVENUE`, `INT` → `INTERCHANGE`, ...) maps sign
 text and table names to the same form before comparison.
@@ -392,6 +407,42 @@ xychart-beta
 Held-out test (53 images): mAP50 0.631, mAP50:95 0.327, one false detection on
 12 empty images, median 26 ms per image on a CUDA GPU.
 [Full results](Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md).
+
+**Training behaviour.** The curves below come from each run's `results.csv`
+(Ultralytics' own validation pass during training, so the v9 values differ
+slightly from the common benchmark in the table further down).
+
+<img src="docs/images/detector_training_curves.png" alt="Three line charts: v4 YOLO11s training box loss falls to 0.16 while validation box loss stays near 1.36 from epoch 20; v4 validation mAP50:95 rises slowly to 0.427 at epoch 51; on v9, YOLO11s without augmentation swings between 0.56 and 0.69 and stops at epoch 23, while gentle augmentation climbs steadily to 0.75 and stops at epoch 47" width="100%">
+
+- On v4, training loss keeps falling while validation loss levels off after
+  about 20 epochs: with 735 training images the model starts to memorise
+  them. Validation mAP still rises slowly to its best at epoch 51, and early
+  stopping keeps that checkpoint rather than the last one.
+- On v9 without augmentation, validation mAP swings widely and training stops at
+  epoch 23. Gentle augmentation makes it rise steadily for longer and end
+  higher, which is why strategy A was selected.
+
+**Where the detector fails.** At the app's settings (confidence 0.50, NMS 0.70),
+the v4 detector found 131 of the 221 labelled validation boxes, made 29 false
+detections and missed 90; it made no detection on the 10 validation images
+without a sign. A review of the 12 hardest validation images found three main
+causes ([full review](Object-Detection/v4/01760a841333/runs/v4-reviewed-01/validation_review/REVIEW.md)):
+
+| Small, distant signs are missed | Night side view: nothing detected |
+| --- | --- |
+| <img src="Object-Detection/v4/01760a841333/runs/v4-reviewed-01/validation_review/overlays/case_01.jpg" alt="Wet road with several buses; only the nearest bus's sign has detected boxes, the three distant buses' signs have labelled boxes but no detections" width="420"> | <img src="Object-Detection/v4/01760a841333/runs/v4-reviewed-01/validation_review/overlays/case_03.jpg" alt="Bus at night seen from the side; its front and side signs have labelled boxes but no detections" width="420"> |
+
+Orange boxes are the labels (`GT`), green boxes are detections (`P`).
+
+1. **Small, distant signs:** those 12 images hold 55 of the 90 misses and 67
+   labelled boxes smaller than 0.25% of the image area.
+2. **Oblique side views, especially at night:** the text is compressed and
+   often over-exposed.
+3. **Nested route and destination lines:** 13 unmatched boxes were possible
+   confusions between the route and destination classes.
+
+The v9 experiment (about nine times more training images) and strategy B
+(larger input for small boxes) both target these causes.
 
 **Training-strategy experiments (v9 dataset).** With the larger v9 dataset, two
 strategies were tested on top of each YOLO baseline:
@@ -557,7 +608,7 @@ flowchart TD
 Why these rules: a full match is already confirmed against the route table, so
 it is spoken at once. A partial match waits for a second frame that agrees, so a
 single misread frame does not trigger speech; this costs one extra frame, about
-0.4 s at the measured 2.8 frames per second. The 3 s gap stops two buses being
+0.4 s on a laptop and 0.5 s in the cloud at the measured frame rates. The 3 s gap stops two buses being
 read back to back. The 3 s value was set by the team and has not been tested
 with users.
 
@@ -586,26 +637,39 @@ xychart-beta
 
 ### 6.1 Local
 
-The app runs on a laptop with the steps in [section 2](#2-run-the-app). Speed on
-an Apple M1 CPU, through the running app (45 sample photos, 3 repeats):
+The app runs on a laptop with the steps in [section 2](#2-run-the-app). Speed was
+measured the same way on the laptop and on the cloud deployment
+([6.2](#62-cloud-torchserve-on-azure)): 45 sample photos, each sent 3 times
+through the running app, with PaddleOCR (`evaluation/latency/run_latency.py`).
+Times are median / p95 in milliseconds.
 
-| Measure | Median | p95 |
+| Measure | Local: Apple M1 CPU, PyTorch | Cloud: Azure, TorchServe, from a laptop in Singapore |
 | --- | ---: | ---: |
-| Whole request (upload to result) | 357 ms | 713 ms |
-| Detection | 96 ms | 169 ms |
-| OCR | 224 ms | 547 ms |
-| Matching | 0.5 ms | 1.2 ms |
+| Whole request, upload to result | 357 / 713 | 536 / 771 |
+| Server processing | 354 / 709 | 436 / 674 |
+| Detection | 96 / 169 | 193 / 305 |
+| OCR | 224 / 547 | 205 / 465 |
+| Matching | 0.5 / 1.2 | 0.9 / 1.8 |
+| Sustained rate | 2.8 frames/s | 1.9 frames/s |
+
+In the cloud, the network adds about 100 ms per request. The cloud serves the
+same SHA-256-verified PyTorch checkpoint through TorchServe. The ONNX export can
+be packaged for TorchServe with `scripts/prepare_torchserve_context.py --onnx`,
+and the OpenVINO export runs the same model 6 times faster on a CPU
+([6.3](#63-optimised-detector-openvino-and-onnx)).
+Raw timings: [local](evaluation/latency/latency.json),
+[cloud](evaluation/latency/latency_azure.json).
 
 ```mermaid
 xychart-beta
-    title "Median time per frame by signs in view (ms)"
+    title "Laptop: median time per frame by signs in view (ms)"
     x-axis ["0 signs", "1 sign", "2+ signs"]
     y-axis "Milliseconds" 0 --> 500
     bar [75.3, 324.8, 476.1]
 ```
 
-OCR takes about two-thirds of the time and grows with the number of signs.
-Sustained rate: 2.8 frames per second. [Raw timings](evaluation/latency/latency.json).
+On the laptop, OCR takes about two-thirds of the time and grows with the
+number of signs.
 
 ### 6.2 Cloud (TorchServe on Azure)
 
@@ -732,12 +796,24 @@ No study with visually impaired users has been run yet (see
 | Detection, app model (v4 YOLO11s) | mAP50 0.631, mAP50:95 0.327 (53 images) | [RESULTS.md](Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md) |
 | Detection, latest experiment (v9 YOLO11s-A) | mAP50 0.905, mAP50:95 0.682 (299 images)\*\* | [RESULTS.md](Object-Detection/v9/RESULTS.md) |
 | OCR (fine-tuned PaddleOCR) | Exact match 64.4% → 82.2%, CER 11.6% → 8.2% (45 crops)\* | [OCR_RESULTS.md](OCR/OCR_RESULTS.md) |
-| Reference matching | Destinations 68.8% → 93.8% correct, 0 wrong (16 displays)\* | [REFERENCE_MATCHING_RESULTS.md](evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) |
+| **Whole app on real test photos** (detector + OCR + matching) | Services 17 of 22 correct, 1 wrong; destinations 10 of 16 correct, 1 wrong; 0 announcements on 12 photos without a sign\* | [end_to_end/RESULTS.md](evaluation/end_to_end/RESULTS.md) |
+| Reference matching (labelled sign boxes) | Destinations 68.8% → 93.8% correct, 0 wrong (16 displays)\* | [REFERENCE_MATCHING_RESULTS.md](evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) |
 | Speech wording | Destinations heard exactly 20.4% → 62.2% (Whisper) | [evaluation/tts](evaluation/tts/README.md) |
-| Speed (Apple M1, CPU) | Median 357 ms per frame, p95 713 ms (135 requests) | [latency.json](evaluation/latency/latency.json) |
+| Speed, local (Apple M1, CPU) | Median 357 ms per frame, p95 713 ms (135 requests) | [latency.json](evaluation/latency/latency.json) |
+| Speed, cloud (Azure, TorchServe) | Median 536 ms per frame including network, p95 771 ms (135 requests) | [latency_azure.json](evaluation/latency/latency_azure.json) |
 
 \* The OCR model and the matching cutoff were chosen with the test data in view,
-so these two figures are not independent estimates.
+so these figures are not independent estimates.
+
+**Whole app against the stage results.** With the sign boxes drawn by people,
+matching confirms 22 of 22 service numbers and 15 of 16 destinations. Through
+the whole app, with the detector's own boxes, it is 17 of 22 and 10 of 16: the
+detector missed 12 of the 53 signs, and its boxes give OCR slightly different
+text. Detection therefore offers the largest gain, which the v9 experiment
+targets. Two partial readings ("98" from a 983 sign, "5" from a partly hidden
+75) matched other real services as partial matches; on the Live page a partial
+match is only spoken after two frames in a row agree.
+[Details](evaluation/end_to_end/RESULTS.md).
 
 \*\* The v9 test set mixes real and AI-generated images, and other versions of
 some generated test scenes are in training, so this figure is likely optimistic.
@@ -802,8 +878,12 @@ reference list it could read:
 - v9 adds AI-generated images. Its test split shares generated scenes with
   training, and its scores are not separated into real and generated images.
 - The 40-image benchmark used to set the matching cutoff is AI-generated.
-- Test sets are small for OCR (45 crops) and matching (16 destinations).
+- Test sets are small for OCR (45 crops), matching (16 destinations) and the
+  whole-app test (22 scorable service numbers, 16 destinations).
 - The OCR model and matching cutoff were chosen with test data in view.
+- The route table comes from Wikipedia, which is edited by volunteers, so it can
+  lag behind route changes; some services seen on real signs (for example 147E,
+  74E, 350) are missing and are reported as "unable to detect".
 - The route table has no road names and no travel direction, so route text is
   shown but not checked, and a matched destination may be either end of the
   route.
@@ -896,5 +976,6 @@ CharmTzy, which appears on older commits.
 - ONNX Runtime. https://onnxruntime.ai
 - Intel, *OpenVINO toolkit*. https://docs.openvino.ai
 - RapidFuzz. https://github.com/rapidfuzz/RapidFuzz
+- Wikipedia, "List of bus routes in Singapore" (source of the route table). https://en.wikipedia.org/wiki/List_of_bus_routes_in_Singapore
 - A. Radford et al., "Robust Speech Recognition via Large-Scale Weak Supervision" (Whisper), 2022.
 - ElevenLabs text-to-speech API. https://elevenlabs.io

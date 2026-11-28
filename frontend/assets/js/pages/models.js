@@ -6,7 +6,7 @@ import {facts, list, section, table} from '../components/research.js';
 
 const container = document.getElementById('models');
 const speech = initModelsWalkthrough();
-const sources = 'https://github.com/waiyan0x/CVDL-P1-14/blob/1491f19bfa05270349d85c54a282f5bf1c636f31/';
+const sources = 'https://github.com/busyclasher/P1-14_CVDL_EDS_BusReader/blob/main/';
 const benchmarks = [
   ['Detection', '0.327 mAP@50–95', 'YOLO11s on 53 held-out bus photos with annotated sign regions.',
     'Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md#final-held-out-test'],

@@ -1,0 +1,179 @@
+{
+  "photos": "test (53 photos)",
+  "photo_sha256": {
+    "09202387-00ec58da-983_jpg.rf.8847a61058533e354ff449e409e54c07.jpg": "927d5791a4744d5369fde44000fb84699231528d6186d725c78c169f4c44037f",
+    "0c7ddfa8-27d65774-133_jpg.rf.b59df7caf115c9f87e29064c06a2a428.jpg": "ff60223a66a1199273b93ca8d682033cc7f7adf5dac75b7746d14668d96ce31c",
+    "24bc5bfc-bus_18_jpg.rf.bf4b1bd932238f28e6abe60fb3f9b9b1.jpg": "a7d6034b87470e22d6d59d1e94aeda715717c6a12a64bf8223b11c378d3ddec5",
+    "304f55d6__d7e6805c-1455_jpg.rf.66039c2b6ceebaec3f95b00ba9845c1c.jpg": "1f11da8eb12645028c37ac75096139f0b1b190838f4b76507039e309d4558991",
+    "4d6bc22f__6538cf90-752_jpg.rf.9ab3603c7dd4901b2df559fb5603b561.jpg": "ce741da8b089020dfd5c66a9b72771fe0e7d4b7c885fc91e6c4e7d5e58fa9d8e",
+    "53a1eb77__3e5a9871-644_jpg.rf.f4099beabac8ab1f40a347ce2e845c86.jpg": "cae5302c26bef4d2d3ec0523a0a2b2a4a25fdb1d3bff54b4e05ac7e5daef8487",
+    "73868380-bus_6_jpg.rf.dc7181502b47031c39259fc85aa421f7.jpg": "e28f1110fbf1c479e6bed347ff6248c91cba2e6c058513e3256e174f8145620d",
+    "86406228__82dccf57-1453_jpg.rf.42a18f234c1b612478e10d649a80cbe5.jpg": "7e7161fa0ab80b8e845a11f468231928acc0b85299ccdc1ce13f1ff1132f9409",
+    "IMAGE_2026-10-23_21_55_15_jpg.rf.c10c50d17372d129eb54404b81fa049d.jpg": "1fe6fcda5b3547363257c254a0c95efb6ef024ffbaad9775718d1cb9f5e744fa",
+    "IMAGE_2026-10-23_21_55_51_jpg.rf.656028c6ad6b2fa5bc26db5c1f735599.jpg": "48b6c0f368ac87e6849b274ac0a5e5fe4d2582e4d101d91bfbd21b2c4524b4ea",
+    "IMAGE_2026-10-23_21_56_04_jpg.rf.7606c1d0b36ef0d91dbf5444075494a2.jpg": "da7c3169212a3cff1b2ab5bfee42cfbcbc7466b9405ee5366ac54d0485300438",
+    "IMAGE_2026-10-23_22_04_04_jpg.rf.0cb9ed676b55ae03ba0719f27edc5177.jpg": "81f60492ca664090e0e7340be5499fb150c410ec345c196f3dd5b817bc86cc1d",
+    "IMAGE_2026-10-29_10_21_23_jpg.rf.cdb43272bc4a98e7e25eeabc310d8455.jpg": "0a9cc570dcd0d8aefddb00400592dfbb39f36cf5e5fd662315eaed64175cf178",
+    "IMG20261022115750_jpg.rf.721cd351e7f1e46ce65c1ad87a0aecfd.jpg": "69742c882c9e961f435465864780e917936a8599b3c1bb7b208e0f0cfe5b5d82",
+    "IMG20261024203759_jpg.rf.e08d9d993a2fccc04d5a0b681f10aabc.jpg": "276e7df573c8233d0a338b0658e98ef8b9af72f8462462b9a1e276191894a066",
+    "IMG20261024204233_jpg.rf.6390dfe378a6a84cdb052d25c8a342b3.jpg": "edea26cf9cc4b4fe420a3e83f2335dc70e9c662be76ef8e574e01e3e1c85308d",
+    "IMG20261024204414_jpg.rf.77dd1ec648171073ad8e11e874791eef.jpg": "05f337e3640e384e3af27470c739a6a65440b13af499a0866827f90c8fa6d251",
+    "IMG20261025142523_01_jpg.rf.be800713d4b4bc6dc0411aab200bee43.jpg": "594f6578883ee648f0ef458f11da092aec13a808d5bff2c6e439f8971a6fb56f",
+    "IMG20261026182637_jpg.rf.dd8141a743d3e1bb2a61c8d041d13d3c.jpg": "abef1bbf9c3b07c9fd084359dd15bfeecf2b3aff7860fb717d0172b9d483cdd2",
+    "IMG20261026182821_jpg.rf.ae7197cdd06834e3cfb40fa9b51269d5.jpg": "74b67637267ec704a31c3e8fa2f653b4fe75b9d2d424551726716946440d9c9f",
+    "IMG_20261024_204126_jpg.rf.a3f395b2d0fcc0f49e3e802261ec7347.jpg": "f0982d40cfa1e0bdf56e4b23da8ad672487608880bcb90f00e290497a9035603",
+    "Screenshot_2026-10-24-20-30-34-90_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.bd0bf512775273fda16f4b1cda6d4879.jpg": "4ce6d12fa14b3dfa04c27d2a61f2da7de5ba3abce1dce8b0925b14b5ff4e16ce",
+    "Screenshot_2026-10-24-20-31-06-82_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.8d7a5b4e85080614096a4f77268fca21.jpg": "324c18f20814775fd2d62cd865fdf4f2cfca612fd63f03ce1acc4c7485fa4cc5",
+    "Screenshot_2026-10-24-20-32-06-12_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.7092723349a764880415d7fe89394ff8.jpg": "e6d905b81c12a9ef0bf761a1b6a823eaf2d509d63dc36b4fc04878aca0f92dd7",
+    "Screenshot_2026-10-24-20-33-28-57_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.005537f711e5ec46a8eb6a2888b80468.jpg": "4aef4721527038a1c21cbe269d59778571210953cc4f2211b1303de0f65e60a9",
+    "Screenshot_2026-10-24-20-35-06-01_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.5db0e9a510d9668a9862e984b936dddc.jpg": "1361bf7351d85043db0e5bde77b9a3d61b3c2a5c321b7b1f7454a072533bb496",
+    "Screenshot_2026-11-01-21-16-35-06_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.b99edfe6dda03197600fca065dcc9fde.jpg": "d118226428434ecc2b508c8dfd57a3206507b690b82efdc11aac2fc79860f6dc",
+    "Screenshot_2026-11-01-21-16-47-84_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.4b870484c4398bfd943ca6b55bc71586.jpg": "be3ac19a71518709d300ac52a4261f84aab49f552b7da71385579063299019fd",
+    "Screenshot_2026-11-01-21-17-56-47_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.e9c579ba05307d8e14852044354764e4.jpg": "c3d7ad88d2f09da52d5e6b3f65912b7c5d08c4418c7907cb68cdb894b664de59",
+    "Screenshot_2026-11-01-21-24-08-71_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.62573bbaf7d64f014f2ed5e75583611c.jpg": "d15be5fb0fad880c0259e90b222c16a6ecbfb6b1f8499e89c59dd52aa7196545",
+    "Screenshot_2026-11-01-21-24-10-43_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.bcee8e6415f0f2bb40e95997a9546b27.jpg": "50099bcb329e16dc52411beb6aef2588a4007daebd75d7bea48311cc80f66a3f",
+    "Screenshot_2026-11-01-21-24-33-95_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.fbdcffbeed435f37a8f58e2cde406087.jpg": "ab45aa656acfc10d8cb5523b6beb3a95bcbdfd3fa499e5c8c5210813ddb3f67d",
+    "Screenshot_2026-11-01-21-25-24-56_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.23582e78a1cb726f5f2d40bd5f16aef7.jpg": "d75aeb4d7e101bf1028a9a1db9bf93cab780098de2b86d999bb9fb027c483f49",
+    "Screenshot_2026-11-01-21-30-16-21_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.a6b34d798cc217162d72513d8240ffc1.jpg": "1a60662eafd5d7bc995ae269516579aada249ee9a6278686483171da89d4b733",
+    "Screenshot_2026-11-01-21-34-09-88_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.73f17364b67b018868d035b4cdb82556.jpg": "e7c1369d1747ea9a760e500bd7ab567ef8df196003eaedb52f0c9aeb10ed7e33",
+    "Screenshot_2026-11-01-21-35-39-11_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.477a0a1ab0c51f988b4d9f81898b066a.jpg": "db96ddd3e7ace9e2299231e20762b908b02aca083fc33f157a195b22f6f6a1ff",
+    "Screenshot_2026-11-01-21-35-41-73_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.aaa106744fd648c96908e940d500c5e9.jpg": "2106c128158a0fdc60c07c0535dee0c8425e4fcebe054f008c58af9674cf25c3",
+    "Screenshot_2026-11-01-21-35-53-13_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.e7061d0904e34a1c91701636a72da610.jpg": "ad44403fdf64fdf074481552954f732cda7668a01c6caff28d1e550db1907a97",
+    "Screenshot_2026-11-01-21-35-55-79_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.0594ef6de737d24452ede3982758eda3.jpg": "72a443c615f9fe81263470867e56b4cd103b412b00d98344ad90bf6eac33bbc0",
+    "Screenshot_2026-11-01-21-44-34-00_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.466fc32c6ca2e43a7d3a3f750af5a516.jpg": "d3795c20f419942391e32b4a82b549b1e1e6e1a73cbcb50a0d289ab81198cc34",
+    "Screenshot_2026-11-01-21-44-43-36_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.85755cf1b55babc67e8101e2727039c3.jpg": "512e8e12c716ae9663423a2b4ee93dad70740b617f94ec5660f7cb9cdd6c7c14",
+    "Screenshot_2026-11-01-21-48-09-89_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.b1330bf842133d1e309ed2004e5e49b1.jpg": "ad3429a3f4cd0129be163a0063fb80117c1f1c5df17996ea5b227e78680c4527",
+    "Screenshot_2026-11-01-21-48-18-49_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.00db62a2a1cb0214e71aff319517fcd8.jpg": "0b344d002c39e1dfb0b97599cd98dbaf26b6c386993cf75351b4a1e59c684100",
+    "Screenshot_2026-11-01-21-48-41-00_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.8b6e673a5b63ba4a973a8db88a491dd0.jpg": "e06f784c574f405c78aee40ec095cda2c16e6a7870c3ebe4b668b38e76f1b994",
+    "Screenshot_2026-11-01-21-49-05-27_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.3c45b6224afa1f98b3b5c47de8981394.jpg": "658cd12494651238401bce870d6ea83a72e42b3cede4f6561f2e2e62519fce30",
+    "Screenshot_2026-11-01-21-50-50-68_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.5f586028db4e1b5a8a03965e582b834a.jpg": "94c25e303c178beb52445deac3009c8b7f26a59cc4f874fae5bff0b73f6a3df1",
+    "c11fcb6c__636c9cc3-75_jpg.rf.2c64fd4697c875ba8906ab3bc613d6d1.jpg": "f36ec942b58d229eed4eac1cad8f1ffc14b2e4e393e0dc30d347a6d936883f70",
+    "c4cd9eda__caed35ac-120_jpg.rf.fa64bade64bfeb582eaa9ddb6e912596.jpg": "6ced797468d31a2c6937593357d1b0c1d55b1fc6856972a29dee6e992131724c",
+    "dc2bb46f__19112b6e-62_jpg.rf.88dca5bdf1edca42730bbd6a7c8bc207.jpg": "7d1e04ec3571d8c96ddadec5c36a5565865c67dc9b4a3d12765dbb280067495a",
+    "fce01393-3b0671f0-272_jpg.rf.dcf15be4479d012dc36ee588a2ac758a.jpg": "932b53fa0d724a634ac781187b8cda0ba9beb5625c20bf53bdb9f369881d83d5",
+    "fce77034-bus_19_jpg.rf.45709fed05546d0bab9afa5cd6c452fe.jpg": "73097e7b75a66c34094a5fdbabe0d08915b6b146375ef2ae3a3978249d6f2db4",
+    "photo_2026-10-22_13-26-55_jpg.rf.43e98513aed62ce2e4aef43f5c5aa62c.jpg": "f5f865c5048b84d2aceb512981c2a4acbaa7f8cfcac30426f80aa40bdfc0126d",
+    "photo_2026-10-29_10-21-55_jpg.rf.f4424de14109db866d26a1a89b5f6d08.jpg": "482213bfc0fb6e250d6aea52cb99d8e08e89e35db37930dd2e50364ff6704135"
+  },
+  "server": "http://127.0.0.1:8000",
+  "backend": "paddleocr",
+  "detector_runtime": "local",
+  "panel_iou_min": 0.5,
+  "seconds": 18.2,
+  "counts": {
+    "dest_correct": 10,
+    "dest_gold": 16,
+    "dest_sign_not_found": 1,
+    "dest_withheld": 4,
+    "dest_wrong": 1,
+    "extra_displays": 7,
+    "extra_services_announced": 6,
+    "false_announcements_on_photos_without_sign": 0,
+    "photos": 53,
+    "photos_without_sign": 12,
+    "signs": 53,
+    "signs_found": 41,
+    "signs_found_field_only": 5,
+    "svc_correct": 17,
+    "svc_gold": 24,
+    "svc_not_in_reference": 2,
+    "svc_not_in_table_withheld": 2,
+    "svc_shown_without_gold": 10,
+    "svc_sign_not_found": 2,
+    "svc_withheld": 2,
+    "svc_wrong": 1
+  },
+  "extra_displays": [
+    {
+      "image": "09202387-00ec58da-983_jpg.rf.8847a61058533e354ff449e409e54c07.jpg",
+      "service": "98",
+      "box": [
+        6.0,
+        5.0,
+        421.0,
+        118.0
+      ],
+      "on_photo_without_sign": false,
+      "best_sign_iou": 0.417,
+      "best_sign_number_label": "983"
+    },
+    {
+      "image": "09202387-00ec58da-983_jpg.rf.8847a61058533e354ff449e409e54c07.jpg",
+      "service": "983",
+      "box": [
+        101.0,
+        14.0,
+        401.0,
+        114.0
+      ],
+      "on_photo_without_sign": false,
+      "best_sign_iou": 0.555,
+      "best_sign_number_label": "983"
+    },
+    {
+      "image": "304f55d6__d7e6805c-1455_jpg.rf.66039c2b6ceebaec3f95b00ba9845c1c.jpg",
+      "service": "145",
+      "box": [
+        1019.0,
+        308.0,
+        1219.0,
+        351.0
+      ],
+      "on_photo_without_sign": false,
+      "best_sign_iou": 0.415,
+      "best_sign_number_label": "145"
+    },
+    {
+      "image": "4d6bc22f__6538cf90-752_jpg.rf.9ab3603c7dd4901b2df559fb5603b561.jpg",
+      "service": "5",
+      "box": [
+        698.0,
+        271.0,
+        793.0,
+        301.0
+      ],
+      "on_photo_without_sign": false,
+      "best_sign_iou": 0.64,
+      "best_sign_number_label": "75 [UNK]"
+    },
+    {
+      "image": "IMAGE_2026-10-29_10_21_23_jpg.rf.cdb43272bc4a98e7e25eeabc310d8455.jpg",
+      "service": "62",
+      "box": [
+        627.0,
+        341.0,
+        698.0,
+        369.0
+      ],
+      "on_photo_without_sign": false,
+      "best_sign_iou": 0.655,
+      "best_sign_number_label": "62 [UNK]"
+    },
+    {
+      "image": "Screenshot_2026-11-01-21-35-41-73_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.aaa106744fd648c96908e940d500c5e9.jpg",
+      "service": "190",
+      "box": [
+        545.1,
+        363.8,
+        858.7,
+        447.1
+      ],
+      "on_photo_without_sign": false,
+      "best_sign_iou": 0.459,
+      "best_sign_number_label": "190"
+    },
+    {
+      "image": "photo_2026-10-22_13-26-55_jpg.rf.43e98513aed62ce2e4aef43f5c5aa62c.jpg",
+      "service": null,
+      "box": [
+        499.0,
+        677.0,
+        547.0,
+        692.0
+      ],
+      "on_photo_without_sign": true,
+      "best_sign_iou": 0.0,
+      "best_sign_number_label": null
+    }
+  ]
+}

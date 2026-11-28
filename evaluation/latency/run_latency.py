@@ -64,11 +64,21 @@ def summary(values):
             'mean': round(statistics.fmean(values), 1), 'min': round(min(values), 1), 'max': round(max(values), 1)}
 
 
+def cpu_name():
+    try:  # macOS
+        name = subprocess.run(['sysctl', '-n', 'machdep.cpu.brand_string'], capture_output=True, text=True).stdout.strip()
+    except OSError:  # sysctl is not available on Windows
+        name = ''
+    return name or platform.processor()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--server', default='http://127.0.0.1:8000')
     parser.add_argument('--repeats', type=int, default=3)
     parser.add_argument('--backend', default=None)
+    parser.add_argument('--output', type=Path, default=OUT / 'latency.json',
+                        help='report file (default: evaluation/latency/latency.json, the local M1 result)')
     args = parser.parse_args()
     with urllib.request.urlopen(f'{args.server}/api/health') as response:
         health = json.load(response)
@@ -88,15 +98,18 @@ def main():
         by_displays.setdefault(min(s['displays'], 2), []).append(s['total_ms'])
     report = {
         'backend': backend, 'images': len(frames), 'repeats': args.repeats, 'requests': len(samples),
-        'hardware': {'cpu': subprocess.run(['sysctl', '-n', 'machdep.cpu.brand_string'], capture_output=True, text=True).stdout.strip()
-                     or platform.processor(), 'platform': platform.platform(), 'python': platform.python_version()},
+        'server': args.server,
+        # The machine running this script. For a remote server, timings are measured on the server but this
+        # field describes the client.
+        'hardware': {'cpu': cpu_name(), 'platform': platform.platform(), 'python': platform.python_version()},
         'stages': {k: summary([s[k] for s in samples]) for k in STAGES},
         'round_trip_ms': summary([s['round_trip_ms'] for s in samples]),
         'total_ms_by_displays': {('2+' if k == 2 else str(k)): summary(v) | {'n': len(v)} for k, v in sorted(by_displays.items())},
         'samples': samples,
     }
     report['sustained_fps'] = round(1000 / report['round_trip_ms']['median'], 2)
-    (OUT / 'latency.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({k: v for k, v in report.items() if k != 'samples'}, indent=2))
 
 

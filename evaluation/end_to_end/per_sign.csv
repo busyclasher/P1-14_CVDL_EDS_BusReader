@@ -1,0 +1,54 @@
+image,sign,found,panel_iou,gold_service,shown_service,gold_destination,shown_destination,service_result,destination_result
+09202387-00ec58da-983_jpg.rf.8847a61058533e354ff449e409e54c07.jpg,display-1,True,0.704,983,983,,,correct,
+0c7ddfa8-27d65774-133_jpg.rf.b59df7caf115c9f87e29064c06a2a428.jpg,display-1,True,0.648,133,133,Ang Mo Kio Bus Interchange,Ang Mo Kio Bus Interchange,correct,correct
+24bc5bfc-bus_18_jpg.rf.bf4b1bd932238f28e6abe60fb3f9b9b1.jpg,display-1,True,0.943,904,904,Woodlands Bus Interchange,Woodlands Bus Interchange,correct,correct
+24bc5bfc-bus_18_jpg.rf.bf4b1bd932238f28e6abe60fb3f9b9b1.jpg,display-2,True,0.5,,913T,,,,
+304f55d6__d7e6805c-1455_jpg.rf.66039c2b6ceebaec3f95b00ba9845c1c.jpg,display-1,True,0.599,145,145,Buona Vista Bus Terminal,,correct,withheld
+4d6bc22f__6538cf90-752_jpg.rf.9ab3603c7dd4901b2df559fb5603b561.jpg,display-1,True,0.83,75,75,,,correct,
+4d6bc22f__6538cf90-752_jpg.rf.9ab3603c7dd4901b2df559fb5603b561.jpg,display-2,True,0.753,,5,,,,
+53a1eb77__3e5a9871-644_jpg.rf.f4099beabac8ab1f40a347ce2e845c86.jpg,display-1,True,0.536,,,,,,
+73868380-bus_6_jpg.rf.dc7181502b47031c39259fc85aa421f7.jpg,display-1,True,0.82,,,,,,
+86406228__82dccf57-1453_jpg.rf.42a18f234c1b612478e10d649a80cbe5.jpg,display-1,True,0.77,145,145,Buona Vista Bus Terminal,Buona Vista Bus Terminal,correct,correct
+IMAGE_2026-10-23_21_55_15_jpg.rf.c10c50d17372d129eb54404b81fa049d.jpg,display-1,True,0.527,,139,,,,
+IMAGE_2026-10-23_21_55_15_jpg.rf.c10c50d17372d129eb54404b81fa049d.jpg,display-2,False,0.0,,,,,,
+IMAGE_2026-10-23_21_55_51_jpg.rf.656028c6ad6b2fa5bc26db5c1f735599.jpg,display-1,True,0.661,,,,,,
+IMAGE_2026-10-23_21_55_51_jpg.rf.656028c6ad6b2fa5bc26db5c1f735599.jpg,display-2,False,0.0,,,,,,
+IMAGE_2026-10-23_22_04_04_jpg.rf.0cb9ed676b55ae03ba0719f27edc5177.jpg,display-1,False,0.0,913T,,Woodlands Bus Interchange,,sign not found,sign not found
+IMAGE_2026-10-29_10_21_23_jpg.rf.cdb43272bc4a98e7e25eeabc310d8455.jpg,display-1,True,0.783,,,,,,
+IMG20261022115750_jpg.rf.721cd351e7f1e46ce65c1ad87a0aecfd.jpg,display-1,True,0.6,34,,Changi Airport (loop),,withheld,withheld
+IMG20261024203759_jpg.rf.e08d9d993a2fccc04d5a0b681f10aabc.jpg,display-1,True,0.5,,,,,,
+IMG20261024203759_jpg.rf.e08d9d993a2fccc04d5a0b681f10aabc.jpg,display-2,True,0.631,,3,,,,
+IMG20261024204233_jpg.rf.6390dfe378a6a84cdb052d25c8a342b3.jpg,display-1,True,0.747,147E,,,,withheld (correct: not in table),
+IMG20261024204414_jpg.rf.77dd1ec648171073ad8e11e874791eef.jpg,display-1,True,0.766,,,,,,
+IMG20261024204414_jpg.rf.77dd1ec648171073ad8e11e874791eef.jpg,display-2,False,0.0,,,,,,
+IMG20261025142523_01_jpg.rf.be800713d4b4bc6dc0411aab200bee43.jpg,display-1,True,0.744,135,135,Ang Mo Kio Bus Interchange,Ang Mo Kio Bus Interchange,correct,correct
+IMG20261026182637_jpg.rf.dd8141a743d3e1bb2a61c8d041d13d3c.jpg,display-1,True,0.5,141,,Toa Payoh Bus Interchange,Toa Payoh Bus Interchange,withheld,correct
+IMG_20261024_204126_jpg.rf.a3f395b2d0fcc0f49e3e802261ec7347.jpg,display-1,True,0.5,,190,Choa Chu Kang Bus Interchange,,,withheld
+Screenshot_2026-10-24-20-30-34-90_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.bd0bf512775273fda16f4b1cda6d4879.jpg,display-1,True,0.784,,,,,,
+Screenshot_2026-10-24-20-31-06-82_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.8d7a5b4e85080614096a4f77268fca21.jpg,display-1,True,0.833,272,272,Bukit Merah Bus Interchange,Telok Blangah Rise,correct,wrong
+Screenshot_2026-10-24-20-32-06-12_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.7092723349a764880415d7fe89394ff8.jpg,display-1,True,0.557,,77,,,,
+Screenshot_2026-10-24-20-32-06-12_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.7092723349a764880415d7fe89394ff8.jpg,display-2,False,0.0,,,,,,
+Screenshot_2026-10-24-20-33-28-57_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.005537f711e5ec46a8eb6a2888b80468.jpg,display-1,True,0.809,74E,,,,withheld (correct: not in table),
+Screenshot_2026-10-24-20-35-06-01_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.5db0e9a510d9668a9862e984b936dddc.jpg,display-1,True,0.741,162,167,,,wrong,
+Screenshot_2026-10-24-20-35-06-01_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.5db0e9a510d9668a9862e984b936dddc.jpg,display-2,False,0.0,,,,,,
+Screenshot_2026-11-01-21-16-35-06_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.b99edfe6dda03197600fca065dcc9fde.jpg,display-1,True,0.825,87,87,Sengkang Bus Interchange,Sengkang Bus Interchange,correct,correct
+Screenshot_2026-11-01-21-16-35-06_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.b99edfe6dda03197600fca065dcc9fde.jpg,display-2,True,0.576,,37,,,,
+Screenshot_2026-11-01-21-17-56-47_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.e9c579ba05307d8e14852044354764e4.jpg,display-1,True,0.5,,163,,,,
+Screenshot_2026-11-01-21-24-08-71_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.62573bbaf7d64f014f2ed5e75583611c.jpg,display-1,False,0.0,,,,,,
+Screenshot_2026-11-01-21-24-33-95_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.fbdcffbeed435f37a8f58e2cde406087.jpg,display-1,True,0.824,,36,,,,
+Screenshot_2026-11-01-21-25-24-56_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.23582e78a1cb726f5f2d40bd5f16aef7.jpg,display-1,False,0.0,,,,,,
+Screenshot_2026-11-01-21-35-39-11_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.477a0a1ab0c51f988b4d9f81898b066a.jpg,display-1,True,0.841,130,130,,,correct,
+Screenshot_2026-11-01-21-35-39-11_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.477a0a1ab0c51f988b4d9f81898b066a.jpg,display-2,False,0.0,,,,,,
+Screenshot_2026-11-01-21-35-41-73_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.aaa106744fd648c96908e940d500c5e9.jpg,display-1,False,0.0,190,,,,sign not found,
+Screenshot_2026-11-01-21-35-41-73_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.aaa106744fd648c96908e940d500c5e9.jpg,display-2,False,0.0,,,,,,
+Screenshot_2026-11-01-21-35-55-79_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.0594ef6de737d24452ede3982758eda3.jpg,display-1,False,0.0,,,,,,
+Screenshot_2026-11-01-21-48-41-00_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.8b6e673a5b63ba4a973a8db88a491dd0.jpg,display-1,True,0.716,247,247,Tuas Bus Terminal,Tuas Bus Terminal,correct,correct
+Screenshot_2026-11-01-21-49-05-27_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.3c45b6224afa1f98b3b5c47de8981394.jpg,display-1,True,0.782,,,,,,
+Screenshot_2026-11-01-21-50-50-68_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.5f586028db4e1b5a8a03965e582b834a.jpg,display-1,True,0.636,16,16,Bukit Merah Bus Interchange,Bukit Merah Bus Interchange,correct,correct
+Screenshot_2026-11-01-21-50-50-68_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.5f586028db4e1b5a8a03965e582b834a.jpg,display-2,True,0.699,70M,70M,,,correct,
+c11fcb6c__636c9cc3-75_jpg.rf.2c64fd4697c875ba8906ab3bc613d6d1.jpg,display-1,True,0.805,75,75,Bukit Merah Bus Interchange,Bukit Merah Bus Interchange,correct,correct
+c4cd9eda__caed35ac-120_jpg.rf.fa64bade64bfeb582eaa9ddb6e912596.jpg,display-1,True,0.745,,,,,,
+dc2bb46f__19112b6e-62_jpg.rf.88dca5bdf1edca42730bbd6a7c8bc207.jpg,display-1,True,0.899,62,62,Sims Avenue (loop),,correct,withheld
+fce01393-3b0671f0-272_jpg.rf.dcf15be4479d012dc36ee588a2ac758a.jpg,display-1,True,0.85,272,272,Bukit Merah Bus Interchange,Bukit Merah Bus Interchange,correct,correct
+fce77034-bus_19_jpg.rf.45709fed05546d0bab9afa5cd6c452fe.jpg,display-1,True,0.833,,21,,,,
+photo_2026-10-29_10-21-55_jpg.rf.f4424de14109db866d26a1a89b5f6d08.jpg,display-1,True,0.713,30,30,,,correct,

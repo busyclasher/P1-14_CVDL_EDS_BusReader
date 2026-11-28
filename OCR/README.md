@@ -126,7 +126,9 @@ Details: [eds-20261125-123556](training/eds-20261125-123556/README.md).
 
 - Small test set: 45 scored crops, only 4 of them route text.
 - Training labels were drafted by an AI assistant; train scores are diagnostic only.
-- No end-to-end (detector + OCR + matching) accuracy or latency claim.
+- The figures here score OCR on its own. The whole app (detector + OCR + matching)
+  on the 53 real test photos is scored in
+  [evaluation/end_to_end](../evaluation/end_to_end/RESULTS.md).
 - Fields are grouped into one bus display by box containment; this grouping
   was not checked by hand on every image.
 

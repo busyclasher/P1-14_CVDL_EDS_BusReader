@@ -6,7 +6,7 @@ manifests and documentation.
 
 ```text
 data/
-  bus_information.csv          # Original route list (never edited)
+  bus_information.csv          # Original route list, scraped from Wikipedia (never edited)
   reference/                   # Cleaned route table and abbreviation list used by matching
   samples/                     # 48 tracked example photos (coverage gallery)
   dataset_samples/             # Labelled sample of the v4 export + generated v9 images

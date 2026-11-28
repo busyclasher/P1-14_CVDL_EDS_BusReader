@@ -15,12 +15,13 @@ OCR results under [`OCR/`](../OCR/README.md), and whole-system results
 | Detection, optimised exports (ONNX, OpenVINO) | [README.md](../Object-Detection/optimisation/README.md) | 44 sample photos | CPU latency and agreement with PyTorch |
 | OCR, three models before and after fine-tuning | [OCR_RESULTS.md](../OCR/OCR_RESULTS.md), raw predictions: [run index](../OCR/runs/README.md) | 45 test crops, 130 validation crops | CER, WER, exact match |
 | OCR, real + synthetic training | [OCR_RESULTS_SYNTHETIC.md](../OCR/OCR_RESULTS_SYNTHETIC.md) | Same crops | CER, WER, exact match |
+| Whole app on real test photos (detector + OCR + matching) | [RESULTS.md](../evaluation/end_to_end/RESULTS.md) | 53 v4 test photos (53 signs, 12 photos without a sign) | Services and destinations announced correctly / wrongly / withheld |
 | Reference matching | [REFERENCE_MATCHING_RESULTS.md](../evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) | 64 + 49 validation displays, 53 test displays | Correct / withheld / wrong |
 | Matching cutoff on whole images | [PHOTO_BENCHMARK.md](../evaluation/photo_benchmark/PHOTO_BENCHMARK.md) | 40 AI-generated images | Correct destinations |
 | Spoken wording | [tts/README.md](../evaluation/tts/README.md) | 1,923 + 2,748 transcribed clips (two rounds, three Windows voices) | Whisper transcription accuracy |
 | Aiming prompts | [summary-table.md](../evaluation/guiding_prompts/summary-table.md) | Sample photos re-framed into 23 situations (30–31 frames each) | Correct prompt rate |
 | Accessibility (automated) | [axe_results.json](../evaluation/accessibility/axe_results.json) | 5 pages | WCAG 2.0/2.1 A and AA violations (0) |
-| End-to-end speed | [latency.json](../evaluation/latency/latency.json) | 45 sample photos × 3 | ms per frame by stage |
+| End-to-end speed, local and cloud | [latency.json](../evaluation/latency/latency.json), [latency_azure.json](../evaluation/latency/latency_azure.json) | 45 sample photos × 3 | ms per frame by stage |
 
 ## Which numbers are independent
 
@@ -31,6 +32,8 @@ OCR results under [`OCR/`](../OCR/README.md), and whole-system results
   both training and test. The v9 test score is likely optimistic.
 - **OCR:** the app model was chosen on the test crops, so the OCR test scores
   are not an independent estimate.
+- **Whole app:** uses the same test photos, so it inherits the OCR and matching
+  caveats above; the detector part of it is independent.
 - **Matching:** the similarity cutoff (65) was chosen after looking at
   validation, test and the 40 generated images, so none of these is an untouched result.
 
@@ -41,7 +44,10 @@ OCR results under [`OCR/`](../OCR/README.md), and whole-system results
   CER, WER and exact match on saved OCR predictions
   ([method](archive/ocr/OCR_CROP_SCORING.md)).
 - `scripts/evaluate_reference_matching.py`: matching on saved OCR readings.
+- `scripts/evaluate_end_to_end.py`: whole app on test photos through the running app.
 - `evaluation/latency/run_latency.py`: per-stage timing through the running app.
+  `--server <url>` measures another deployment; `--output <file>` keeps the local
+  M1 result in `latency.json` from being overwritten.
 - `scripts/export_optimised_detector.py`: ONNX and OpenVINO export and CPU comparison.
 - `scripts/capture_ui_evidence.cjs`: page screenshots and the axe accessibility audit.
 - `scripts/evaluate.py --manifest <reviewed.json>`: whole-image evaluation

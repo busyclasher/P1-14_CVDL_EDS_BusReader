@@ -2,7 +2,7 @@
 
 | File | What it is |
 | --- | --- |
-| `../bus_information.csv` | Original route list. Never edited. |
+| `../bus_information.csv` | Original route list, web-scraped from Wikipedia's [List of bus routes in Singapore](https://en.wikipedia.org/wiki/List_of_bus_routes_in_Singapore) (added 6 October 2026). Never edited. |
 | `bus_information.cleaned.csv` | Same routes, one row per route, with `source_line` pointing back to the original. Built by `scripts/clean_bus_reference.py`. |
 | `cleaning_report.json` | Every change, dropped row and flag, plus names that become identical after normalising and similar names kept distinct. |
 | `abbreviations.csv` | Word and place short forms. Both OCR text and reference names are mapped to the `standard` column before fuzzy scoring. |
