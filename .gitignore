@@ -54,3 +54,6 @@ AGENTS.md
 .codex/
 .env.local
 eds/
+
+# Optimised detector exports (create with scripts/export_detector_onnx.py)
+/models/detector/

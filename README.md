@@ -1,36 +1,64 @@
 # Bus EDS Reader
 
-A web app that reads Singapore bus electronic destination signs (EDS) from a
-camera or photo and says the bus service and destination aloud, for commuters
-with low vision.
+A web app that reads the electronic destination sign (EDS) on the front or side
+of a Singapore bus from a camera frame or photo, and says the service number and
+destination aloud. It is built for commuters who are blind or have low vision
+and cannot read an approaching bus's sign in time to board it.
+
+This repository is the finalised and cleaned-up version of the original
+project repository, [waiyan0x/CVDL-P1-14](https://github.com/waiyan0x/CVDL-P1-14).
+
+**Live app:** <https://eds-reader.livelystone-f8250308.southeastasia.azurecontainerapps.io/> (hosted on Azure Container Apps in Singapore; see
+[6.2](#62-cloud-torchserve-on-azure)). The app scales to zero when idle, so the
+first visit after a quiet period loads more slowly while the container starts.
 
 ```mermaid
 flowchart LR
-    A["📷 Camera frame<br/>or photo"] --> B["🔍 Detect<br/>YOLO11s"]
-    B --> C["✂️ Crop fields<br/>number · destination · route"]
-    C --> D["🔤 Read text<br/>fine-tuned PaddleOCR"]
-    D --> E["📋 Match<br/>route reference table"]
-    E --> F["🔊 Speak<br/>ElevenLabs or browser voice"]
+    A["Camera frame<br/>or photo"] --> B["Detect sign and fields<br/>YOLO11s"]
+    B --> C["Crop fields<br/>number · destination · route"]
+    C --> D["Read text<br/>fine-tuned PaddleOCR"]
+    D --> E["Check against<br/>route table"]
+    E --> F["Speak<br/>English or Mandarin"]
 
     classDef stage fill:#EFF2EE,stroke:#25634F,stroke-width:2px,color:#323E3C
     class A,B,C,D,E,F stage
 ```
 
-**Contents:**
-1. [Run the app](#1-run-the-app)
-2. [Use the app](#2-use-the-app)
-3. [How the pipeline works](#3-how-the-pipeline-works)
-4. [Results](#4-results)
-5. [Project structure](#5-project-structure)
-6. [Tests](#6-tests)
-7. [Further reading](#7-further-reading)
+**Contents**
+
+1. [Problem and users](#1-problem-and-users)
+2. [Run the app](#2-run-the-app)
+3. [Using the app](#3-using-the-app)
+4. [Dataset](#4-dataset)
+5. [Model development](#5-model-development)
+6. [Deployment](#6-deployment)
+7. [User interface design](#7-user-interface-design)
+8. [Results](#8-results)
+9. [Scalability and future work](#9-scalability-and-future-work)
+10. [Limitations](#10-limitations)
+11. [Project structure and tests](#11-project-structure-and-tests)
+12. [Team](#12-team)
+13. [References](#13-references)
 
 ---
 
-## 1. Run the app
+## 1. Problem and users
 
-Tested on macOS (Apple M1) with Python 3.14. The commands use `bash`, so on
-Windows run them in WSL.
+A bus EDS shows the service number, the destination and sometimes the roads on
+the way. A commuter with low vision often cannot read it until the bus has
+stopped, and may miss the bus or need to ask someone. Singapore buses come from
+several operators with different sign layouts, LED colours and positions.
+
+EDS Reader runs on a phone or laptop camera. It finds the sign, reads each field,
+checks the reading against Singapore's route list so that a misread is withheld
+instead of spoken, and announces the result.
+
+---
+
+## 2. Run the app
+
+Tested on macOS (Apple M1) with Python 3.14. The commands use `bash`; on Windows,
+run them in WSL, or use the Docker route below.
 
 ```mermaid
 flowchart LR
@@ -54,12 +82,13 @@ cd P1-14_CVDL_EDS_BusReader
 ```
 
 The app's detector checkpoint (v4 YOLO11s, 18 MB) and the fine-tuned PaddleOCR
-weights are included as normal files. Both are checked against a SHA-256 hash
-at start-up.
+weights are stored as normal files. The detector is checked against its SHA-256
+at start-up. On Windows, run `git config --global core.longpaths true` before
+cloning; some OCR crop file names are longer than the default Windows path limit.
 
-The v4 archive and v9 detector experiment checkpoints (about 925 MB) are stored
-with [Git LFS](https://git-lfs.com). The app doesn't need them. To clone
-without downloading them:
+The v4 archive and v9 experiment checkpoints (about 925 MB) are stored with
+[Git LFS](https://git-lfs.com). The app does not need them. To clone without
+downloading them:
 
 ```sh
 GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/busyclasher/P1-14_CVDL_EDS_BusReader.git
@@ -76,7 +105,7 @@ model once.
 
 ### Step 3: Set up the PaddleOCR environment
 
-PaddleOCR is the default OCR engine. PaddlePaddle doesn't support the app's
+PaddleOCR is the default OCR engine. PaddlePaddle does not support the app's
 Python version, so it runs in its own Python 3.12 environment, which the app
 starts as a worker process:
 
@@ -85,28 +114,31 @@ python3.12 -m venv .cache/paddle-baseline-env
 .cache/paddle-baseline-env/bin/pip install paddlepaddle==3.2.2 paddleocr==3.3.2
 ```
 
-Use another location by setting `EDS_PADDLE_PYTHON`. If this environment is
-missing, PaddleOCR shows as unavailable and the other engines still work.
+To use another location, set `EDS_PADDLE_PYTHON`. Without this environment,
+PaddleOCR shows as unavailable and the other engines still work.
 
 ### Step 4 (optional): Voice key and TrOCR
 
-**Natural voice (ElevenLabs).** Create an untracked `.env.local` in the
-repository root:
+**Natural voice (ElevenLabs).** Create `.env.local` in the repository root (it is
+ignored by Git):
 
 ```sh
 ELEVENLABS_API_KEY=your-key
 ```
 
-`ELEVENLABS_VOICE_ID_EN`, `ELEVENLABS_VOICE_ID_ZH` and `ELEVENLABS_MODEL_ID`
-are optional. The key stays on the server. Without a key, the app uses the
-browser's built-in voice.
+The key stays on the server. Without a key, the app uses the browser's
+built-in voice.
 
-**Fine-tuned TrOCR (about 1.3 GB, not in Git).** Download run
-`20261117-031848` from the team Drive (`CVDL-OCR-finetune/trocr/`), then:
+**Fine-tuned TrOCR (about 1.3 GB, not in Git).** Download the `best/` folder of
+run `20261117-031848` from the
+[team Drive](https://drive.google.com/drive/folders/1KunucTf93zycUacwDdGtxfmQZdVYdnwN)
+as a ZIP, then:
 
 ```sh
 .venv/bin/python scripts/install_trocr.py --from ~/Downloads/20261117-031848-....zip
 ```
+
+Without it, TrOCR shows as unavailable and the other engines still work.
 
 ### Step 5: Start the server
 
@@ -116,32 +148,35 @@ bash scripts/run.sh          # or double-click start.command on a Mac
 
 ### Step 6: Open the app
 
-Go to **http://127.0.0.1:8000/**. Check **http://127.0.0.1:8000/api/health**
-if a page reports that models aren't loaded. Stop the server with Ctrl+C.
+Go to **http://127.0.0.1:8000/**. If a page reports that models are not loaded,
+check **http://127.0.0.1:8000/api/health**. Stop the server with Ctrl+C.
 
 <details>
-<summary>Settings and troubleshooting</summary>
+<summary>Settings, Docker and troubleshooting</summary>
 
-- Settings are `EDS_` environment variables (see `.env.example`). Export them
-  in the terminal before `run.sh`; only `.env.local` is read automatically,
-  and only for the ElevenLabs settings.
+- All settings are optional `EDS_` variables, listed in `.env.example`. Put them
+  in `.env.local` or export them before `run.sh`; exported values win.
 - Use another port with `BUS_EDS_PORT=8001 bash scripts/run.sh`.
+- Run an optimised detector with `EDS_DETECTOR_WEIGHTS` (create it first, see
+  [6.3](#63-optimised-detector-openvino-and-onnx)).
 - PaddleOCR worker messages: `.runtime/logs/paddle_worker.log`.
-- Keep a single server worker. The detector runs on CPU by default.
+- Keep a single server worker. The detector runs on the CPU by default.
+- **Docker (any OS):** see [docs/HOSTING.md](docs/HOSTING.md). It builds one
+  image with all three OCR engines and serves it on port 8080.
 
 </details>
 
 ---
 
-## 2. Use the app
+## 3. Using the app
 
 | Page | What it does |
 | --- | --- |
-| `/` | Home page |
-| `/detect` | Upload a photo, pick a sample or take one camera frame. Shows boxes, crops, OCR and the matched result |
-| `/live` | Continuous camera reading with automatic spoken announcements and aiming hints |
-| `/evaluation` | Runs PaddleOCR, EasyOCR and TrOCR on the same detections and compares them |
-| `/models` | Model sources, confidence definitions and methods |
+| `/` | Start page with a link to Live |
+| `/live` | Continuous camera reading with automatic spoken announcements, aiming hints and optional distance estimate |
+| `/detect` | One image at a time: upload a photo, pick a sample or take one camera frame. Shows boxes, crops, OCR text and the matched result |
+| `/evaluation` | Runs PaddleOCR, EasyOCR and TrOCR on the same detector crops of one image and shows each engine's text, confidence and time |
+| `/models` | "How it works": a step-by-step walkthrough of one photo through detection, OCR, matching and speech, with each step's timing |
 | `/docs` | Interactive API documentation |
 
 **For a first try:** open `/detect`, choose a sample image and press
@@ -149,14 +184,106 @@ if a page reports that models aren't loaded. Stop the server with Ctrl+C.
 
 ---
 
-## 3. How the pipeline works
+## 4. Dataset
 
-### 3.1 System overview
+### 4.1 Detection dataset
+
+Photos of Singapore buses were collected and annotated with four box classes:
+
+| Class | What is boxed |
+| --- | --- |
+| `front_eds` | The whole lit display panel (front or side; rear displays are excluded) |
+| `front_eds_num` | The service number, such as `174` or `92B` |
+| `front_eds_route` | Smaller text naming roads or landmarks on the way |
+| `front_eds_destination` | The large destination text, including its arrow |
+
+- **Sources (v4, 354 source photos):** 164 phone screenshots, 41 photos
+  collected by team members and 34 phone camera photos taken for this project
+  (239 in total), plus 114 photos carried over from an earlier 128-photo set.
+  They cover different viewing angles, distances, lighting, sign layouts,
+  operators, crowded scenes and distracting text such as bus-stop signs and
+  adverts ([coverage guide](data/IMAGE_CATEGORIES.md),
+  [one example per scene type](data/samples/README.md)).
+- **Synthetic images (v9):** v9 grows to 3,030 source images. The images added
+  from 20 November are AI-generated scenes of Singapore buses, produced from
+  written prompts that set the service, destination, route text, weather,
+  viewpoint and sign layout, with the route text checked against the SimplyGo bus route
+  guide. Each scene was generated in three or four versions.
+- **Annotation:** in Roboflow. Roboflow Auto Label drafted boxes from written
+  class descriptions (one relabelling job produced 795 boxes on 178 images),
+  then the team reviewed, corrected and approved the images. Class
+  rules are decided by text size and meaning, not by position, because operators
+  place the route line above or below the destination
+  ([annotation guide](docs/annotation/guide.md)).
+- **Empty images** (no EDS, or only a rear sign or bus-stop sign) are kept so
+  the detector learns when to return nothing.
+- **Split hygiene:** validation and test images are never augmented. Images
+  whose source photo already appears in another split are removed.
+
+| Version | Source images | Train / valid / test (after augmentation and clean-up) | Empty images | Used for |
+| --- | ---: | --- | --- | --- |
+| v4 reviewed | 354 real photos | 735 / 53 / 53 | 147 / 10 / 12 | **Detector in the app** |
+| v9 stem-isolated | 3,030 (real + AI-generated) | 6,858 / 294 / 299 | 579 / 20 / 20 | Latest detector experiment |
+
+**Samples in this repository.** The full datasets are not in Git (145 MB and
+1.7 GB). [data/dataset_samples](data/dataset_samples/README.md) holds 32 labelled
+v4 images with COCO annotations and box previews, the source of all 354 v4
+photos, and 12 generated v9 images with their prompts. Both full datasets are
+public on [Roboflow Universe](https://universe.roboflow.com/jy-workspace/front-eds)
+(CC BY 4.0).
+
+| v4 sample with its boxes | Generated v9 scene |
+| --- | --- |
+| <img src="data/dataset_samples/detection_v4/previews/test/IMG20261024204414_jpg.rf.77dd1ec648171073ad8e11e874791eef.jpg" alt="Phone photo of a bus with the panel, number, route and destination boxes drawn" width="380"> | <img src="data/dataset_samples/synthetic_v9/A017_svc133_front_three_quarter_nose_left_wet_window_heavy_rain_route_above_destination_v3.jpg" alt="AI-generated image of service 133 to Shenton Way Terminal in heavy rain" width="380"> |
+
+```mermaid
+xychart-beta
+    title "Boxes per class in the v9 training split"
+    x-axis ["Panel", "Number", "Route", "Destination"]
+    y-axis "Boxes" 0 --> 8000
+    bar [7827, 7410, 5133, 5505]
+```
+
+Augmentation of the training split was done in Roboflow, three outputs per
+photo. v4: rotation ±5°, brightness ±15%, exposure ±10%, blur up to 1 px, noise
+on 1.01% of pixels. v9: rotation ±5°, brightness ±20%, exposure ±15%, blur up
+to 2 px, noise up to 1.49% of pixels. Flips are not used because they mirror
+the text.
+Details: [data/training/README.md](data/training/README.md).
+
+### 4.2 OCR dataset
+
+Field crops were cut from the annotated boxes, then split into single text
+lines with a fixed line layout so every OCR model reads the same input.
+
+| Split | Crops | How the text labels were made | Use |
+| --- | ---: | --- | --- |
+| Train | 387 (366 line images) | Drafted by an AI assistant, 50 checked by a team member | Fine-tuning |
+| Validation | 258 | Drafted by an AI assistant, every crop checked by a team member | Checkpoint selection and comparison |
+| Test | 118 (45 fully legible, scored) | Drafted by an AI assistant, every crop checked and 19 corrected by a team member | Model comparison |
+| Route hold-out | 139 | Typed by a team member without any suggestion | Extra check on route text |
+
+Unreadable parts are marked `[UNK]` and only fully legible crops are scored.
+Details: [docs/OCR_README.md](docs/OCR_README.md).
+
+### 4.3 Route reference table
+
+`data/bus_information.csv` lists each service's origin and destination. It was
+cleaned without adding services: 2 duplicate rows dropped, 1 spelling fixed,
+spaces and letter case tidied ([data/reference/README.md](data/reference/README.md)).
+An abbreviation list (`AVE` → `AVENUE`, `INT` → `INTERCHANGE`, ...) maps sign
+text and table names to the same form before comparison.
+
+---
+
+## 5. Model development
+
+### 5.1 System overview
 
 ```mermaid
 flowchart LR
     subgraph Browser["Browser (HTML, CSS, JS modules)"]
-        UI["Detect · Live · Evaluation"]
+        UI["Live · Detect · Evaluation"]
         SP["Speech<br/>EN / 中文"]
     end
     subgraph Server["FastAPI server"]
@@ -176,118 +303,83 @@ flowchart LR
     SP -- "sentence" --> TTS <--> EL
 ```
 
-The four stages below match the four parts of the project. Each has its own
-detailed document in [Further reading](#7-further-reading).
+The detector finds the panel and its fields in one pass, instead of first
+detecting the bus and then the sign. The four classes are nested: number, route
+and destination boxes sit inside a panel box, and fields are grouped into one
+display by containment. Each field is then read separately, so the matcher knows
+which text is the number and which is the destination.
 
-### 3.2 Data preparation
+### 5.2 Object detection
 
-```mermaid
-flowchart LR
-    R["Collect bus photos<br/>and video frames"] --> SP["Freeze splits<br/>train · val · test"]
-    SP --> AN["Auto-annotate<br/>then review every image"]
-    AN --> AU["Audit labels<br/>and overlap"]
-    AU --> AG["Augment<br/>training set only"]
-    AG --> DS[("Detector datasets<br/>v4 · v9")]
-```
+Three architectures were fine-tuned from COCO-pretrained weights on the same
+data and compared on validation:
 
-Each image is labelled with four box classes: **EDS panel**, **service
-number**, **route / landmark** and **destination**. Validation and test images
-are never augmented. Sign-free images teach the detector when to find nothing.
+| Model | Type | Why it was tried |
+| --- | --- | --- |
+| YOLO11n | One-stage CNN detector, 2.6 M parameters | Fastest; suits a phone or a small cloud instance |
+| YOLO11s | One-stage CNN detector, 9.4 M parameters | More capacity for small text boxes |
+| DETR-ResNet50 | Transformer detector with object queries, no NMS | Tests whether global attention helps with nested boxes |
 
-Two dataset versions were used:
+**Training setup**
 
-| Version | Train | Validation | Test | Sign-free (train / val / test) | Used for |
-| --- | ---: | ---: | ---: | --- | --- |
-| **v4**, reviewed | 735 | 53 | 53 | 147 / 10 / 12 | The detector the app runs today |
-| **v9**, source-isolated | 6,858 | 294 | 299 | 579 / 20 / 20 | The latest detector experiment |
+| Setting | YOLO11n / YOLO11s | DETR-ResNet50 |
+| --- | --- | --- |
+| Loss | `7.5 × CIoU box + 0.5 × BCE class + 1.5 × distribution focal loss` | Hungarian matching, then cross-entropy class + L1 box + GIoU |
+| Optimiser | AdamW, learning rate 0.00125, linear decay to 1%, 3 warm-up epochs (Ultralytics `auto`) | AdamW, learning rate 1e-5, weight decay 1e-4 |
+| Epochs | Up to 60, early stopping after 15 epochs without improvement | 60 |
+| Batch | 4 (v4 dataset), 32 (v9 dataset) | 4 (v4), 32 by gradient accumulation (v9) |
+| Input / seed | 640 px / 42 | 640 px / 42 |
+| Built-in augmentation | Off: no mosaic, flips, rotation or colour change, to keep text readable and panels whole | Off |
 
-v9 is about nine times larger. Its splits keep every image from the same
-source in one split, so near-duplicates can't leak between training and test.
-Human review of the v9 labels is still open.
+**Model selection.** The model with the highest validation mAP50:95 was chosen,
+then the confidence threshold (0.50) was chosen on validation, and only then was
+the test split evaluated once.
 
-```mermaid
-xychart-beta
-    title "Training images per dataset version"
-    x-axis ["v4 train", "v9 train"]
-    y-axis "Images" 0 --> 7000
-    bar [735, 6858]
-```
-
-<details>
-<summary>Commands to prepare a new batch of images</summary>
-
-Use the separate data-preparation environment (`requirements.txt`), not `.venv`;
-the two need different Transformers versions. Replace the date consistently.
-
-```sh
-python -m pip install -r requirements.txt
-
-# 1. Put raw images in data/raw/2026-10-31/, then freeze their splits.
-python scripts/01_prepare_and_split.py --cutoff 2026-10-31 --output "data/raw/2026-10-31/splits" --write
-
-# 2. Annotate, then review every image in the local editor.
-python scripts/02_auto_annotate.py --cutoff 2026-10-31 --input "data/raw/2026-10-31/splits" --output "experiments/eds_autodistill/outputs/2026-10-31-run-001" --limit 0 --run --review
-
-# 3. Export the reviewed labels (skip if exported from the editor).
-python scripts/review_annotations.py --run-dir "experiments/eds_autodistill/outputs/2026-10-31-run-001" --export "data/labelled/2026-10-31"
-
-# 4. Audit. Continue only when it reports automated_checks_passed: true.
-python scripts/00_audit_dataset.py --input "data/labelled/2026-10-31" --report ".runtime/labelled-audit-2026-10-31.json"
-
-# 5. Augment the training split.
-python scripts/03_augment_dataset.py --cutoff 2026-10-31 --input "data/labelled/2026-10-31" --output "data/training/2026-10-31" --multiplier 3 --write
-```
-
-Details: [scripts/README.md](scripts/README.md),
-[data preparation](docs/data_preparation/README.md),
-[annotation guide](docs/annotation/guide.md).
-
-</details>
-
-### 3.3 Detection
-
-Each dataset version had its own comparison. In both, the model was chosen on
-validation mAP50:95 and tested once on the held-out test set.
-
-**v4 (the detector the app runs).** YOLO11n, YOLO11s and DETR-ResNet50 were
-trained on the same dataset (640 px, batch 4, up to 60 epochs). **YOLO11s**
-was selected for the highest validation mAP50:95 and zero false alarms on
-sign-free validation images.
+**Detector in the app (v4 dataset).**
 
 ```mermaid
 xychart-beta
-    title "v4: validation mAP50:95 (higher is better)"
+    title "v4 validation mAP50:95 (higher is better)"
     x-axis ["YOLO11n", "YOLO11s (selected)", "DETR-ResNet50"]
     y-axis "mAP50:95" 0 --> 0.4
     bar [0.3383, 0.3510, 0.1746]
 ```
 
-On the v4 test set (53 images), YOLO11s scored **mAP50 0.631** and **mAP50:95
-0.327**. The app uses confidence 0.50 and NMS 0.70.
+Held-out test (53 images): mAP50 0.631, mAP50:95 0.327, one false detection on
+12 empty images, median 26 ms per image on a CUDA GPU.
+[Full results](evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md).
 
-**v9 (latest experiment).** The same three baselines were retrained on v9
-(batch 32, up to 60 epochs, patience 15). Four YOLO variants then tested two
-tuning ideas: **A, gentle augmentation** (small brightness, shift and scale
-changes at 640 px) and **B, localisation** (800 px input, box-loss weight 8.5
-instead of 7.5). **YOLO11s-A** was selected.
+**Training-strategy experiments (v9 dataset).** With the larger v9 dataset, two
+strategies were tested on top of each YOLO baseline:
 
-```mermaid
-xychart-beta
-    title "v9: validation mAP50:95 (%)"
-    x-axis ["11n", "11s", "DETR", "11n-A", "11n-B", "11s-A (selected)", "11s-B"]
-    y-axis "mAP50:95 (%)" 0 --> 80
-    bar [63.5, 63.9, 54.3, 66.8, 67.4, 68.4, 65.3]
-```
+- **A, gentle augmentation:** small shifts (2%), scaling (10%) and brightness
+  changes (8%) during training.
+- **B, localisation:** larger input (800 px) and box-loss weight raised from 7.5
+  to 8.5, to place small field boxes more tightly.
 
-On the v9 test set (299 images), YOLO11s-A scored **mAP50 90.5%** and
-**mAP50:95 68.2%**, at a median 16.3 ms per image on a CUDA laptop GPU. The
-v9 and v4 test sets are different, so the scores aren't directly comparable.
-The app still runs v4; v9 isn't connected to the app yet.
+| Model | Baseline | A: gentle augmentation | B: localisation |
+| --- | ---: | ---: | ---: |
+| YOLO11n | 63.5% | 66.8% | 67.4% |
+| YOLO11s | 63.9% | **68.4% (selected)** | 65.3% |
+| DETR-ResNet50 | 54.3% | not run | not run |
 
-Results: [v4](evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md) ·
-[v9](Object-Detection-v9/RESULTS.md) · [v4 archive](Object-Detection-v4/README.md).
+*Validation mAP50:95, 294 images.*
 
-### 3.4 OCR (reading the text)
+Both strategies raised mAP50:95 for both model sizes. YOLO11s-A scored
+**90.5% mAP50 and 68.2% mAP50:95** on the 299-image held-out test. This test
+set includes AI-generated scenes, and other versions of some of those scenes are
+in the training split, so the v9 test score is likely higher than it would be on
+unseen real photos.
+DETR was the weakest on both datasets and produced the most false detections on
+empty images. [v9 results](Object-Detection-v9/RESULTS.md),
+[experiment design](docs/OBJECT_DETECTION_YOLO_TUNING_PLAN.md),
+[benchmark notebook](notebooks/object_detection_benchmark.ipynb),
+[archive of the earlier v4 runs](Object-Detection-v4/README.md).
+
+The app still runs the v4 YOLO11s: the OCR, matching and speed results below
+were measured with it. The v9 model has not been installed in the app.
+
+### 5.3 OCR (reading the text)
 
 ```mermaid
 flowchart LR
@@ -299,25 +391,55 @@ flowchart LR
     WD -.-> T
 ```
 
-Three OCR models were fine-tuned on our crops and compared: PaddleOCR (CNN +
-CTC), EasyOCR (CNN + BiLSTM + CTC) and TrOCR (vision transformer + text
-decoder). **Fine-tuned PaddleOCR** was selected and is the default.
+Three OCR models with different designs were fine-tuned on the same line images
+(Colab T4 GPU):
+
+| Model | Architecture | Loss | Optimiser |
+| --- | --- | --- | --- |
+| PaddleOCR (PP-OCRv5 mobile) | CNN + CTC decoder | CTC | Adam, cosine decay |
+| EasyOCR (English g2) | CNN + BiLSTM + CTC | CTC | Adam, constant rate |
+| TrOCR (base-printed) | Vision transformer encoder + text decoder | Token cross-entropy | AdamW, linear decay, 10% warm-up |
+
+All three: learning rate 5e-5, batch 8, up to 20 epochs, no augmentation, and
+the checkpoint with the lowest validation character error rate (CER) kept.
+CER was used instead of each framework's default accuracy measure because it
+counts single-letter errors, and one wrong letter can change a destination.
 
 ```mermaid
 xychart-beta
-    title "PaddleOCR exact match on test crops: pretrained vs fine-tuned (%)"
-    x-axis ["All: before", "All: after", "Dest.: before", "Dest.: after"]
-    y-axis "Exact match (%)" 0 --> 100
-    bar [64.4, 82.2, 41.2, 70.6]
+    title "Test CER (%) before and after fine-tuning, 45 crops (lower is better)"
+    x-axis ["PaddleOCR pre", "PaddleOCR fine", "TrOCR pre", "TrOCR fine", "EasyOCR pre", "EasyOCR fine"]
+    y-axis "CER (%)" 0 --> 35
+    bar [11.6, 8.2, 17.9, 17.4, 32.7, 21.6]
 ```
 
-On 45 test crops, character error rate fell from 11.6% to 8.2%, and all 24
-service numbers were read correctly.
+| Model (fine-tuned) | CER | WER | Exact match |
+| --- | ---: | ---: | ---: |
+| **PaddleOCR** | **8.2%** | **19.1%** | **82.2%** |
+| TrOCR | 17.4% | 38.3% | 62.2% |
+| EasyOCR | 21.6% | 45.7% | 60.0% |
 
-### 3.5 Reference matching
+Fine-tuned PaddleOCR was selected. It read all 24 service numbers correctly and
+raised destination exact match from 41.2% to 70.6%. The same test crops were
+used to choose the model, so these figures are not an independent estimate.
 
-OCR text can be slightly wrong (`TOR PRYOH INT`). Matching checks it against
-the official route table and only shows what it can confirm.
+**Synthetic-data experiments.** Two attempts to add generated training text
+were tested:
+
+| Run | Added to the 366 real line images | Result | Kept? |
+| --- | --- | --- | --- |
+| Round 2 (18 Nov) | 2,169 rendered sign-text lines | Test CER: PaddleOCR 8.2% → 9.8%, TrOCR 17.4% → 34.6%, EasyOCR 21.6% → 19.5% | No |
+| EDS lines (25 Nov) | 502 lines cut from AI-generated sign images | PaddleOCR validation crop CER 15.2% → 14.1%, exact match 77.7% → 75.4% (not run on test) | No |
+
+The real-only round 1 model stays in the app. [Round 2 results](evaluation/OCR_RESULTS_SYNTHETIC.md),
+[EDS-line run](evaluation/ocr_training/eds-20261125-123556/README.md).
+
+[Full OCR results](evaluation/OCR_RESULTS.md), [fine-tuning code and settings](colab/ocr_finetune/README.md).
+
+### 5.4 Reference matching
+
+OCR text can be slightly wrong (`TOR PRYOH INT`). Matching checks it against the
+route table and only shows what it can confirm.
 
 ```mermaid
 flowchart TD
@@ -325,7 +447,7 @@ flowchart TD
     Q1 -- No --> X1["Number withheld<br/>'unable to detect'"]
     Q1 -- Yes --> D["Destination read"]
     D --> Q2{"Similarity ≥ 65<br/>and 10 ahead of<br/>the next option?"}
-    Q2 -- Yes --> OK["✅ Show and speak<br/>the reference name"]
+    Q2 -- Yes --> OK["Show and speak<br/>the reference name"]
     Q2 -- No --> SW{"Line swap: try the<br/>route line and<br/>whole display"}
     SW -- Match --> OK
     SW -- No match --> X2["Destination withheld<br/>raw OCR kept"]
@@ -336,8 +458,12 @@ flowchart TD
     class X1,X2 hold
 ```
 
-If a destination fits another service better, the number read is kept and the
-result is flagged as a conflict.
+- Similarity is RapidFuzz `ratio` (0–100) after abbreviations are expanded.
+- The 10-point lead stops a reading that fits two destinations equally well.
+- **Line swap:** if the detector labels the route line as the destination (or
+  the reverse), the other line and a whole-display reading are tried.
+- If a destination fits another service better, the number read is kept and the
+  result is flagged as a conflict.
 
 ```mermaid
 xychart-beta
@@ -347,11 +473,14 @@ xychart-beta
     bar [68.8, 93.8]
 ```
 
-On the test set, 15 of 16 destinations were shown correctly after matching
-(11 before), with no wrong destinations added. Services: 22 of 24 shown, 0
-wrong; the other 2 aren't in the route table.
+On the test displays, 15 of 16 destinations were shown correctly after matching
+(11 before), with no wrong destination shown. Services: 22 of 24 shown, none
+wrong; the other 2 are not in the route table. The cutoff of 65 was chosen
+after looking at validation, test and 40 extra AI-generated images, so these
+test figures are not untouched. [Rules and settings](docs/REFERENCE_MATCHING.md),
+[results](evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md).
 
-### 3.6 Speech
+### 5.5 Speech
 
 ```mermaid
 flowchart TD
@@ -370,7 +499,9 @@ Example sentences:
 - 中文: "174号巴士，开往Kampong Bahru Bus Terminal，途经Corporation Road。"
 - Partial: "Bus 6 4 is approaching. Destination could not be read."
 
-The wording was tested with Whisper as a stand-in listener (not a user study):
+The wording was tuned by playing every route's announcement through three
+Windows voices and transcribing it with Whisper (a speech-recognition model used
+as a stand-in listener, not a user study):
 
 ```mermaid
 xychart-beta
@@ -380,31 +511,23 @@ xychart-beta
     bar [20.4, 62.2, 91.0, 99.7]
 ```
 
-On Live, the app also gives spoken **aiming hints** when no sign can be read,
-for example "Sign cut off on the left. Turn slightly left."
+[Speech evaluation](evaluation/tts/README.md).
 
 ---
 
-## 4. Results
+## 6. Deployment
 
-| Stage | Test result | Source |
-| --- | --- | --- |
-| Detection, v4 YOLO11s (in the app) | mAP50 0.631, mAP50:95 0.327 (53 images) | [v4 RESULTS.md](evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md) |
-| Detection, v9 YOLO11s-A (experiment) | mAP50 90.5%, mAP50:95 68.2% (299 images) | [v9 RESULTS.md](Object-Detection-v9/RESULTS.md) |
-| OCR (fine-tuned PaddleOCR) | Exact match 64.4% → 82.2%, CER 11.6% → 8.2% (45 crops) | [OCR_RESULTS.md](evaluation/OCR_RESULTS.md) |
-| Reference matching | Destinations 68.8% → 93.8% correct (16 displays) | [REFERENCE_MATCHING_RESULTS.md](evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) |
-| Speech wording | Destinations heard exactly 20.4% → 62.2% | [evaluation/tts](evaluation/tts/README.md) |
-| Speed (Apple M1, CPU) | Median 357 ms per frame, p95 713 ms (135 requests) | [evaluation/latency](evaluation/latency/latency.json) |
+### 6.1 Local
 
-Where the time goes (median per frame, ms):
+The app runs on a laptop with the steps in [section 2](#2-run-the-app). Speed on
+an Apple M1 CPU, through the running app (45 sample photos, 3 repeats):
 
-```mermaid
-xychart-beta
-    title "Median time per stage (ms)"
-    x-axis ["Preprocess", "Detection", "OCR", "Matching"]
-    y-axis "Milliseconds" 0 --> 250
-    bar [8.1, 95.5, 224.1, 0.5]
-```
+| Measure | Median | p95 |
+| --- | ---: | ---: |
+| Whole request (upload to result) | 357 ms | 713 ms |
+| Detection | 96 ms | 169 ms |
+| OCR | 224 ms | 547 ms |
+| Matching | 0.5 ms | 1.2 ms |
 
 ```mermaid
 xychart-beta
@@ -414,31 +537,230 @@ xychart-beta
     bar [75.3, 324.8, 476.1]
 ```
 
-OCR takes about two-thirds of the time, and it grows with the number of signs.
+OCR takes about two-thirds of the time and grows with the number of signs.
+Sustained rate: 2.8 frames per second. [Raw timings](evaluation/latency/latency.json).
 
-**Limits:** these are results on our labelled photos, not on moving buses in
-the field, and the speech wording hasn't been tested with visually impaired
-users yet.
+### 6.2 Cloud (TorchServe on Azure)
+
+Live app: <https://eds-reader.livelystone-f8250308.southeastasia.azurecontainerapps.io/>
+
+```mermaid
+flowchart LR
+    L["Local project"] --> D["Linux Docker image<br/>linux/amd64"]
+    D --> R["Private Azure<br/>Container Registry"]
+    R --> A["Azure Container Apps<br/>Southeast Asia (Singapore)"]
+    A --> W["Public HTTPS<br/>website"]
+```
+
+Inside the running container:
+
+```mermaid
+flowchart LR
+    U["Browser<br/>(phone or laptop)"] -- HTTPS --> G
+    subgraph C["Azure Container App (one container)"]
+        G["Web gateway<br/>FastAPI, port 8080"]
+        T["TorchServe 0.12<br/>eds-detector.mar<br/>YOLO11s"]
+        O["OCR engines<br/>+ matching + speech"]
+    end
+    G -- "frame, loopback" --> T
+    G --> O
+```
+
+- The detector is packaged as a TorchServe model archive (`eds-detector.mar`)
+  with a custom handler (`deploy/torchserve/eds_handler.py`) and served by
+  TorchServe inside the container. The web gateway sends each frame to it over
+  the container's loopback interface; only port 8080 is public.
+- Hosted on Azure Container Apps under Azure for Students (free student credit),
+  scaling between zero and one replica.
+- `/readyz` reports ready only after the TorchServe worker and all three OCR
+  engines have loaded; `/api/health` shows `detector_runtime: torchserve`.
+- A Google Cloud Run route is also documented.
+
+Build and deploy commands: [docs/HOSTING.md](docs/HOSTING.md).
+
+### 6.3 Optimised detector (OpenVINO and ONNX)
+
+`scripts/export_optimised_detector.py` exports the app's YOLO11s and runs each
+version on the same 44 sample photos with the app's settings (2-core x86 CPU,
+detector call only):
+
+| Format | Size | Median ms | Speed-up | PyTorch boxes found (of 161) |
+| --- | ---: | ---: | ---: | ---: |
+| PyTorch `.pt` (default) | 18.3 MB | 163.0 | 1.0× | (reference) |
+| ONNX Runtime, dynamic shape | 36.6 MB | 116.1 | 1.4× | 161 |
+| **OpenVINO FP32** | 36.3 MB | **27.2** | **6.0×** | 161 |
+| OpenVINO INT8 | 9.8 MB | 29.1 | 5.6× | 160 |
+
+OpenVINO FP32 gives the same boxes as PyTorch six times faster on this CPU.
+INT8 is the smallest file but was not faster here and missed one box. To run
+the app with an export:
+
+```sh
+.venv/bin/python -m pip install -r requirements-optimised.txt
+.venv/bin/python scripts/export_optimised_detector.py --formats openvino
+EDS_DETECTOR_WEIGHTS=models/detector/yolo11s-v4_openvino_model bash scripts/run.sh
+```
+
+[Full comparison](evaluation/detector_optimisation/README.md).
 
 ---
 
-## 5. Project structure
+## 7. User interface design
+
+Design choices for blind and low-vision users:
+
+- **Audio first.** Live announces each new bus automatically; no button press
+  is needed once the camera is running. A bus that was just announced is not
+  announced again, and the nearest (largest) sign is read first.
+- **Only confirmed text is spoken.** A misread number or destination is withheld
+  and the announcement says what could not be read.
+- **Aiming hints.** When no sign can be read, Live says which way to turn, for
+  example "Sign cut off on the left. Turn slightly left." A new bus
+  announcement interrupts a hint. On re-framed sample photos, no hint was given
+  for 84% of centred signs (the correct behaviour), and the correct hint was
+  given for 57–71% of signs with 20% cut off at one edge
+  ([evaluation](evaluation/guiding_prompts/summary-table.md)).
+- **English and Mandarin** voices, with ElevenLabs when a key is set and the
+  browser voice otherwise.
+- **Large yellow-on-black result card** shaped like an LED bus sign, with dashes
+  until a reading is confirmed. Detection boxes have thick outlines and are
+  named in a legend below the image instead of on the box, where a label would
+  cover a small sign. Boxes can be hidden.
+- **Accessibility support in the page code:** a skip-to-content link on every
+  page, `aria-live` status messages read by screen readers, visible keyboard
+  focus, and support for reduced-motion and Windows high-contrast settings.
+- **Clear error messages** for camera permission, missing camera and server
+  problems, each with the next step to take.
+- **Distance estimate (demo).** After calibrating with one bus at a measured
+  distance, Live estimates how far later buses are.
+
+**Automated accessibility check.** An axe-core audit against WCAG 2.0 and 2.1
+levels A and AA found **no violations** on any of the five pages, and the
+browser tests check that every page fits screens from 320 px to 1440 px wide
+without sideways scrolling ([audit results](evaluation/accessibility/axe_results.json);
+re-run with `node scripts/capture_ui_evidence.cjs`). Automated checks do not
+replace testing with blind and low-vision users.
+
+| Live (camera simulated with a sample photo): detected fields and the LED-style result card | Detect on a phone (390 px wide) |
+| --- | --- |
+| <img src="docs/images/live.png" alt="Live page reading bus 124 to Saint Michael's Bus Terminal from the camera feed" width="560"> | <img src="docs/images/detect-phone.png" alt="Detect page on a phone-sized screen" width="200"> |
+
+| Detect: sample photo, numbered boxes, crops, OCR text and matched result | How it works: step-by-step walkthrough of one photo |
+| --- | --- |
+| <img src="docs/images/detect.png" alt="Detect page showing bus 176 matched to Bukit Merah Bus Interchange" width="420"> | <img src="docs/images/how-it-works.png" alt="How it works page at step 2, Find the sign" width="420"> |
+
+| Start page | Evaluation: the same crops read by each OCR engine |
+| --- | --- |
+| <img src="docs/images/home.png" alt="Start page with a pixel-art bus arriving at a stop" width="420"> | <img src="docs/images/evaluation.png" alt="Evaluation page comparing OCR engines on one image" width="420"> |
+
+No study with visually impaired users has been run yet (see
+[Limitations](#10-limitations)).
+
+---
+
+## 8. Results
+
+| Stage | Test result | Source |
+| --- | --- | --- |
+| Detection, app model (v4 YOLO11s) | mAP50 0.631, mAP50:95 0.327 (53 images) | [RESULTS.md](evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md) |
+| Detection, latest experiment (v9 YOLO11s-A) | mAP50 0.905, mAP50:95 0.682 (299 images)\*\* | [RESULTS.md](Object-Detection-v9/RESULTS.md) |
+| OCR (fine-tuned PaddleOCR) | Exact match 64.4% → 82.2%, CER 11.6% → 8.2% (45 crops)\* | [OCR_RESULTS.md](evaluation/OCR_RESULTS.md) |
+| Reference matching | Destinations 68.8% → 93.8% correct, 0 wrong (16 displays)\* | [REFERENCE_MATCHING_RESULTS.md](evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) |
+| Speech wording | Destinations heard exactly 20.4% → 62.2% (Whisper) | [evaluation/tts](evaluation/tts/README.md) |
+| Speed (Apple M1, CPU) | Median 357 ms per frame, p95 713 ms (135 requests) | [latency.json](evaluation/latency/latency.json) |
+
+\* The OCR model and the matching cutoff were chosen with the test data in view,
+so these two figures are not independent estimates.
+
+\*\* The v9 test set mixes real and AI-generated images, and other versions of
+some generated test scenes are in training, so this figure is likely optimistic.
+The v4 detector figure is an independent estimate on real photos.
+
+---
+
+## 9. Scalability and future work
+
+**Serving more users**
+
+- The detector already runs as a separate TorchServe model server, so it can be
+  given more workers (`default_workers_per_model`), request batching or a GPU
+  without changing the web app.
+- The image API is stateless; with the video-session API removed or moved to a
+  shared store (for example Redis), the gateway can run several replicas behind
+  the Container Apps ingress. Today it is limited to one replica because of that
+  in-memory state.
+- OCR is the slowest stage and grows with the number of signs. It can be moved
+  into its own TorchServe or Paddle Serving model and the field crops of one
+  frame sent as one batch.
+- The detector already runs as OpenVINO (6× faster on a CPU) and ONNX. These
+  exports can be converted further for phones (Core ML, TensorFlow Lite) to read
+  signs on the device without a server.
+- Package the OpenVINO or ONNX detector in the TorchServe image to cut cloud
+  CPU time per frame (`scripts/prepare_torchserve_context.py --onnx`).
+
+**More buses and places**
+
+- New or changed routes need only an updated CSV; no retraining.
+- Other operators or cities: add a few hundred annotated photos with the same
+  four classes and fine-tune from the current weights.
+- Use the v9 detector in the app after re-measuring OCR and matching with its
+  crops.
+- Track each bus over several frames to combine readings and to announce when a
+  bus is arriving or leaving.
+
+**Other uses of the same pipeline**
+
+The pipeline (detect a display, crop its fields, read them, check against a
+known list, speak the result) is not specific to buses. With a new dataset and
+reference list it could read:
+
+- MRT and LRT platform screens and train destination displays;
+- medicine packaging and prescription labels, checked against a drug list, for
+  patients with low vision;
+- readings on medical devices with segment or LED displays (blood pressure
+  monitors, glucose meters);
+- shop and street signs, checked against a map.
+
+---
+
+## 10. Limitations
+
+- All accuracy figures come from still photos and crops, not from moving buses
+  recorded in the field.
+- The announcements have not been tested with blind or low-vision users;
+  Whisper was used as a stand-in listener.
+- OCR training labels and the matching answer key were drafted by an AI
+  assistant; OCR validation and test labels were checked by a team member, and
+  the answer key was checked against the route table.
+- v9 adds AI-generated images. Its test split shares generated scenes with
+  training, and its scores are not separated into real and generated images.
+- The 40-image benchmark used to set the matching cutoff is AI-generated.
+- Test sets are small for OCR (45 crops) and matching (16 destinations).
+- The OCR model and matching cutoff were chosen with test data in view.
+- The route table has no road names and no travel direction, so route text is
+  shown but not checked, and a matched destination may be either end of the
+  route.
+
+---
+
+## 11. Project structure and tests
 
 ```text
 backend/app/        FastAPI app: API routes, detector, OCR, matching, speech
-frontend/           Pages (Detect, Live, Evaluation, Models) and JS modules
+frontend/           Pages (Live, Detect, Evaluation, How it works) and JS modules
+deploy/torchserve/  TorchServe handler, config and Dockerfile for the cloud image
 src/                Data-preparation library
-scripts/            Setup, launch, data preparation, evaluation
+scripts/            Setup, launch, data preparation, training, evaluation, export
 colab/ocr_finetune/ OCR fine-tuning notebooks and training scripts
-models/             Fine-tuned and pretrained PaddleOCR weights
-data/               Reference route table, samples, dataset manifests
-evaluation/         v4 detector run (used by the app), OCR, matching, speech, latency
-Object-Detection-v9/  v9 detector experiment: 7 runs, results, checkpoints (LFS)
-Object-Detection-v4/  Archive of the v4 detector results and OCR handoff (LFS)
-YOLO_Weights/       Backup copies of the v4 and v9 YOLO checkpoints (LFS)
 notebooks/          Detector benchmark and data visual checks
+models/             Fine-tuned and pretrained PaddleOCR weights
+data/               Route reference table, dataset samples, dataset documentation
+evaluation/         v4 detector run (used by the app), OCR, matching, speech, latency, optimised exports
+Object-Detection-v9/  v9 detector experiment: 7 runs, results, checkpoints (Git LFS)
+Object-Detection-v4/  Archive of the earlier v4 detector runs and OCR handoff (Git LFS)
+YOLO_Weights/       Backup copies of the v4 and v9 YOLO checkpoints (Git LFS)
 tests/              Backend, frontend and browser tests
-docs/               Detailed documentation
+docs/               Detailed documentation (older working notes in docs/archive/)
 ```
 
 Three Python environments are used:
@@ -449,9 +771,7 @@ Three Python environments are used:
 | `.cache/paddle-baseline-env` (3.12) | PaddleOCR worker | Step 3 above |
 | Separate venv | Data preparation | `pip install -r requirements.txt` |
 
----
-
-## 6. Tests
+Tests:
 
 ```sh
 .venv/bin/python -m pip install -r requirements-dev.txt
@@ -461,15 +781,45 @@ npm test
 npm run test:browser   # needs Google Chrome and the server running
 ```
 
----
-
-## 7. Further reading
+Further reading:
 
 | Topic | Document |
 | --- | --- |
-| Data preparation | [docs/data_preparation](docs/data_preparation/README.md), [annotation guide](docs/annotation/guide.md) |
-| Detection | [v4 results](evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md), [v9 results](Object-Detection-v9/RESULTS.md), [benchmark notebook](notebooks/object_detection_benchmark.ipynb), [deployment](docs/OBJECT_DETECTION_DEPLOYMENT.md) |
+| Data | [data/README.md](data/README.md), [dataset samples](data/dataset_samples/README.md), [training datasets](data/training/README.md), [annotation guide](docs/annotation/guide.md), [data-preparation phases](docs/data_preparation/README.md) |
+| Detection | [all runs](evaluation/object_detection/README.md), [v9 results](Object-Detection-v9/RESULTS.md), [v4 archive](Object-Detection-v4/README.md), [benchmark notebook](notebooks/object_detection_benchmark.ipynb), [detector deployment](docs/OBJECT_DETECTION_DEPLOYMENT.md) |
 | OCR | [OCR overview](docs/OCR_README.md), [results](evaluation/OCR_RESULTS.md), [fine-tuning](colab/ocr_finetune/README.md) |
-| Reference matching | [Rules and settings](docs/REFERENCE_MATCHING.md), [results](evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) |
-| Speech | [Wording evaluation](evaluation/tts/README.md) |
-| App internals | [Development contract](docs/DEVELOPMENT_CONTRACT.md), [evaluation tools](docs/EVALUATION.md) |
+| Reference matching | [rules and settings](docs/REFERENCE_MATCHING.md), [results](evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) |
+| Speech | [wording evaluation](evaluation/tts/README.md) |
+| Hosting | [docs/HOSTING.md](docs/HOSTING.md) |
+| All evaluation results | [docs/EVALUATION.md](docs/EVALUATION.md) |
+
+---
+
+## 12. Team
+
+| Member | Main responsibilities |
+| --- | --- |
+| Jun Yong Goh | Data preparation scripts, dataset documentation, reference matching, latency measurement |
+| Brendan Chan | Detection dataset (Roboflow v4, v9), detector training and benchmarks (YOLO11n/s, DETR), v9 training-strategy experiments |
+| Cody T. | OCR transcription, fine-tuning and evaluation of PaddleOCR, EasyOCR and TrOCR; ElevenLabs voices; low-vision display changes |
+| Sitt Min Naing | App integration, Live page, aiming hints, speech wording and its Whisper evaluation, OCR run with generated EDS lines |
+| Wai Yan (GitHub: CharmTzy, waiyan0x) | Web application, Docker image, TorchServe and Azure deployment |
+
+---
+
+## 13. References
+
+- G. Jocher et al., *Ultralytics YOLO11*, 2024. https://docs.ultralytics.com/models/yolo11
+- N. Carion et al., "End-to-End Object Detection with Transformers" (DETR), ECCV 2020.
+- PaddlePaddle, *PaddleOCR 3.x and PP-OCRv5*. https://github.com/PaddlePaddle/PaddleOCR
+- M. Li et al., "TrOCR: Transformer-based Optical Character Recognition with Pre-trained Models", AAAI 2023.
+- JaidedAI, *EasyOCR*. https://github.com/JaidedAI/EasyOCR
+- A. Graves et al., "Connectionist Temporal Classification", ICML 2006.
+- Z. Zheng et al., "Distance-IoU Loss" (CIoU), AAAI 2020; X. Li et al., "Generalized Focal Loss" (DFL), NeurIPS 2020.
+- Roboflow (annotation, Auto Label and augmentation). https://roboflow.com
+- PyTorch, *TorchServe*. https://pytorch.org/serve
+- ONNX Runtime. https://onnxruntime.ai
+- Intel, *OpenVINO toolkit*. https://docs.openvino.ai
+- RapidFuzz. https://github.com/rapidfuzz/RapidFuzz
+- A. Radford et al., "Robust Speech Recognition via Large-Scale Weak Supervision" (Whisper), 2022.
+- ElevenLabs text-to-speech API. https://elevenlabs.io

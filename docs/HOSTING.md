@@ -1,6 +1,15 @@
-# Host EDS Reader
+# Deploying EDS Reader
 
-The base container provides the website, OCR engines, and recognition pipeline dependencies. It includes the selected YOLO11s checkpoint, EasyOCR, both PaddleOCR models, and fine-tuned TrOCR.
+| Target | How | Detector served by | Status |
+| --- | --- | --- | --- |
+| Local computer | `bash scripts/run.sh` (see the main README) | PyTorch, or OpenVINO / ONNX via `EDS_DETECTOR_WEIGHTS`, inside the web app | Used for development and the measured latency |
+| Local Docker | `docker build` + `docker run` (below) | PyTorch inside the web app | Container used as the base for the cloud image |
+| Azure Container Apps (Azure for Students) | Container image with TorchServe + web gateway (below) | TorchServe 0.12 model server | Cloud deployment |
+| Google Cloud Run | `gcloud run deploy` (below) | PyTorch inside the web app | Alternative; needs a billing account |
+
+The base container holds the website, the YOLO11s detector, EasyOCR, both
+PaddleOCR models and fine-tuned TrOCR. The PaddleOCR worker runs in its own
+Python environment inside the image (`/opt/paddle`).
 
 ## Prepare the build context
 
@@ -28,18 +37,35 @@ gcloud run deploy eds-reader \
   --allow-unauthenticated
 ```
 
-The deployed service has a 30 MB video upload limit. Keep one Uvicorn worker and at most one Cloud Run instance because uploaded video sessions are held in process memory. An instance restart clears uploaded sessions.
+Keep one Uvicorn worker and at most one instance: the video-session API keeps state in process memory, and a restart clears it. See [Scalability](../README.md#9-scalability-and-future-work) for how to lift this limit.
 
-Open the HTTPS URL and check `/api/health`, then run a sample on Detect, compare all three OCR engines on Evaluation, and try a camera or short uploaded video on Live. The site uses browser speech by default. Configure ElevenLabs only through the host's secret settings when its API quota is intended for the deployment.
+Open the HTTPS URL and check `/api/health`, then run a sample on Detect, compare all three OCR engines on Evaluation, and try the camera on Live (the browser needs HTTPS for camera access). The site uses browser speech by default. Configure ElevenLabs only through the host's secret settings when its API quota is intended for the deployment.
 
-## Azure for Students deployment
+## Azure for Students deployment (TorchServe)
+
+Live app: <https://eds-reader.livelystone-f8250308.southeastasia.azurecontainerapps.io/>
+
+Release path: local project → Linux Docker image (`linux/amd64`) → private Azure
+Container Registry (`edsreaderp114.azurecr.io`) → Azure Container Apps in the
+Southeast Asia (Singapore) region → public HTTPS website.
 
 The `eds-reader` Azure Container App in resource group `eds-reader-demo` serves the
-website on HTTPS. The Express environment supports one container per replica.
-That container starts TorchServe 0.12.0 and the Starlette web gateway together.
-The detector is packaged as `eds-detector.mar` from the verified YOLO11s
-checkpoint. TorchServe listens on the container’s loopback interface. Only the
-gateway port 8080 receives Azure ingress.
+website on HTTPS. One container per replica starts two processes
+(`backend/app/hosted.py`):
+
+```mermaid
+flowchart LR
+    U["Browser"] -- HTTPS --> G["Web gateway<br/>(FastAPI/Starlette, port 8080)"]
+    G -- "frame (loopback, port 8180)" --> T["TorchServe 0.12<br/>eds-detector.mar<br/>(YOLO11s)"]
+    G --> O["OCR engines<br/>PaddleOCR worker · EasyOCR · TrOCR"]
+    G --> M["Reference matching<br/>+ speech"]
+```
+
+The detector is packaged as `eds-detector.mar` from the hash-checked YOLO11s
+checkpoint, with the custom handler `deploy/torchserve/eds_handler.py`. TorchServe
+listens only on the container's loopback interface; only the gateway port 8080
+receives Azure ingress. TorchServe settings (`deploy/torchserve/config.properties`):
+one worker per model, CPU only, 16 MB request limit, 30 s response timeout.
 
 Build for Linux x86-64 from the verified base image. That base already contains
 the local OCR weights and frozen sample assets.
@@ -56,12 +82,12 @@ az containerapp update --resource-group eds-reader-demo --name eds-reader \
   --image edsreaderp114.azurecr.io/eds-reader:YOUR_TAG
 ```
 
-Use HTTP `/readyz` on port 8080 for the TorchServe revision’s startup and
+Use HTTP `/readyz` on port 8080 for the TorchServe revision's startup and
 readiness probes. The endpoint returns 200 after the detector worker and all
 three OCR engines are available. Verify `/api/health` reports
 `detector_runtime: torchserve`, then check Detect, Live, and Evaluation. Keep
-one Uvicorn worker and zero idle to one running replica because uploaded video
-sessions live in that process.
+one Uvicorn worker and zero to one replicas (scale to zero when idle keeps the
+student credit low); the video-session API keeps state in that process.
 
 For rollback, restore both the earlier image and its probe configuration.
 The earlier standalone gateway image does not implement `/readyz`. Keep the

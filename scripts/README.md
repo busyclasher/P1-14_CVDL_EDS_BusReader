@@ -1,4 +1,4 @@
-# Standalone preparation scripts
+# Scripts
 
 Run commands from the repository root, which contains `scripts/`, `src/` and
 `requirements.txt`, after installing the dependencies:
@@ -9,7 +9,7 @@ python -m pip install -r requirements.txt
 
 Scripts read files saved by the previous stage; no notebook is required. The
 working order is **split -> annotate -> review/export -> audit -> augment**.
-Despite its `00` prefix, the audit checks an already labelled dataset.
+`00_audit_dataset.py` checks an already labelled dataset (step 4 of that order).
 
 ## Completed v9 detector experiment
 
@@ -61,10 +61,10 @@ The review script requires a fresh output directory and never reads the test
 split. The second command checks the local v4 checkpoint through the app's
 detection/grouping/crop path without changing the app's default model.
 
-For Cody's OCR training handoff, [`export_ocr_handoff_crops.py`](export_ocr_handoff_crops.py)
+For OCR training crops, [`export_ocr_handoff_crops.py`](export_ocr_handoff_crops.py)
 supports `--split train` to export annotation crops without loading a detector.
 It verifies the reviewed-v4 manifest and refuses a nonempty destination. See
-the [OCR handoff](../docs/OCR_CODY_HANDOFF.md) for the local transfer archives
+the [OCR handoff](../docs/archive/ocr/OCR_CODY_HANDOFF.md) for the local transfer archives
 and blank transcription template.
 
 ```powershell
@@ -73,12 +73,8 @@ venv\detector\Scripts\python.exe scripts\train_object_detection.py --model yolo1
 venv\detector\Scripts\python.exe scripts\train_object_detection.py --model detr-resnet-50 --run-id baseline-01
 ```
 
-These exact `baseline-01` commands have already completed. They are shown as the
-reproducibility record, not as the next action. Preserve that run and its held-out
-test. If the Jy/Brendan review changes labels or split groups, publish a new
-manifest-backed dataset and replace `baseline-01` with a new run ID in all three
-commands. If the review makes no changes, do not retrain merely to regenerate the
-saved results. See [the handoff](../docs/OBJECT_DETECTION_HANDOFF.md).
+These are the commands that produced `baseline-01`. To train again, use a new
+run ID; an existing run folder is never overwritten.
 
 The default dataset is `data/training/2026-10-30-torchvision`, with 30 epochs,
 640-pixel input and YOLO batch size 4. Use `--dataset`, `--epochs`,
@@ -238,4 +234,14 @@ exclusions. For a future batch requiring reviewed training exclusions, audit's
 exclusion evidence remains in the accepted source's `preparation_manifest.json`.
 
 See the [phase context and augmentation recipe](../docs/data_preparation/README.md)
-and [training handoff](../docs/data_preparation/TRAINING_READINESS.md).
+and [training handoff](../docs/archive/data_preparation/TRAINING_READINESS.md).
+
+## Deployment and evidence scripts
+
+| Script | Purpose |
+| --- | --- |
+| `export_optimised_detector.py` | Export the app's YOLO11s to ONNX and OpenVINO (FP32, INT8) and compare speed and boxes with PyTorch ([results](../evaluation/detector_optimisation/README.md)) |
+| `prepare_container_context.py` | Build the Docker context for the base image ([hosting](../docs/HOSTING.md)) |
+| `prepare_torchserve_context.py` | Package the detector as a TorchServe model archive; `--onnx` packages the ONNX export |
+| `capture_ui_evidence.cjs` | Screenshots of every page and an axe accessibility audit (app must be running) |
+| `build_dataset_samples.py` | Copy a labelled sample of the v4 export and generated v9 images into `data/dataset_samples/` |

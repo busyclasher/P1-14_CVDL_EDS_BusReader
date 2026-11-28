@@ -1,117 +1,59 @@
-# Evaluation evidence
+# Evaluation index
 
-## v9 detector research
+Where each result lives and how it was measured. All scores below were measured
+on still images or crops, not on moving buses.
 
-Seven v9 candidates have saved validation reports: YOLO11n, YOLO11s,
-DETR-ResNet50, and YOLO11n/YOLO11s augmentation A and localization B.
-Validation selected YOLO11s A at 68.4% mAP50:95; its one held-out test scored
-68.2%. See the [v9 results](../Object-Detection-v9/RESULTS.md) for per-class
-scores, settings, checkpoints, and negative-image detections. The v4 YOLO11s
-remains the application default; v9 has not been deployed. Human source-scene
-and annotation review remains open.
+| Stage | Result file | Data | Main metric |
+| --- | --- | --- | --- |
+| Detection, app model (v4 YOLO11s) | [RESULTS.md](../evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md) | 53 test images | mAP50 63.1%, mAP50:95 32.7% |
+| Detection, latest experiment (v9, 7 models) | [RESULTS.md](../Object-Detection-v9/RESULTS.md) | 299 test images | mAP50 90.5%, mAP50:95 68.2% (YOLO11s-A) |
+| Detection, earlier v4 runs (archive) | [README.md](../Object-Detection-v4/README.md) | 20 and 53 test images | Earlier baseline and reviewed v4 runs, with checkpoints |
+| Detection, optimised exports (ONNX, OpenVINO) | [README.md](../evaluation/detector_optimisation/README.md) | 44 sample photos | CPU latency and agreement with PyTorch |
+| OCR, three models before and after fine-tuning | [OCR_RESULTS.md](../evaluation/OCR_RESULTS.md), raw predictions: [run index](../evaluation/ocr_runs/README.md) | 45 test crops, 130 validation crops | CER, WER, exact match |
+| OCR, real + synthetic training | [OCR_RESULTS_SYNTHETIC.md](../evaluation/OCR_RESULTS_SYNTHETIC.md) | Same crops | CER, WER, exact match |
+| Reference matching | [REFERENCE_MATCHING_RESULTS.md](../evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) | 64 + 49 validation displays, 53 test displays | Correct / withheld / wrong |
+| Matching cutoff on whole images | [PHOTO_BENCHMARK.md](../evaluation/photo_benchmark/PHOTO_BENCHMARK.md) | 40 AI-generated images | Correct destinations |
+| Spoken wording | [tts/README.md](../evaluation/tts/README.md) | 1,923 + 2,748 transcribed clips (two rounds, three Windows voices) | Whisper transcription accuracy |
+| Aiming prompts | [summary-table.md](../evaluation/guiding_prompts/summary-table.md) | Sample photos re-framed into 23 situations (30–31 frames each) | Correct prompt rate |
+| Accessibility (automated) | [axe_results.json](../evaluation/accessibility/axe_results.json) | 5 pages | WCAG 2.0/2.1 A and AA violations (0) |
+| End-to-end speed | [latency.json](../evaluation/latency/latency.json) | 45 sample photos × 3 | ms per frame by stage |
 
-The [v4 archive](../Object-Detection-v4/README.md) preserves the earlier
-baseline, reviewed-v4 comparison, checkpoints, and OCR handoff package.
+## Which numbers are independent
 
-## Reviewed crop scoring
+- **Detector (v4, used by the app):** validation chose the model and threshold;
+  the test split was evaluated once. The test result is independent.
+- **Detector (v9):** also chosen on validation, but v9 contains AI-generated
+  scenes made in three or four versions each, and versions of one scene can be in
+  both training and test. The v9 test score is likely optimistic.
+- **OCR:** the app model was chosen on the test crops, so the OCR test scores
+  are not an independent estimate.
+- **Matching:** the similarity cutoff (65) was chosen after looking at
+  validation, test and the 40 generated images, so none of these is an untouched result.
 
-The saved-prediction scorer and three-model table generator are documented in
-[archive/ocr/OCR_CROP_SCORING.md](archive/ocr/OCR_CROP_SCORING.md). They freeze human-review eligibility,
-score primary raw and secondary normalised CER/WER/exact match for all three text fields, retain separate raw/normalised text exports, and preserve pending
-statuses where review or model runs are incomplete. This is a separate crop
-workflow; it does not change the older whole-image evaluator below.
+## Tools
 
-The application compares the validation-selected YOLO11s detector with three OCR
-engines: EasyOCR, the selected fine-tuned PaddleOCR and the supplied fine-tuned TrOCR.
-A same-image comparison runs the detector once and shares the resulting boxes/crops.
-It reports actual text, reference matches, engine-specific confidence and processing
-time. This is a functional comparison, not accuracy measurement without reviewed
-transcriptions.
+- `scripts/evaluate_detector.py`: detector mAP with the Ultralytics validation API.
+- `scripts/score_ocr_crops.py` and `backend/app/evaluation/crop_scoring.py`:
+  CER, WER and exact match on saved OCR predictions
+  ([method](archive/ocr/OCR_CROP_SCORING.md)).
+- `scripts/evaluate_reference_matching.py`: matching on saved OCR readings.
+- `evaluation/latency/run_latency.py`: per-stage timing through the running app.
+- `scripts/export_optimised_detector.py`: ONNX and OpenVINO export and CPU comparison.
+- `scripts/capture_ui_evidence.cjs`: page screenshots and the axe accessibility audit.
+- `scripts/evaluate.py --manifest <reviewed.json>`: whole-image evaluation
+  through the running app, using a reviewed image manifest
+  ([format](../backend/app/evaluation/MANIFEST_FORMAT.md)).
 
-## Latest four-class detector experiment
+The Evaluation page in the app runs the three OCR engines on the same detector
+crops for one image. It shows each engine's text, confidence and time; it is a
+side-by-side demonstration, not an accuracy measurement.
 
-The corrected Roboflow v4 dataset was used for `v4-reviewed-01`: all three
-models have training and validation records, and validation-selected YOLO11s has
-a final held-out test. Its validation mAP50:95 is `0.3510`; test mAP50:95 is
-`0.3270` at confidence `0.50` and NMS IoU `0.70`. The complete table, per-class
-AP, run settings and evidence paths are in
-[`RESULTS.md`](../evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md).
-This checkpoint is now installed as the application default; the earlier
-baseline is preserved as historical evidence. The human v4 annotation review
-and real moving-bus evaluation remain open.
+## Known data limits
 
-## Earlier application detector measurement
-
-The earlier application detector benchmark is recorded under
-`evaluation/object_detection/bf938f526d2c/runs/baseline-01/`. YOLO11s was selected
-using validation mAP50:95 (`0.4274`) with 640-pixel input, confidence `0.20` and NMS
-IoU `0.70`. It detects panel, number, route and destination classes. See
-`docs/OBJECT_DETECTION_DEPLOYMENT.md` for installation and the application contract,
-and `docs/OBJECT_DETECTION_HANDOFF.md` for the exact stopping point and remaining work.
-
-## Historical field-detector measurement
-
-Reproduce the committed report:
-
-```sh
-.venv/bin/python scripts/evaluate_detector.py
-```
-
-`evaluation/reports/detection.json` records the exact checkpoint SHA256,
-image/annotation hashes, exclusions, library versions, CPU details and settings.
-The run uses 13 labelled images from the bundled test split after removing exact
-training overlaps, repeated test content and the unlabelled annotated example.
-Only service-number and destination classes `[1, 2]` are evaluated. The saved
-training metadata also used those classes. These figures do not measure EDS
-screen detection or OCR.
-
-One original `.jpg` actually contains AVIF data. Evaluation explicitly converts
-it to JPEG in temporary staging and records both hashes, preventing the validator
-from silently dropping it. Source images and labels are never edited.
-
-The committed measurement gives approximately 0.961 precision, 1.000 recall,
-0.995 mAP50 and 0.749 mAP50–95. This small subset uses existing annotations;
-annotation quality, related scenes, near-duplicate images and original training
-provenance remain unverified. It does not establish generalisation to unseen
-bus videos. Validator speed is mean time per image, not sustained web-app FPS.
-
-Metrics use the [Ultralytics validation API](https://docs.ultralytics.com/modes/val/).
-The page distinguishes these measured results from historical checkpoint scores.
-Report loading verifies detector/image/annotation hashes against available files.
-
-## OCR ground truth and benchmarks
-
-No reviewed OCR transcriptions are bundled. Bounding-box labels and route CSV
-endpoints are not transcriptions, and sample filenames are not used as truth.
-OCR accuracy therefore remains unavailable until a reviewed manifest is supplied.
-
-See [MANIFEST_FORMAT.md](../backend/app/evaluation/MANIFEST_FORMAT.md) and its
-adjacent empty example. Have a reviewer transcribe the visible fields and screen
-coordinates, record image hashes and dataset/review identity, then run:
-
-```sh
-.venv/bin/python scripts/evaluate.py --manifest /absolute/path/to/reviewed.json
-```
-
-Use a dedicated idle application server. The CLI excludes warmup from timing,
-filters known exact training overlap by default, includes missed detections in
-accuracy, associates multiple displays by geometry, and measures exact accuracy,
-case/whitespace-normalized accuracy, character error rate and median/p95 latency.
-Engine confidence values do not determine accuracy rankings. Reports retain
-successes/failures, settings, hardware, errors, hashes and limitations.
-
-Reports are loaded from `evaluation/reports/`. The interface shows whether their
-evidence still matches the available artifacts; a reviewed manifest is a human
-attestation and does not itself prove independent annotation quality.
-
-## Dataset limitations
-
-The content-hash audit currently finds five validation images with exact training
-overlap and one test image matching two training copies. Original splits remain
-unchanged. Exact-hash filtering cannot identify all related scenes or OCR training
-overlap. The 609-row route reference includes duplicates and missing data and
-does not establish travel direction or every road name.
-
-Camera and video smoke tests use simulated camera frames and a clearly labelled
-still-photo video fixture. They validate controls, decoding and data flow; real
-camera hardware, moving buses, glare and network/CPU load require field testing.
+- The route table (`data/bus_information.csv`) has one row per route direction,
+  some duplicates and no road names; services seen on signs but missing from it
+  (for example `147E`, `74E`, `350`) are withheld.
+- Exact-hash and filename-stem checks remove copied images between splits, but
+  cannot detect different photos of the same bus taken seconds apart.
+- Camera and video tests in `tests/browser/` use simulated frames; they test the
+  controls and data flow, not real cameras or moving buses.

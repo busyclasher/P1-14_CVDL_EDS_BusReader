@@ -1,92 +1,68 @@
-# Selected object detector deployment
+# Detector deployment
 
-The application default is now **YOLO11s `v4-reviewed-01`**, checkpoint SHA-256
-`97150601de39a999754015648cad2ef930842d52e8e37eb77d7576ffe2da33b5`.
-It was selected using validation mAP50:95 before its held-out test. The old
-`baseline-01` detector and its results remain preserved for documentation.
-The [v9 comparison and final test](../Object-Detection-v9/RESULTS.md) are
-research results; the v9 selected checkpoint has not replaced this application
-default. The [v4 archive](../Object-Detection-v4/README.md) preserves the
-detector result and handoff evidence separately from the active application paths.
+The app uses **YOLO11s from run `v4-reviewed-01`** (Roboflow v4 dataset).
 
-See [the Cody handoff](OBJECT_DETECTION_HANDOFF.md) for the current evidence and
-remaining integration work.
+| Item | Value |
+| --- | --- |
+| Checkpoint | `evaluation/object_detection/01760a841333/runs/v4-reviewed-01/checkpoints/yolo11s-best.pt` (committed, 18 MB) |
+| SHA-256 | `97150601de39a999754015648cad2ef930842d52e8e37eb77d7576ffe2da33b5` |
+| Input size | 640 px |
+| Confidence threshold | 0.50 (chosen on validation) |
+| NMS IoU | 0.70 |
+| Maximum detections | 100 |
+| Configuration | [detector_config.json](../evaluation/object_detection/01760a841333/runs/v4-reviewed-01/detector_config.json) |
+| Results | [RESULTS.md](../evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md) |
 
-## Current v4 detector verification
+At start-up the app checks the checkpoint's SHA-256 and that its class names are,
+in order, `front_eds`, `front_eds_num`, `front_eds_route`, `front_eds_destination`;
+it refuses to start the detector otherwise. Users can change the confidence
+threshold in the page's Advanced settings.
 
-The newer [v4 detector configuration](../evaluation/object_detection/01760a841333/runs/v4-reviewed-01/detector_config.json)
-records YOLO11s confidence `0.50`, NMS IoU `0.70` and the local checkpoint hash.
-On a machine with the ignored v4 checkpoint and reviewed validation dataset,
-install the checkpoint and run the application-path smoke test:
+The newer v9 detector ([results](../Object-Detection-v9/RESULTS.md)) is not
+installed in the app. Earlier detector runs and their checkpoints are kept in the
+[v4 archive](../Object-Detection-v4/README.md).
 
-```powershell
-venv\detector\Scripts\python.exe scripts\install_selected_detector.py
-venv\detector\Scripts\python.exe scripts\install_selected_detector.py --verify-only
-venv\detector\Scripts\python.exe scripts\verify_v4_detector_handoff.py
+## Class contract
+
+| Model ID | Model label | API label | Use in the app |
+| ---: | --- | --- | --- |
+| 0 | `front_eds` | `eds` | Groups the fields of one display and supplies the whole-panel crop |
+| 1 | `front_eds_num` | `bus_number` | OCR, then exact lookup in the route table |
+| 2 | `front_eds_route` | `route` | OCR; shown but not checked (the route table has no road names) |
+| 3 | `front_eds_destination` | `destination` | OCR, then fuzzy match to a route endpoint |
+
+Fields are assigned to a display by box containment. Detection, OCR and matching
+confidence are reported separately.
+
+## Ways to run the detector
+
+| Runtime | Where | How to select it |
+| --- | --- | --- |
+| PyTorch (Ultralytics) | Local app, Docker, Cloud Run | Default |
+| OpenVINO FP32 (6× faster than PyTorch on a 2-core x86 CPU) | Local app | `EDS_DETECTOR_WEIGHTS=models/detector/yolo11s-v4_openvino_model` |
+| ONNX Runtime (1.4× faster) | Local app | `EDS_DETECTOR_WEIGHTS=models/detector/yolo11s-v4.onnx` |
+| TorchServe 0.12 | Azure Container Apps image | Built by `scripts/prepare_torchserve_context.py`; add `--onnx` to package the ONNX model instead of the PyTorch checkpoint |
+
+Create the exports with `scripts/export_optimised_detector.py`. The comparison with PyTorch is in
+[evaluation/detector_optimisation](../evaluation/detector_optimisation/README.md).
+Hosting steps: [HOSTING.md](HOSTING.md).
+
+## Verifying or reinstalling the checkpoint
+
+```sh
+python scripts/install_selected_detector.py --verify-only
 ```
 
-The app reads `evaluation/object_detection/01760a841333/runs/v4-reviewed-01/checkpoints/yolo11s-best.pt`.
-The installer checks the saved SHA-256 before and after copying; use
-`--source PATH` when transferring weights from another machine. Git contains
-the configuration and results, not the checkpoint or full dataset. At startup,
-the default detector rejects a checkpoint with the wrong SHA-256. The smoke
-test checks that the app's default path and threshold match v4, then verifies
-detection, grouping and nonempty crops on validation stills;
-it does not measure OCR, moving-bus video or a physical camera. The human v4
-annotation review is still on hold.
-The browser uses a new v4 settings key so a saved baseline threshold does not
-silently override the new `0.50` default. Users can still adjust detection
-confidence in Advanced settings.
+`install_selected_detector.py` without `--verify-only` copies a checkpoint from
+`--source PATH` and checks its hash before and after copying. Pass
+`--config evaluation/object_detection/bf938f526d2c/runs/baseline-01/deployment/detector_config.json`
+to verify the earlier baseline checkpoint instead.
 
-## Historical baseline checkpoint
+`scripts/verify_v4_detector_handoff.py` runs the app's detection, grouping and
+cropping code on validation images; it needs the local v4 dataset.
 
-The earlier baseline checkpoint, results and deployment configuration remain
-under `evaluation/object_detection/bf938f526d2c/runs/baseline-01/`. It is not
-the app default. To verify that its local file is still intact:
+## Limits
 
-```powershell
-venv\detector\Scripts\python.exe scripts\install_selected_detector.py --config evaluation\object_detection\bf938f526d2c\runs\baseline-01\deployment\detector_config.json --verify-only
-```
-
-The baseline SHA-256 is
-`01d832cb6eda71dcf4a88e6ebbafc080f9dc299be8161c76ab15c75f7c60c2e3`.
-Passing its config to the installer verifies or reinstalls that separate file;
-it does not change the v4 application default.
-
-## OCR assets
-
-Install the EasyOCR English assets once before starting the app:
-
-```powershell
-venv\detector\Scripts\python.exe scripts\install_easyocr_assets.py
-```
-
-The assets stay under ignored `.cache/easyocr/`. Missing Tesseract or TrOCR does
-not disable EasyOCR. Missing route-reference CSV now disables only endpoint
-matching; detection, crops and raw OCR remain available.
-
-## Inference contract
-
-| Model ID | Model label | Stable API label | OCR/application use |
-|---:|---|---|---|
-| 0 | `front_eds` | `eds` | Owns component fields and supplies the whole-panel crop. |
-| 1 | `front_eds_num` | `bus_number` | OCR service identifier and exact reference lookup. |
-| 2 | `front_eds_route` | `route` | OCR intermediate road/landmark text; displayed but not treated as a verified endpoint. |
-| 3 | `front_eds_destination` | `destination` | OCR destination and reference endpoint comparison. |
-
-The app rejects a checkpoint whose embedded class names do not exactly match this
-order. Inference uses 640-pixel input, default confidence `0.50`, NMS IoU `0.70`, all four
-classes and at most 100 detections. Rear-facing EDS and unrelated text are excluded.
-
-## Evidence and limitations
-
-- Multiple panels and fields are associated by containment; fields are not paired
-  across known panel owners.
-- Detection, OCR and matching confidence remain separate quantities.
-- Route OCR is observational; current references do not verify road-name coverage.
-- EasyOCR integration latency and raw observations are recorded in
-  `deployment/easyocr_integration_verification.json`. OCR accuracy remains
-  unmeasured because reviewed text transcriptions are absent.
-- Browser camera and uploaded-video controls have automated lifecycle/decode tests.
-  Real camera hardware, moving buses, glare and sustained field latency still require
-  a recorded field test; simulated tests must not be reported as that evidence.
+- Tested on still photos only; moving buses, glare and real cameras have not
+  been measured.
+- Route text is read but not verified.

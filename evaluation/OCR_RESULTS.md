@@ -51,7 +51,7 @@ they fit what they were taught, not how well they read unseen signs; a large
 pre → fine gain on train is expected and proves little. (2) The labels are AI
 readings, and a human spot-check of 50 found the text consistent on 41 but rated
 27 of the 50 as not fully legible, so the "correct answer" itself is uncertain.
-Step 8 asks for train results to be included, so they are shown in Table 1c,
+Train results are shown in Table 1c for completeness,
 separately, and must not be quoted as model accuracy or used to choose a model.
 
 ## Table 1: annotation crops
@@ -97,7 +97,7 @@ their own. They are still included in "all fields". For route text, see the
 | EasyOCR | route | 17 | 49.4 | 34.4 | 88.2 | 76.5 | 0.0 | 11.8 |
 | EasyOCR | **all fields** | 79 | **43.0** | **27.1** | **70.5** | **47.4** | **32.9** | **57.0** |
 
-### Table 1c: train (diagnostic only — see "Official vs diagnostic results")
+### Table 1c: train (diagnostic only; see "Official vs diagnostic results")
 
 | Model | Field | Crops (n) | CER pre | CER fine | WER pre | WER fine | Exact pre | Exact fine |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -118,7 +118,7 @@ their own. They are still included in "all fields". For route text, see the
 
 Detector crops are the YOLO11s validation crops from Brendan's package: the
 boxes the detector actually produced, so these results include the effect of
-imperfect boxes. Test detector crops were not produced (user decision,
+imperfect boxes. Test detector crops were not produced (team decision,
 17 November 2026), so there is no test row.
 
 | Model | Field | Crops (n) | CER pre | CER fine | WER pre | WER fine | Exact pre | Exact fine |
@@ -139,13 +139,13 @@ imperfect boxes. Test detector crops were not produced (user decision,
 ## Table 4: route hold-out (supplementary)
 
 Test has only 4 scorable route crops, so a separate route set was labelled. It
-is **not** the official test set and does not change the step 7 selection; it
+is **not** the official test set and does not change the app model selection; it
 confirms it for route text.
 
 - **Crops:** 139 route crops, one per train photo whose route crop was never
   labelled (the AI labelling could not agree on it). Their route text never
   entered fine-tuning.
-- **Labels:** typed blind (no AI or OCR suggestion) by one human reviewer (cody),
+- **Labels:** typed blind (no AI or OCR suggestion) by one team member,
   17 November 2026, with no second review. Legibility: 27 full, 49 partial, 63 illegible.
 - **Runs:** same weights, settings and frozen automatic line layout as the test
   runs, with no prediction failures.
@@ -204,12 +204,13 @@ two or more route boxes contribute only their largest. Scores, method and
 per-crop outputs: `ocr_scoring/route-holdout-20261117/` (README, `scores/`,
 `partial/`); labels: `ocr_review/route-holdout-20261117/`.
 
-## App model selection (step 7)
+## App model selection
 
-Rule (OCR_HANDOFF_TASKS.md step 7, user-confirmed 17 November 2026): compare
+Rule (team decision, 17 November 2026): compare
 **fine-tuned models only** on the **test annotation crops, All fields row**; the
 model better on at least two of CER (lower), WER (lower) and exact match
-(higher) wins.
+(higher) wins. Because the test crops chose the model, the test scores below
+are not an independent estimate of accuracy on new signs.
 
 | Fine-tuned model | Crops (n) | CER (%) | WER (%) | Exact match (%) |
 | --- | ---: | ---: | ---: | ---: |
@@ -220,11 +221,9 @@ model better on at least two of CER (lower), WER (lower) and exact match
 **Selected app model: fine-tuned PaddleOCR (`en_PP-OCRv5_mobile_rec`, run
 `20261117-031848`)**, best on all three measures. It is also better than its own
 pretrained version on test (11.6 / 30.9 / 64.4) and than every pretrained model,
-so no "worse than pretrained" caveat applies. Weights: team Drive
-`DRIVE/CVDL-OCR-finetune/paddleocr/20261117-031848/best/`; local copy
-`.cache/finetuned/paddleocr/` (not in Git). The final matching handoff ZIP
-`.runtime/ocr-matching-final-20261119.zip` (supersedes `-20261117`) includes these weights directly;
-a shareable Drive URL remains an optional follow-up. Its test lead is
+so no "worse than pretrained" caveat applies. Weights: committed in
+`models/paddleocr-finetuned/` (also on the team Drive at
+`DRIVE/CVDL-OCR-finetune/paddleocr/20261117-031848/best/`). Its test lead is
 mainly destinations (exact 70.6% vs 41.2% pretrained, n=17) and bus numbers
 (24/24 exact).
 
@@ -237,10 +236,13 @@ models is far larger than that.
 Scoring snapshot: `ocr_scoring/normalised-v5-step6-20261117/` (built by
 `scripts/build_step6_scoring.py`; manifest, config, per-crop `text_records.csv`).
 Pretrained validation cells reproduce the earlier `normalised-v4` snapshot exactly.
+Raw predictions for every engine, weight set and split (pretrained and
+fine-tuned) are in `ocr_runs/<engine>-<pretrained|finetuned>-<split>/`; the
+[run index](ocr_runs/README.md) maps each run to its scoring snapshot.
 
-## Table 3: fine-tuning checkpoint selection, validation (step 5)
+## Table 3: fine-tuning checkpoint selection, validation
 
-Historical step 5 comparison, kept for the record; Tables 1–2 and the step 7
+Historical checkpoint-selection comparison, kept for the record; Tables 1–2 and the app model
 section supersede it. Both
 columns use the same 130 scored validation crops (79 annotation + 51 detector,
 combined), frozen line layouts and normalised scoring. Pretrained values are
@@ -258,8 +260,8 @@ Notes:
 
 - These validation scores also chose each checkpoint, so the fine-tuned
   figures are optimistic. They are not test results and do not select the app
-  model; step 7 uses test annotation crops.
-- ‡ **Correction (step 6):** the Paddle figure comes from Paddle's in-training
+  model; the app model was chosen on test annotation crops.
+- ‡ **Correction (scoring of the fine-tuned runs):** the Paddle figure comes from Paddle's in-training
   evaluation, whose image handling differs from the exported inference model.
   Scored through the evaluation runner on the same 130 crops, fine-tuned
   PaddleOCR gives **11.6%** CER / 78.5% exact (pretrained 15.0% / 73.1%), so
@@ -285,17 +287,17 @@ Notes:
 
 Validation source: all 258 validation crops were checked by eye by a human reviewer on 16 November 2026 (`ocr_review/human-verification-20261116/`, applied to `validation.source.corrected-P065.csv` with `scripts/apply_validation_human_review.py`). Of the 111 crops that were full and present under the earlier labels, the reviewer gave identical text for 109; 7 of the 111 were reclassified `wrong_field` and A090 was downgraded to partial. 38 crops became newly full and present. Earlier scores used the pre-review labels (`ocr_scoring/normalised-v2-valid`); the tables above replace them.
 
-Training: 387 selected Codex-labelled crops in 129 consistent three-copy groups, saved in `ocr_training/train_labels_final.csv`. Human spot-check of 50 random training labels (cody, 17 November 2026, final export): the human reading agrees with the label text on 41/50 (82%, Wilson 95% 69–90%) when cut-off parts marked [UNK] are ignored (exact agreement 22/50); 4 readings conflict (S018, S041, S046, S050). All 387 training labels are marked full legibility, but the human rated 27/50 (54%, 95% CI 40–67%) partial or illegible. Training labels are unchanged; **train-split scores are diagnostic only**. Details: `ocr_review/train-spotcheck-20261117/` (final: `summary.v3.final.json`). The 117 consistent crops from the original 288-crop quarantine are not used (user decision, 17 November 2026).
+Training: 387 selected Codex-labelled crops in 129 consistent three-copy groups, saved in `ocr_training/train_labels_final.csv`. Human spot-check of 50 random training labels (team member, 17 November 2026, final export): the human reading agrees with the label text on 41/50 (82%, Wilson 95% 69–90%) when cut-off parts marked [UNK] are ignored (exact agreement 22/50); 4 readings conflict (S018, S041, S046, S050). All 387 training labels are marked full legibility, but the human rated 27/50 (54%, 95% CI 40–67%) partial or illegible. Training labels are unchanged; **train-split scores are diagnostic only**. Details: `ocr_review/train-spotcheck-20261117/` (final: `summary.v3.final.json`). The 117 consistent crops from the original 288-crop quarantine are not used (team decision, 17 November 2026).
 
-Test: all 118 annotation text crops were checked by eye by a human reviewer (cody) on 17 November 2026, starting from Claude AI proposals; the reviewer corrected the proposal on 19 of 118 (16.1%), mostly adding [UNK] and downgrading legibility. One of those 19 (TEST_A0084) differs only by a trailing space. Raw return: `ocr_review/test-confirmation-20261117/test_confirm.cody.2026-11-17.csv`; labels: `ocr_review/test_labels.csv`; scoring source: `ocr_review/test-confirmation-20261117/test.source.confirmed.csv` (built by `scripts/merge_test_labels.py`). Legibility: 45 full, 28 partial, 45 illegible. Scored: 45 crops (24 number, 17 destination, 4 route); route results on 4 crops are not meaningful on their own. Test detector crops are not produced (user decision, 17 November 2026): test results cover annotation-box crops only, i.e. OCR accuracy given a correctly drawn box. Detector-crop results (Table 2) are validation only. Test scores: Table 1 and the step 7 section.
+Test: all 118 annotation text crops were checked by eye by a team member on 17 November 2026, starting from transcriptions proposed by an AI assistant (Claude); the reviewer corrected the proposal on 19 of 118 (16.1%), mostly adding [UNK] and downgrading legibility. One of those 19 (TEST_A0084) differs only by a trailing space. Raw return: `ocr_review/test-confirmation-20261117/test_confirm.cody.2026-11-17.csv`; labels: `ocr_review/test_labels.csv`; scoring source: `ocr_review/test-confirmation-20261117/test.source.confirmed.csv` (built by `scripts/merge_test_labels.py`). Legibility: 45 full, 28 partial, 45 illegible. Scored: 45 crops (24 number, 17 destination, 4 route); route results on 4 crops are not meaningful on their own. Test detector crops are not produced (team decision, 17 November 2026): test results cover annotation-box crops only, i.e. OCR accuracy given a correctly drawn box. Detector-crop results (Table 2) are validation only. Test scores: Table 1 and the app model section.
 
 Validation exclusions (counts overlap): `challenge_only`: 26, `legibility_not_full`: 112, `unknown_text`: 112, `validation_train_scene_overlap`: 13, `wrong_field`: 20. Unique excluded crops: 141. Scored: 79 annotation + 51 detector crops. Four scored crops (A052, A094, P046, P087) have an unresolved validation line layout, so no model ran on them; they count as empty predictions for all three models.
 
-Fine-tuning (step 5), fine-tuned runs and scoring (step 6) and model selection (step 7) are complete: the selected app model is fine-tuned PaddleOCR. Matching handoff prepared in `.runtime/ocr-matching-final-20261119.zip` (supersedes `-20261117`), including weights and whole-display OCR. Display ownership remains a geometry proposal pending confirmation before combining fields; prioritise P005/P035/P074/P094.
+Fine-tuning, scoring and model selection are complete: the app model is fine-tuned PaddleOCR. Fields are grouped into one display by box containment; this grouping was not checked by hand on every image.
 
-User correction: A091 remains wrong_field; P065 (302) is now wrong_field too. The original human export is preserved; the corrected scoring snapshot is `ocr_scoring/normalised-v4-valid-human-corrected/`. Reviewer identity is cody, explicitly confirmed in chat; the original cods export is preserved. P089/P107 suggestions were not applied. Annotation scores are unchanged; detector scored n decreases from 52 to 51.
+Later correction: A091 remains wrong_field; P065 (302) is now wrong_field too. The original human export is preserved; the corrected scoring snapshot is `ocr_scoring/normalised-v4-valid-human-corrected/`. P089/P107 suggestions were not applied. Annotation scores are unchanged; detector scored n decreases from 52 to 51.
 
-Route hold-out (Table 4): 139 route crops from train photos never route-labelled (`scripts/build_route_holdout_batch.py`), typed blind by cody on 17 November 2026 and scored without a second review (user decision). Runs: `.cache/ocr_runs/*-routeholdout` and `*-routeholdout-partial` (not in Git). The two crop runners now skip warm-up for fields absent from an inventory, which these route-only runs needed.
+Route hold-out (Table 4): 139 route crops from train photos never route-labelled (`scripts/build_route_holdout_batch.py`), typed blind by a team member on 17 November 2026 and scored without a second review (team decision). Runs: `.cache/ocr_runs/*-routeholdout` and `*-routeholdout-partial` (not in Git). The two crop runners now skip warm-up for fields absent from an inventory, which these route-only runs needed.
 
 Historical synthetic-data preparation note (before round 2 evaluation): 2,000 rendered dot-matrix crops with ground truth in `labels.csv` format (`scripts/generate_synthetic_eds_crops.py`, `.runtime/synthetic-eds-20261117/`). Text comes from train labels plus combinations of train-only words, excluding every validation, test and route hold-out string. `scripts/add_synthetic_to_bundle.py` adds them to `.runtime/ocr_finetune_bundle-20261118-syn.zip` (366 real + 2,169 synthetic train line pairs; validation unchanged; 1,988 of 2,000 synthetic crops used, 12 skipped: 9 whose joined labels exceed PaddleOCR's 40 CTC steps and 3 with a region/text-count mismatch), which the Colab notebook now expects. At the time of this round 1 report it had not been trained. Round 2 training and evaluation are now recorded separately in `OCR_RESULTS_SYNTHETIC.md`.
 

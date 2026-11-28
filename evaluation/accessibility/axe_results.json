@@ -1,0 +1,32 @@
+{
+  "tool": "axe-core via @axe-core/playwright, tags wcag2a, wcag2aa, wcag21aa",
+  "url": "http://127.0.0.1:8000",
+  "measured_at": "2026-11-28T02:18:24.451Z",
+  "pages": {
+    "home": {
+      "violations": [],
+      "passes": 19,
+      "incomplete": 1
+    },
+    "detect": {
+      "violations": [],
+      "passes": 28,
+      "incomplete": 1
+    },
+    "live": {
+      "violations": [],
+      "passes": 28,
+      "incomplete": 1
+    },
+    "evaluation": {
+      "violations": [],
+      "passes": 28,
+      "incomplete": 1
+    },
+    "how_it_works": {
+      "violations": [],
+      "passes": 26,
+      "incomplete": 1
+    }
+  }
+}

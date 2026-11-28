@@ -1,4 +1,4 @@
-# OCR results — round 2 (synthetic training data)
+# OCR results: round 2 (synthetic training data)
 
 pre = pretrained; fine = fine-tuned on real labels (run 20261117-031848); fine+syn = fine-tuned on real + synthetic lines (`ocr_finetune_bundle-20261118-syn.zip`). `pending` = synthetic-trained run not available yet. Normalised scoring; all values %.
 
@@ -87,7 +87,7 @@ AI labels; models were trained on these crops. Not an accuracy result.
 | EasyOCR | route | 42 | 48.8 | 20.8 | 18.6 | 90.1 | 46.3 | 35.5 | 2.4 | 45.2 | 47.6 |
 | EasyOCR | **all fields** | 384 | 46.4 | 18.6 | 17.7 | 67.4 | 29.7 | 26.6 | 43.0 | 79.7 | 80.5 |
 
-### Route hold-out, partial crops — readable text only (diagnostic)
+### Route hold-out, partial crops, readable text only (diagnostic)
 
 | Model | Version | n | Readable-text CER | 95% range | All readable correct |
 | --- | --- | ---: | ---: | --- | ---: |

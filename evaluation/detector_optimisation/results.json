@@ -1,0 +1,102 @@
+{
+  "hardware": {
+    "cpu": "x86_64",
+    "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "threads": 2
+  },
+  "settings": {
+    "imgsz": 640,
+    "conf": 0.5,
+    "iou": 0.7,
+    "max_det": 100,
+    "device": "cpu",
+    "verbose": false,
+    "repeats": 3,
+    "images": 44
+  },
+  "models": {
+    "pytorch": {
+      "file": "evaluation/object_detection/01760a841333/runs/v4-reviewed-01/checkpoints/yolo11s-best.pt",
+      "bytes": 19167962,
+      "sha256": "97150601de39a999754015648cad2ef930842d52e8e37eb77d7576ffe2da33b5",
+      "latency_ms": {
+        "median": 163.0,
+        "p95": 217.0,
+        "mean": 159.1
+      }
+    },
+    "onnx": {
+      "file": "models/detector/yolo11s-v4.onnx",
+      "bytes": 38331093,
+      "sha256": "30505cfd5332090df99e139e8adad4d4b2f0ae3a58187c2b33da6062107f864a",
+      "latency_ms": {
+        "median": 116.1,
+        "p95": 165.6,
+        "mean": 116.3
+      },
+      "agreement_with_pytorch": {
+        "pytorch_boxes": 161,
+        "matched": 161,
+        "extra_boxes": 0,
+        "mean_iou_matched": 1.0,
+        "median_confidence_difference": 0.0,
+        "max_confidence_difference": 0.0
+      }
+    },
+    "onnx-static": {
+      "file": "models/detector/yolo11s-v4-static.onnx",
+      "bytes": 37932239,
+      "sha256": "041a05ceed8ce262f88c050676aa3a736a383d4f4b5259dbede77ca9bba79ef2",
+      "latency_ms": {
+        "median": 185.6,
+        "p95": 214.8,
+        "mean": 187.2
+      },
+      "agreement_with_pytorch": {
+        "pytorch_boxes": 161,
+        "matched": 161,
+        "extra_boxes": 0,
+        "mean_iou_matched": 0.9953,
+        "median_confidence_difference": 0.0006,
+        "max_confidence_difference": 0.1377
+      }
+    },
+    "openvino": {
+      "file": "models/detector/yolo11s-v4_openvino_model",
+      "bytes": 38021239,
+      "sha256": "8ed8ff17cabb823dd23fd62c257e33cf04e35f78fcb363d0c953027bcd212162",
+      "latency_ms": {
+        "median": 27.2,
+        "p95": 94.0,
+        "mean": 32.8
+      },
+      "agreement_with_pytorch": {
+        "pytorch_boxes": 161,
+        "matched": 161,
+        "extra_boxes": 0,
+        "mean_iou_matched": 0.9923,
+        "median_confidence_difference": 0.0006,
+        "max_confidence_difference": 0.0126
+      }
+    },
+    "openvino-int8": {
+      "file": "models/detector/yolo11s-v4_int8_openvino_model",
+      "bytes": 10224003,
+      "sha256": "25e9e950f12df2bb59de4ae5a952f744de963923845cd2f067898d6691e0c5f3",
+      "latency_ms": {
+        "median": 29.1,
+        "p95": 208.0,
+        "mean": 44.8
+      },
+      "agreement_with_pytorch": {
+        "pytorch_boxes": 161,
+        "matched": 160,
+        "extra_boxes": 0,
+        "mean_iou_matched": 0.979,
+        "median_confidence_difference": 0.0033,
+        "max_confidence_difference": 0.1312
+      }
+    }
+  }
+}

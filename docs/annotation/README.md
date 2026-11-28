@@ -1,17 +1,16 @@
-# EDS annotation with Autodistill
+# Annotation
 
-Code only: no model inference has been run and no annotations have been generated.
-Use `python scripts/02_auto_annotate.py` from the repository root.
-The implementation lives alongside the other preparation modules in
-`src/data_preparation/annotation.py` and `annotation_cli.py`. The single launcher
-is `scripts/02_auto_annotate.py`. Install dependencies from the root `requirements.txt`.
-`experiments/eds_autodistill/` is only for local environment, cache and draft
-outputs; it contains no separate annotation code or dependency list.
+The v4 and v9 detector datasets were annotated in Roboflow: Roboflow Auto Label
+drafted the boxes from text prompts, and the team reviewed and corrected every
+image. The class rules, prompts and quality checks are in the
+[annotation guide](guide.md).
 
-The [annotation guide](guide.md) defines target scope, the four classes and review rules.
-The local Grounding DINO adapter implements Autodistill's `DetectionBaseModel`.
-It uses positive visual captions and the guide's four canonical class IDs.
-The guide's Gemini-specific job settings do not configure this backend.
+This repository also contains a local alternative that runs without Roboflow:
+`scripts/02_auto_annotate.py` drafts boxes with Grounding DINO through
+Autodistill, and a local box editor is used to review them. The code is in
+`src/data_preparation/annotation.py` and `annotation_cli.py`; install
+dependencies from the root `requirements.txt`. Draft outputs, caches and the
+local environment go under the ignored `experiments/eds_autodistill/`.
 
 Default inputs: `data/raw/2026-10-24/splits/{train,valid,test}`.
 Outputs after an explicit run:
@@ -79,9 +78,8 @@ in the table, or delete an incorrect box. Review all visible front/side panels,
 including small side displays, and the meaning of route versus destination text.
 
 - **Accept positive:** saves the current boxes and explicitly accepts this image.
-- **Confirm negative:** requires zero boxes and your confirmation that there is
-  no eligible front/side EDS anywhere in the image. An empty detection alone
-  does not establish this.
+- **Confirm negative:** requires zero boxes and a confirmation that there is
+  no front or side EDS anywhere in the image. An empty detection is not enough.
 - **Save as unreviewed:** saves corrections/notes without accepting the image.
 - **Next unreviewed:** advances through images that still need a decision.
 - **Export reviewed dataset:** after every image has a decision, writes plain
@@ -116,8 +114,7 @@ python scripts/03_augment_dataset.py --cutoff 2026-10-31 --input "data/labelled/
 
 The final dataset is `data/training/2026-10-31/{train,valid,test}/`, with plain
 images and `_annotations.coco.json` in each split. Use the exact reviewed version
-path if you chose a different export name. There is no need to submit overlay
-paths as proof of review; the editor's saved decisions record acceptance.
+path if you chose a different export name. The editor's saved decisions record which images were accepted.
 
 ### Existing overlay images and manual editing
 

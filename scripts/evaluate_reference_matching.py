@@ -1,4 +1,4 @@
-"""Evaluate reference matching on Cody's fine-tuned PaddleOCR readings.
+"""Evaluate reference matching on the app's fine-tuned PaddleOCR readings.
 
 1. Every setting in the grid (scorer x cutoff x margin) is scored on VALIDATION.
 2. One setting is chosen on validation by the rule in choose_setting().
@@ -240,7 +240,7 @@ def main(argv=None):
     md = [
         "# Reference matching results",
         "",
-        f"OCR input: Cody's fine-tuned PaddleOCR (`20261117-031848`) readings from the OCR branch "
+        f"OCR input: the app's fine-tuned PaddleOCR (`20261117-031848`) readings from the OCR branch "
         f"(validation layout v2). Reference: `{args.reference.relative_to(ROOT)}`. Destination gold: {key_note}.",
         "",
         "## Selected setting (chosen on validation only)",
@@ -263,7 +263,7 @@ def main(argv=None):
         "",
         table(groups),
         "",
-        "## Your 25 / 50 / 75 cutoffs (validation, same scorer and margin)",
+        "## Cutoffs 25 / 50 / 75 (validation, same scorer and margin)",
         "",
         "| Cutoff | Net correct | Shown precision | Service correct / wrong | Destination correct / wrong / withheld |",
         "| ---: | ---: | ---: | ---: | ---: |",
@@ -302,7 +302,7 @@ def main(argv=None):
         "",
         "## Limits",
         "",
-        "- Displays are grouped by box containment (app association code), not Cody's `candidate_display_id`; "
+        "- Displays are grouped by box containment (app association code), not the OCR package's `candidate_display_id`; "
         "swap in his `matching_inputs.jsonl` when it arrives.",
         "- Test has annotation-box crops only (no test detector crops).",
         "- Small samples: one display changes a percentage by several points.",

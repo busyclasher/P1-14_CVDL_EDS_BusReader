@@ -8,7 +8,7 @@ Annotate **electronic destination signs (EDS) on the front and sides of buses**,
 - **Front-facing EDS:** include.
 - **Side-facing EDS:** include, including small number-only displays beside entrance doors.
 - **Rear-facing EDS:** exclude.
-- **Other objects:** exclude—bus bodies, registration plates, operator logos, advertisements, bus-stop information screens, and unrelated text.
+- **Other objects:** exclude bus bodies, registration plates, operator logos, advertisements, bus-stop information screens, and unrelated text.
 
 Despite its name, **`front_eds` now covers both front and side EDS panels**. Do not introduce separate side-EDS or background classes.
 
@@ -25,13 +25,13 @@ Use exactly these four class names.
 | 2 | `front_eds_route` | Smaller, thinner text showing intermediate roads, street names, or “via” route details. |
 | 3 | `front_eds_destination` | Larger, extra-bold text identifying the final destination, terminal, or interchange, including its associated arrow or symbol. |
 
-\*These are your **requested index assignments**, not a verified export mapping. Before training, inspect the COCO JSON `categories` entries and their IDs. Do not assume export order matches this table.
+\*Intended order. Before training, check the `categories` entries and IDs in the COCO JSON; an export can list classes in a different order.
 
 **Do not use:** `front_eds_bus_destination`, `front_eds_bus_num`, or `front_eds_bus_route`.
 
 ---
 
-## 3. Identify content by typography and meaning—not fixed position
+## 3. Identify content by typography and meaning, not by position
 
 Different operators and display configurations place route and destination text differently.
 
@@ -64,7 +64,7 @@ Supporting cues:
 
 These diagrams are schematic, not placement templates.
 
-### A. SBS Transit example confirmed in our discussion
+### A. SBS Transit example
 
 ```text
 ┌──────────────────────────────────────┐
@@ -77,8 +77,8 @@ These diagrams are schematic, not placement templates.
 |---|---|
 | Entire display panel | `front_eds` |
 | `132` | `front_eds_num` |
-| `STEVENS RD`—thinner top line | `front_eds_route` |
-| `>BUKIT MERAH INT`—bold bottom line | `front_eds_destination` |
+| `STEVENS RD`: thinner top line | `front_eds_route` |
+| `>BUKIT MERAH INT`: bold bottom line | `front_eds_destination` |
 
 **Do not change both lines to destination text.** This example demonstrates why a universal “route underneath destination” rule is incorrect.
 
@@ -130,7 +130,7 @@ No destination or route box is required when those contents are absent.
 
 ### Content
 - Box the **whole number group**, not individual digits.
-- Box each distinct route or destination text line as a group—not individual letters or words.
+- Box each distinct route or destination text line as a group, not individual letters or words.
 - Include associated destination arrows or symbols.
 - Keep text boxes tight, with minimal surrounding background and no clipped visible characters.
 - Content boxes should lie inside their corresponding panel box, allowing for the panel’s axis-aligned bounding rectangle.
@@ -139,7 +139,7 @@ No destination or route box is required when those contents are absent.
 - Label **every visible front or side EDS**, including those on other buses in the image.
 - For partially occluded signs, use visible evidence; do not invent hidden panel boundaries or unreadable content.
 - If the panel is identifiable but its content cannot be classified reliably, label the panel and flag the uncertain content for review.
-- Annotate only what is visible in the still image—not text presumed to appear later in a scrolling message.
+- Annotate only what is visible in the still image, not text presumed to appear later in a scrolling message.
 
 **Four classes do not mean exactly four boxes per image.** Some images have multiple panels or text lines; others lack particular content types.
 
@@ -166,9 +166,9 @@ In **COCO JSON**, negative images belong in `images`, with **no corresponding en
 
 ---
 
-## 7. Auto Label configuration and process
+## 7. Roboflow Auto Label configuration and process
 
-Use **Gemini 4 Argon** with the following prompt-to-class mapping. These prompts incorporate the final front-and-side scope and the removal of fixed vertical-layout assumptions.
+Boxes were drafted with Roboflow Auto Label using the **Gemini 4 Argon** model and the prompts below, then reviewed and corrected by hand. The prompts cover front and side panels and do not assume a fixed line order.
 
 | Class | Auto Label prompt |
 |---|---|
@@ -182,12 +182,12 @@ Use **Gemini 4 Argon** with the following prompt-to-class mapping. These prompts
 2. Configure only the four correct classes.
 3. Test the exact Auto Label prompts on representative images.
 4. Inspect panel coverage, text-box placement, and route/destination distinctions.
-5. Obtain the job estimate and run the requested batch.
+5. Check the job estimate and run the batch.
 6. Review and correct the resulting annotations.
 7. Approve the reviewed positives; explicitly mark negatives Null.
 8. Add the eligible images to Dataset.
 
-**Important:** the final prompts above were supplied as an explicit job configuration. Do not assume the Project’s saved class descriptions automatically contain them.
+**Note:** enter these prompts in the Auto Label job itself. The class descriptions saved in the Roboflow project are not used automatically.
 
 ---
 
@@ -248,4 +248,4 @@ Before downloading:
 - Confirm that negative images have no annotation entries.
 - Verify exported image counts against the selected source or version.
 
-The completed relabeling job reported **795 generated boxes** for the 178-positive-image job, and you subsequently approved those images. That total is a processing result—not a requirement that future batches match it.
+The completed relabeling job reported **795 generated boxes** for the 178-positive-image job, and the team then reviewed and approved those images. Future batches do not need to match this number.

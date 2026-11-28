@@ -1,7 +1,7 @@
 # Inputs copied from the OCR branch
 
-Copied unchanged from `origin/OCR` at commit `e14108d` (19 November 2026) so this branch can run
-without checking out the OCR branch. Replace with Cody's `matching_inputs.jsonl` when it arrives.
+Copied unchanged from the OCR branch (`origin/OCR`, commit `e14108d`, 19 November 2026) so the
+matching evaluation runs from this repository alone.
 
 | File here | Source on the OCR branch | SHA-256 |
 | --- | --- | --- |
@@ -11,5 +11,5 @@ without checking out the OCR branch. Replace with Cody's `matching_inputs.jsonl`
 | `valid_labels.csv` | `evaluation/ocr_review/human-verification-20261116/validation.source.corrected-P065.csv` | `88ad565d3211047307f1b7cb58eeb3fd96c195c55b8757b61dabc2daf39e40dc` |
 | `test_labels.csv` | `evaluation/ocr_review/test-confirmation-20261117/test.source.confirmed.csv` | `0a16c8768effd0d14ca58684ed78504b18c2b83019aa89298cdf288b0738afbd` |
 
-OCR model: Cody's selected round 1 fine-tuned PaddleOCR `en_PP-OCRv5_mobile_rec`, run `20261117-031848`.
+OCR model: the selected round 1 fine-tuned PaddleOCR `en_PP-OCRv5_mobile_rec`, run `20261117-031848`.
 Validation uses line layout v2 (the v3 fix for four crops is not in git). Labels are human-checked.

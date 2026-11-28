@@ -9,10 +9,15 @@ from pathlib import Path
 from prepare_container_context import DETECTOR_CONFIG, ROOT, verify_checkpoint
 
 
-def prepare(destination, archiver):
+def prepare(destination, archiver, onnx=None):
     contract = json.loads((ROOT / DETECTOR_CONFIG).read_text(encoding='utf-8'))
     checkpoint = Path(contract['checkpoint_install_path'])
     verify_checkpoint(checkpoint, contract['checkpoint_sha256'])
+    if onnx is not None:
+        # Serve the ONNX export of the same checkpoint (see scripts/export_optimised_detector.py).
+        if not onnx.is_file():
+            raise SystemExit(f'{onnx} is missing. Run scripts/export_optimised_detector.py first.')
+        checkpoint = onnx.resolve().relative_to(ROOT)
     destination.mkdir(parents=True, exist_ok=False)
 
     source = ROOT / 'deploy/torchserve'
@@ -34,8 +39,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('destination', type=Path)
     parser.add_argument('--archiver', default='torch-model-archiver')
+    parser.add_argument('--onnx', type=Path, nargs='?', const=ROOT / 'models/detector/yolo11s-v4.onnx',
+                        help='package the ONNX export instead of the PyTorch checkpoint')
     args = parser.parse_args()
-    prepare(args.destination.resolve(), args.archiver)
+    prepare(args.destination.resolve(), args.archiver, args.onnx)
 
 
 if __name__ == '__main__':

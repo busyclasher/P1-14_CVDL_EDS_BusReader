@@ -9,6 +9,9 @@ points; a service number only if it exactly equals a reference service. In the a
 `similarity` option (default .65 = 65).
 Code: `backend/app/services/reference_matching.py` (the app's `RouteMatcher` in `matching.py` calls it).
 
+The first section summarises the logic; the later sections give the full rules,
+settings and commands.
+
 ## Logic at a glance (settings in use, 22 Nov 2026)
 
 ### 1. Inputs (one bus display at a time)
@@ -160,7 +163,7 @@ The service number and destination appear only if accepted in section 5.
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| Similarity cutoff | **65** | Never worse than 70 on validation, test or the 40 photos; adds no wrong output |
+| Similarity cutoff | **65** | Never worse than 70 on validation, test or the 40 generated images; adds no wrong output |
 | Lead over next endpoint | **10** | Chosen on validation |
 | Scorer | `ratio` | Chosen on validation |
 | Conflict policy | keep number, withhold destination | Chosen on validation |
@@ -172,7 +175,7 @@ The service number and destination appear only if accepted in section 5.
 
 - Validation: 24 of 27 destinations, 0 wrong.
 - Test: 15 of 16, 0 wrong.
-- 40-photo benchmark:
+- 40-image benchmark (AI-generated images):
   - 27 of 28 destinations correct.
   - 11 of 12 signs whose text isn't an endpoint correctly withheld.
   - 1 shown wrong (807: `YISHUN RING RD` → Yishun Bus Interchange, 75%).
@@ -245,7 +248,7 @@ is known). With a number but no destination, only the tallest line is used, so a
 cannot be taken as the destination. When the destination came from a line, the other line is the "via"
 text of the message. Lines are read only when the field crops leave the destination unconfirmed or give no
 route text. Photos with a single-line display (side displays) or lines too close to separate fall back to
-the one-image read. Effect on the 40-photo benchmark at cutoff 65: same 27 of 28 destinations and 1 wrong
+the one-image read. Effect on the 40-image benchmark (AI-generated images) at cutoff 65: same 27 of 28 destinations and 1 wrong
 (the field crops and the line swap already covered these signs); 23 of 37 displays split into lines; the
 line reads were far closer to the sign (e.g. 268 `ANG MO KIO IND PK 2` / `ANG MO KIO AVE 3`, 100A
 `ALJUNIED MRT`); 3 messages gained a "via" part (678 `via Edgefield Plains`, 800 `via Yishun St 71`, 115).
@@ -315,13 +318,13 @@ road name (e.g. `RCHARD RD`) can appear. Known risk: a whole-display-only read o
     wrong candidates scored 35–36% (157, 983, the misread `61` bus). So 70 gives up some correct destinations
     for safety, which matches validation. A clear close-up display scores 75–100% (170X, 145, 359, 151), so
     the cutoff does not change the demo case.
-  - Photo benchmark (21 Nov 2026, 40 photos labelled before the run, `evaluation/photo_benchmark/PHOTO_BENCHMARK.md`,
+  - Photo benchmark (21 Nov 2026, 40 AI-generated images labelled before the run, `evaluation/photo_benchmark/PHOTO_BENCHMARK.md`,
     full chain with the settings in use): at **70**, 20 of 28 destinations correct, 11 of 12 non-endpoint
     signs withheld, **1 shown wrong** (807 side `YISHUN RING RD` → Yishun Bus Interchange, 75%); services
     33 of 40 correct, 0 wrong. Cutoff 60 scored best (22 correct, same 1 wrong); 80 removes that wrong but
     loses 2 correct; below 50 side-display roads are shown as destinations. Five misses no cutoff fixed:
     on `destination-above` signs YOLO11s labels the smaller lower line `destination`.
-  - Detector-confidence rule for destination/route crops (22 Nov 2026, same 40 photos): dropping boxes below
+  - Detector-confidence rule for destination/route crops (22 Nov 2026, same 40 generated images): dropping boxes below
     0.60–0.70 changed nothing; 0.75 and above lost correct destinations (0.90: 25 of 28; whole display only:
     22 of 28 and 1 wrong). Boxes below about 0.72 were mostly the right text with the wrong class, which the
     line swap already handles. Rule not adopted (every box the detector keeps at 0.50 is read).
@@ -493,8 +496,8 @@ frame time that 95% of frames stay under.
 | Detection (YOLO11s) | 154 ms | 217 ms | 155 ms | 270 ms |
 | Grouping boxes into displays | 0.1 ms | 0.1 ms | 0.1 ms | 0.3 ms |
 | OCR, all crops in the frame | 126 ms | 276 ms | 133 ms | 562 ms |
-| — per crop | 33 ms | 55 ms | 37 ms | 101 ms |
-| — crops per frame | 4 | 6 | 3.5 | 11 |
+| OCR per crop | 33 ms | 55 ms | 37 ms | 101 ms |
+| OCR crops per frame | 4 | 6 | 3.5 | 11 |
 | Reference matching, all displays | 0.9 ms | 1.6 ms | 0.9 ms | 2.3 ms |
 | **Total** | **282 ms** | **467 ms** | **289 ms** | **735 ms** |
 
@@ -535,7 +538,9 @@ setting, per-display decisions).
 `evaluation/reference_matching/answer_key.csv` is the confirmed key used for scoring: one row per distinct
 (number label, destination label) with the correct reference `endpoint`, `NONE` (not a destination, e.g.
 route text, or no fitting endpoint in the reference) or `NOT_IN_SERVICE`, and who confirmed it
-(`confirmed_by`). It was confirmed by Claude at the user's request on 20 November 2026: the closest
+(`confirmed_by`). It was confirmed by an AI assistant (Claude) on 20 November 2026. On 28 November every entry was checked
+against `bus_information.cleaned.csv`: all 37 are consistent with the route table (two differ from the table
+only by the `(loop)` suffix, which the matcher removes before comparison). The choice of endpoint is: the closest
 reference endpoint, or `NONE` where none fits. `answer_key.draft.csv` is the automatic draft it started
 from; re-running the draft script never overwrites the confirmed key. To change an entry, edit
 `endpoint` and `confirmed_by`, then re-run the evaluation.

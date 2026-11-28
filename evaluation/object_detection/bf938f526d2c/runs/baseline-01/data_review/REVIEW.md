@@ -1,4 +1,4 @@
-# Task 3 — class, negative and split review
+# Baseline-01 data review: classes, negative images and splits
 
 This packet audits the exact detector dataset used for the benchmark. It covers the 137 original training images plus 39 validation and 20 test images. The 274 training augmentations inherit their source annotations and are not counted as independent human-label decisions.
 
@@ -11,7 +11,7 @@ This packet audits the exact detector dataset used for the benchmark. It covers 
 | 2 | 4 | `front_eds_route` | Smaller/thinner intermediate road, stop or “via” text; meaning and typography, not position. |
 | 3 | 2 | `front_eds_destination` | Larger/bolder final destination/terminal text and associated arrow/symbol. |
 
-The unused COCO parent category `0: front-eds` has no boxes and is not a fifth foreground class. A true negative contains no eligible front or side EDS and therefore has zero COCO annotations—never a background-class box.
+The unused COCO parent category `0: front-eds` has no boxes and is not a fifth foreground class. A true negative contains no eligible front or side EDS and therefore has zero COCO annotations, never a background-class box.
 
 ## Original-image inventory
 

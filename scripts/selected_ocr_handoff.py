@@ -209,7 +209,7 @@ def prepare(output):
     shutil.copyfile(ROOT / 'data/bus_information.csv', output / 'reference/bus_information.csv')
     shutil.copyfile(ROOT / 'evaluation/OCR_RESULTS.md', output / 'evaluation/OCR_RESULTS.md')
     shutil.copyfile(ROOT / 'evaluation/OCR_RESULTS_SYNTHETIC.md', output / 'evaluation/OCR_RESULTS_SYNTHETIC.md')
-    shutil.copyfile(ROOT / 'OCR_HANDOFF_TASKS.md', output / 'evaluation/OCR_HANDOFF_TASKS.md')
+    shutil.copyfile(ROOT / 'docs/archive/ocr/OCR_HANDOFF_TASKS.md', output / 'evaluation/OCR_HANDOFF_TASKS.md')
     shutil.copyfile(ROOT / 'scripts/verify_ocr_matching_handoff.py', output / 'verify_handoff.py')
     (output / 'evaluation/steps2-8_audit.json').write_text(json.dumps(audit_result, indent=2) + '\n')
     for p in WEIGHTS.iterdir():

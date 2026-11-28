@@ -6,7 +6,7 @@ export class Camera {
   async open() {
     this.close();
     const generation = this.generation;
-    if (!navigator.mediaDevices?.getUserMedia) throw new APIError('Camera access is unavailable. Use a supported browser on localhost or HTTPS, or upload an image or video.', 'camera_unsupported');
+    if (!navigator.mediaDevices?.getUserMedia) throw new APIError('Camera access is unavailable. Use a supported browser on localhost or HTTPS, or upload an image on Detect.', 'camera_unsupported');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}}});
       if (generation !== this.generation) { stream.getTracks().forEach(track => track.stop()); return false; }
@@ -19,9 +19,9 @@ export class Camera {
       this.close();
       const messages = {
         NotAllowedError: 'Camera permission was denied. Allow camera access in your browser settings, then try again.',
-        NotFoundError: 'No camera is available on this device. Connect a camera or upload a file.',
+        NotFoundError: 'No camera is available on this device. Connect a camera or upload an image on Detect.',
         NotReadableError: 'The camera could not be opened. Close other apps using it, then try again.',
-        OverconstrainedError: 'This camera does not support the requested video settings. Try another camera or upload a file.',
+        OverconstrainedError: 'This camera does not support the requested video settings. Try another camera or upload an image on Detect.',
       };
       throw new APIError(messages[error.name] || 'The camera could not be started. Check its connection and browser permission, then try again.', 'camera_failed');
     }

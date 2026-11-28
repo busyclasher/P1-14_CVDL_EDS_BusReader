@@ -1,4 +1,4 @@
-# Photo benchmark: similarity cutoff and line swap (21 Nov 2026)
+# Generated-image benchmark: similarity cutoff and line swap (21 Nov 2026)
 
 **Settings in use: cutoff 65** (was 70), margin 10, `ratio` scoring, conflict policy `keep_number`,
 route crop fallback `check`, **line swap on** (new). Fine-tuned PaddleOCR (round 1) reads
@@ -7,15 +7,18 @@ IoU 0.7, imgsz 640). Only the nearest display of each photo is scored, as the ap
 
 ## Data
 
-- 40 photos supplied by JY on 21 Nov 2026 (20 named `NNN_<view>_<layout>_<service>`, 20 named
-  `sgbus-20261120-b09_*`); kept in `models/local/photos/benchmark/` (gitignored). The `sgbus-…-b09`
-  names indicate a generated batch; if any photos are rendered rather than camera frames, these
-  results may be more favourable than real footage.
+- 40 images supplied by Jun Yong on 21 Nov 2026 (20 named `NNN_<view>_<layout>_<service>`, 20 named
+  `sgbus-20261120-b09_*`); kept in `models/local/photos/benchmark/` (gitignored). **All 40 are AI-generated
+  images, not camera photos:** none of the 40 has camera metadata, most come in image-generator output sizes
+  (for example 1672 × 941, 1536 × 1024, 1254 × 1254), and their file names list the requested view,
+  weather and sign layout. The
+  results below therefore show how the matcher behaves on clean, realistic sign text, not accuracy on
+  real footage.
 - Labels were written **before** the first run: `labels.csv` (service on the sign, the sign's
   destination text, and the reference endpoint it denotes). 28 photos have a destination that is an
   endpoint of the service. 12 are **NONE**: the text is a road or a place that is not an endpoint of that
   service (side displays such as `JELAPANG RD`; 317 showing `YIO CHU KANG INT`), so the correct output is
-  to withhold the destination. Labelled by Claude from the visible sign text and
+  to withhold the destination. Labels were drafted by an AI assistant (Claude) from the visible sign text and
   `bus_information.cleaned.csv`.
 - OCR is run once per photo (`results/ocr_readings.csv`); each cutoff re-runs only the matcher.
 

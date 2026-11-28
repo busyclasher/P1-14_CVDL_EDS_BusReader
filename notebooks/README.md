@@ -66,3 +66,12 @@ and [review packet](../evaluation/object_detection/bf938f526d2c/runs/baseline-01
 
 The historical 13-image field-detector report and sample gallery are useful
 references, but they do not replace this four-class, held-out evaluation.
+
+## OCR fine-tuning with generated EDS lines
+
+[ocr_finetune_eds.ipynb](ocr_finetune_eds.ipynb) (reads inputs from a mounted
+Google Drive) and [ocr_finetune_eds_no_drive.ipynb](ocr_finetune_eds_no_drive.ipynb)
+(downloads the same inputs from the team's public Drive folder and checks their
+SHA-256) fine-tune PaddleOCR on the round 1 real lines plus lines cut from
+AI-generated sign images. The 25 November run is recorded in
+[eds-20261125-123556](../evaluation/ocr_training/eds-20261125-123556/README.md).

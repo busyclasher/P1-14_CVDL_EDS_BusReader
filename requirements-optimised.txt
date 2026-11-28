@@ -1,0 +1,8 @@
+# Optional: run the detector as ONNX or OpenVINO (see scripts/export_optimised_detector.py).
+# Install into the app environment: .venv/bin/python -m pip install -r requirements-optimised.txt
+onnx>=1.12
+onnxslim>=0.1.56
+onnxruntime>=1.20,<2
+openvino>=2024.0
+# Only needed to build the INT8 OpenVINO model
+nncf>=2.14

@@ -1,6 +1,6 @@
 # Reference matching results
 
-OCR input: Cody's fine-tuned PaddleOCR (`20261117-031848`) readings from the OCR branch (validation layout v2). Reference: `data/reference/bus_information.cleaned.csv`. Destination gold: `evaluation/reference_matching/answer_key.csv`, 37 entries; reviewed by: Claude (at user request, 20 Nov 2026) (37).
+OCR input: the app's fine-tuned PaddleOCR (`20261117-031848`) readings from the OCR branch (validation layout v2). Reference: `data/reference/bus_information.cleaned.csv`. Destination gold: `evaluation/reference_matching/answer_key.csv`, 37 entries; reviewed by: Claude (at user request, 20 Nov 2026) (37).
 
 ## Selected setting (chosen on validation only)
 
@@ -29,7 +29,7 @@ Raw OCR exact = OCR text equals the human label. Shown = the matcher outputs a v
 | Destination: rescued / harmful | 6 / 0 | 5 / 0 | 4 / 0 |
 | Depot / not-in-service caught | 2/2 | 2/2 | 0/0 |
 
-## Your 25 / 50 / 75 cutoffs (validation, same scorer and margin)
+## Cutoffs 25 / 50 / 75 (validation, same scorer and margin)
 
 | Cutoff | Net correct | Shown precision | Service correct / wrong | Destination correct / wrong / withheld |
 | ---: | ---: | ---: | ---: | ---: |
@@ -69,7 +69,7 @@ Full grid: `results/validation_grid.csv`. Per-display decisions with raw OCR, ma
 
 ## Limits
 
-- Displays are grouped by box containment (app association code), not Cody's `candidate_display_id`; swap in his `matching_inputs.jsonl` when it arrives.
+- Displays are grouped by box containment (app association code), not the OCR package's `candidate_display_id`; swap in his `matching_inputs.jsonl` when it arrives.
 - Test has annotation-box crops only (no test detector crops).
 - Small samples: one display changes a percentage by several points.
 - Status counts (selected setting): valid/annotation: conflict 5, destination_only 2, matched 20, not_in_service 2, service_only 19, unable_to_detect 8, unreadable 1, unresolved 7; valid/prediction: conflict 7, matched 17, not_in_service 2, service_only 15, unable_to_detect 3, unreadable 1, unresolved 4; test/annotation: conflict 1, matched 19, service_only 16, unable_to_detect 7, unresolved 10

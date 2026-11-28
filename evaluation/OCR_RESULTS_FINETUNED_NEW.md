@@ -1,4 +1,4 @@
-# OCR results — fine-tuning on the 5k train/validation/test split
+# OCR results: fine-tuning on the 5k train/validation/test split
 
 Status, 20 November 2026: training finished for all three engines. **Validation
 results only.** The 500-example test set has not been opened, so nothing below
@@ -61,7 +61,7 @@ Observed from each run's `selection.json` and `epoch_log.csv`.
 | **PaddleOCR fine-tuned** | 12 | 9 | **0.0097** | **0.972** | 1,138 s | Early stop |
 | EasyOCR fine-tuned | 20 | 20 | 0.0263 | 0.918 | Not recorded | 20-epoch maximum |
 | TrOCR fine-tuned | 8 | 5 | 0.410 | 0.258 | 7,564 s | Early stop |
-| TrOCR pretrained (epoch 0, no training) | — | — | 0.0761 | 0.632 | — | Baseline |
+| TrOCR pretrained (epoch 0, no training) | n/a | n/a | 0.0761 | 0.632 | n/a | Baseline |
 
 The validation set was also used to choose each selected epoch, so these
 scores are optimistic. No pretrained baseline was logged for PaddleOCR or
@@ -98,7 +98,7 @@ Selected epochs only; the full log is in `epoch_log.csv`.
 
 | Epoch | 0 (pretrained) | 1 | 2 | 3 | 4 | **5** | 6 | 7 | 8 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Train loss | — | 1.152 | 0.176 | 0.149 | 0.080 | 0.061 | 0.044 | 0.026 | 0.028 |
+| Train loss | n/a | 1.152 | 0.176 | 0.149 | 0.080 | 0.061 | 0.044 | 0.026 | 0.028 |
 | Val CER | 0.0761 | 0.484 | 0.440 | 0.538 | 0.471 | **0.410** | 0.521 | 0.679 | 0.828 |
 | Val exact | 0.632 | 0.428 | 0.266 | 0.256 | 0.362 | **0.258** | 0.156 | 0.302 | 0.312 |
 | No-EOS failures | 0 | 111 | 0 | 1 | 1 | 0 | 1 | 16 | 80 |

@@ -1,30 +1,43 @@
-# Colab OCR fine-tuning
+# OCR fine-tuning (Colab)
 
-Latest training entry point: **ocr_finetune_5k_split.ipynb**. The 5,000 pairs
-are now divided into 4,000 train / 500 validation / 500 test, with exact-text
-and known source groups kept together. Upload `ocr_dataset-20261120-5k-train-valid.zip`,
-`ocr_finetune_code-20261120-earlystop.zip`, and `ocr_5k_split_review.csv` to
-My Drive/DRIVE. Keep `ocr_dataset-20261120-5k-test.zip` separate until testing.
-T4, batch 32, max 20 epochs, patience 3; up to 2,500 steps per model.
-[Split files and policy](../../evaluation/ocr_dataset/5k-split-20261120/README.md).
-Earlier all-training 5k/full-10k notebooks and bundles are preserved as different experiments.
+Three OCR models were fine-tuned on a Colab T4 GPU: PaddleOCR (PP-OCRv5 mobile
+recogniser, CNN + CTC), EasyOCR (English g2, CNN + BiLSTM + CTC) and TrOCR
+(`trocr-base-printed`, vision transformer encoder + text decoder).
 
+## Training runs
 
-## Proposed synthetic v2 run — 19 November 2026
+| Run | Notebook | Training data | Result | Status |
+| --- | --- | --- | --- | --- |
+| **Round 1, `20261117-031848`** | `ocr_finetune.ipynb` | 366 real line images | PaddleOCR test CER 11.6% → 8.2%, exact 64.4% → 82.2% | **Model used by the app** |
+| Round 2, real + synthetic | `ocr_finetune.ipynb` with the `-syn` bundle | 366 real + 2,169 synthetic lines | Did not beat round 1 (PaddleOCR test CER 9.8%) | Not used |
+| 5k split, `ocr5k-split-b32-e20-20261120-084105` | `ocr_finetune_5k_split.ipynb` | 4,000 lines (297 real, 3,703 rendered) | Validation only; test not opened | Not used |
+| EDS lines, `20261125-123556` | [`notebooks/ocr_finetune_eds_no_drive.ipynb`](../../notebooks/ocr_finetune_eds_no_drive.ipynb) | 366 real + 502 lines cut from AI-generated sign images | Validation crop CER 14.1% (round 1: 15.2%), exact 75.4% (77.7%); test not run | Not used |
+| Synthetic v2 | `ocr_finetune_synthetic_v2.ipynb` | 10,000 synthetic crops | Prepared, not trained | Not used |
 
-Use the separate `ocr_finetune_synthetic_v2.ipynb` for the new 10,000-crop
-reference archive. It pins uniquely named candidate data/code ZIPs and uses
-validation layout v4-lines-v3. Preparation checks passed; Colab training has
-not been run. The notebook requires the supplied 100-crop human spot-check.
-Full audit, fixed benchmark comparison, step 2–8 status and upload instructions:
-[`synthetic-v2-audit-20261119`](../../evaluation/ocr_training/synthetic-v2-audit-20261119/README.md).
-The notebook below remains the historical old-synthetic workflow.
+Results: [round 1](../../evaluation/OCR_RESULTS.md),
+[round 2](../../evaluation/OCR_RESULTS_SYNTHETIC.md),
+[5k split](../../evaluation/OCR_RESULTS_FINETUNED_NEW.md),
+[EDS lines](../../evaluation/ocr_training/eds-20261125-123556/README.md),
+[synthetic v2 preparation](../../evaluation/OCR_RESULTS_SYNTHETIC_V2.md).
 
+The round 1 TrOCR, EasyOCR and PaddleOCR outputs are in the team Drive folder
+[`CVDL-OCR-finetune`](https://drive.google.com/drive/folders/1vyN6h9J_FLK-zR4_A3IA6Z4K7hXSE3il).
 
-GPU training completed for all three models in Colab run `20261117-031848`;
-results and checkpoint-selection limits are recorded below. The training code,
-results and fine-tuned runner support are committed in `bea9837`.
-**TEST was not used for training or checkpoint selection.**
+## Training settings (round 1)
+
+| | PaddleOCR | EasyOCR | TrOCR |
+| --- | --- | --- | --- |
+| Loss | CTC | CTC | Cross-entropy on decoder tokens |
+| Optimiser / schedule | Adam, cosine decay | Adam, constant | AdamW, linear decay, 10% warm-up |
+| Initial learning rate | 5e-5 | 5e-5 | 5e-5 |
+| Batch, epochs | 8, up to 20 | 8, up to 20 | 8, up to 20 |
+| Early stopping | None (20 epochs run) | Patience 3 | Patience 3 |
+| Augmentation | None | None | None |
+| Checkpoint chosen by | Lowest validation crop CER | Lowest validation crop CER | Lowest validation crop CER |
+
+Seed 0 for all three. Each run writes `config.json`, `epoch_log.csv`,
+`selection.json` and `best/`. From 20 November the notebooks use batch 32 and
+patience 3 for all three models (used by the 5k-split run).
 
 ## Build and upload
 
@@ -108,12 +121,9 @@ before the ZIP is completed to detect concurrent input edits.
 
 ## Training and exports
 
-All three use seed 0, batch 8, initial learning rate 5e-5, at most 20 epochs,
-**no augmentation**, consistently across frameworks. Run `20261117-031848` used
-no synthetic text; the `-syn` bundle adds synthetic training lines (see above).
-Deterministic operations are requested where supported. Native optimisers and
-schedules differ and are recorded: HF AdamW/linear, EasyOCR Adam/constant,
-Paddle Adam/cosine. Do not call these identical optimisation algorithms.
+Run `20261117-031848` used no synthetic text; the `-syn` bundle adds synthetic
+training lines. Deterministic operations are requested where the framework
+supports them. Each framework keeps its own optimiser and schedule (table above).
 
 Each run writes `config.json`, `epoch_log.csv` and `best/`. CSV columns are
 `epoch,train_loss,val_line_CER,val_crop_CER,val_crop_exact`. CER/exact values are
@@ -135,8 +145,8 @@ selection always uses lowest **crop CER**, not line accuracy or exact match.
   v5 mobile config and writes an explicit dictionary covering this charset.
   The current dictionary needs **zero added characters**. Future missing
   characters fail with an exact list rather than silently dropping labels or
-  resizing a pretrained head incorrectly. This is the fail-with-list option
-  in the task constraints; automatic head/dictionary expansion is not claimed.
+  resizing a pretrained head incorrectly. The training stops with a list
+  instead of resizing the output layer.
   Training uses `tools/train.py`; custom `cer_score=1/(1+crop_CER)` makes the
   upstream maximum selector equivalent to minimum CER. The historical filename
   `best_accuracy` therefore holds the CER-selected checkpoint. It is exported
@@ -151,7 +161,7 @@ placeholders never enter `train.tsv`, `valid.tsv` or scoring truth.
 Pinned direct package versions are in the notebook. Actual resolved versions
 are saved with each runtime and each run.
 
-## Completed GPU runs — 17 November 2026
+## Round 1 GPU runs (17 November 2026)
 
 Full training completed on a Colab T4 (compute capability 7.5) for all three
 models, run ID `20261117-031848`, outputs under
@@ -195,21 +205,15 @@ environments and copies the inputs, run its dry-run cell, or these exact command
 /content/ocr-paddle-py312/bin/python /content/ocr-finetune/code/colab/ocr_finetune/train_paddle.py --data /content/ocr-finetune/data --repo /content/PaddleOCR --pretrained /content/drive/MyDrive/DRIVE/CVDL-OCR-inputs/weights/paddle-training/en_PP-OCRv5_mobile_rec_pretrained.pdparams --output /content/drive/MyDrive/DRIVE/CVDL-OCR-finetune/paddleocr/$RUN_ID-dry --dry-run
 ```
 
-Model-loading dry runs were not run on the Mac. The checked local environment
-lacks Torch/Transformers/Paddle, and the official Paddle training checkpoint
-must be downloaded in Colab. Installing full frameworks or producing local
-checkpoints is outside this task. Static compilation and data/scoring tests
-are not substitutes for these pending smoke checks.
+Run the dry runs in Colab: the official Paddle training checkpoint is
+downloaded there, and the local Mac environment does not have the training
+frameworks installed.
 
 ## T4 runtime
 
-Measured training times for run `20261117-031848` are listed above. Setup and
-downloads were not timed. The original planning allowance was: reserve
-roughly 1–3 hours for setup/downloads and the three runs, with substantial
-variation from early stopping, Drive speed and GPU memory. This is not a
-benchmark, deadline or achieved result. Use the notebook's timers and first
-epoch to replace this allowance with measured timing. A successful two-step
-CPU smoke test does not establish GPU speed or model accuracy.
+Measured training times for run `20261117-031848` are listed above (Paddle
+313 s, TrOCR 450 s). Allow 1–3 hours in total for setup, downloads and the three
+runs.
 
 ## Step 6 runs (runner changes applied)
 
@@ -221,7 +225,7 @@ Without these flags the runners behave as before, so pretrained runs reproduce.
 
 1. Download each `DRIVE/CVDL-OCR-finetune/<model>/20261117-031848/best/` folder
    to `.cache/finetuned/<model>/` (`easyocr`, `trocr`, `paddleocr`). Not Git.
-   Completed 17 November 2026 from the three user-supplied Drive ZIPs: 4
+   Completed 17 November 2026 from the three Drive ZIPs: 4
    EasyOCR files, 10 TrOCR files and 4 PaddleOCR files, directly inside each
    model directory. ZIP CRC checks passed; Paddle's exported file hashes match
    its provenance. Local SHA-256 inventory and source archive/folder mappings:
@@ -233,12 +237,11 @@ Without these flags the runners behave as before, so pretrained runs reproduce.
    `predictions.jsonl` + `report.json` are copied to `evaluation/ocr_runs/`.
 3. `scripts/run_finetuned_ocr.sh pretrained-test` produces the missing
    pretrained TrOCR and Paddle test runs.
-4. Score train/valid now. Score test only after the 118 test labels are
-   human-confirmed. Test predictions do not read labels.
+4. Score train and validation, then test (118 human-checked labels).
 
-The local Paddle environment (paddle 3.2.2, paddleocr 3.3.2) has not yet loaded
-the Colab-exported fine-tuned `inference.json`; the first Paddle run is that check.
-Do not select the app model from validation; step 7 uses TEST annotation crops.
+The app model was selected on the test annotation crops (all fields), so the
+round 1 test scores are not an independent estimate; see
+[OCR_RESULTS.md](../../evaluation/OCR_RESULTS.md).
 
 ## Official implementation references
 
@@ -250,14 +253,14 @@ Do not select the app model from validation; step 7 uses TEST annotation crops.
 
 ## Colab run checklist and restart corrections
 
-- Use only the GPU allocated by Google Colab. `nvidia-smi` is a read-only diagnostic on that remote machine, not another GPU and not a Mac requirement. The first code cell checks it before any downloads. Select Runtime > Change runtime type > T4 GPU and reconnect if missing.
+- Select Runtime > Change runtime type > T4 GPU. The first code cell runs `nvidia-smi` to confirm the GPU before any downloads.
 - After a runtime restart, run cells from the top. Drive ZIPs, verified initial weights and saved model outputs persist; temporary environments and variables must be recreated. Valid existing weights are reused.
 - Keep the bundle/hash/test-use checks. Run all three CPU dry runs in Colab before full GPU training. Do not bypass failures.
 - Run one model at a time on that same Colab GPU. Record the exact model/run_id folder. Keep hyperparameters unchanged and report errors, including CUDA out of memory.
-- TrOCR and EasyOCR use patience-3 early stopping. Paddle runs its configured epochs and has no patience-3 early stopping. All three select their best checkpoint by lowest validation crop CER.
-- Preserve disconnected runs as incomplete. EasyOCR/Paddle checkpoints are on Drive; TrOCR keeps per-epoch checkpoints (model only, `save_only_model`) on Colab's local disk and saves only `best/` to Drive, so free Drive space is not exhausted. Automatic resume is not implemented. Do not assume everything is lost or overwrite a completed run. Keeping a tab open is not a guarantee against disconnection.
+- Round 1: TrOCR and EasyOCR used patience-3 early stopping and Paddle ran all 20 epochs. From 20 November all three use patience 3. All three keep the checkpoint with the lowest validation crop CER.
+- Preserve disconnected runs as incomplete. EasyOCR/Paddle checkpoints are on Drive; TrOCR keeps per-epoch checkpoints (model only, `save_only_model`) on Colab's local disk and saves only `best/` to Drive, so free Drive space is not exhausted. Automatic resume is not implemented; start a new run ID rather than overwriting a completed run.
 - Do not blanket-ignore newly initialised/missing-weight warnings; inspect their parameter names first.
 - Check each completed run for config.json, epoch_log.csv, selection.json and a populated best/, then reload the model. Record its lowest val_crop_CER and Drive folder. Dry-run folders are separate and are not trained models.
 - When all three are complete and verified, disconnect/delete the Colab runtime to release it. Files on Drive remain. No TEST data is used in this notebook.
 
-Update — 20 November 2026: batch size 32, maximum 20 epochs, and validation crop-CER early stopping (patience 3) for all three models. The updated notebook requires `ocr_finetune_code-20261120-earlystop.zip`; the data ZIP is unchanged. Seven local preparation tests pass. Paddle early-stop/export integration still needs Colab verification.
+From 20 November 2026: batch size 32, maximum 20 epochs, and validation crop-CER early stopping (patience 3) for all three models. The updated notebook requires `ocr_finetune_code-20261120-earlystop.zip`; the data ZIP is unchanged. Seven local preparation tests pass. Paddle early-stop/export integration still needs Colab verification.

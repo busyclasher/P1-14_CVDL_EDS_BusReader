@@ -1,6 +1,6 @@
-# OCR results — synthetic v2 consolidation
+# OCR results: synthetic v2 consolidation
 
-**Status — 19 November 2026:** data preparation and existing benchmark consolidation only. The new 10,000-crop dataset has no returned trained checkpoints or OCR predictions. All new-v2 accuracy cells are **Pending training/evaluation**, not zero.
+**Status, 19 November 2026:** data preparation and existing benchmark consolidation only. The new 10,000-crop dataset has no returned trained checkpoints or OCR predictions. All new-v2 accuracy cells are **Pending training/evaluation**, not zero.
 
 **Selected matching model remains real-only fine-tuned PaddleOCR**, run `20261117-031848`: test CER 8.2%, WER 19.1%, exact 82.2%, n=45. No v2 model has been selected or passed to matching.
 
@@ -15,7 +15,7 @@
 
 Synthetic v2: 10,000 crops, all export-compatible, producing 10,196 lines; 10,562 total training pairs, 96.5% synthetic. There are 4,000 number crops (60 distinct texts), 4,000 destination crops (268), and 2,000 route crops (8). These are rendered training labels, not human-verified OCR evaluation truth.
 
-**Observed checks:** ZIP CRC, every crop hash, held-out text exclusion, all candidate payload hashes, unchanged real training lines, and unchanged validation inputs relative to the real-v3 base passed. Review status: 100-crop human sample confirmed by user chat attestation; remaining crops not individually reviewed. Original v2 producer source remains outstanding. Audit: [audit.json](ocr_training/synthetic-v2-audit-20261119/audit.json).
+**Checks run:** ZIP CRC, every crop hash, held-out text exclusion, all candidate payload hashes, unchanged real training lines, and unchanged validation inputs relative to the real-v3 base passed. Review status: 100-crop human sample confirmed by user chat attestation; remaining crops not individually reviewed. Original v2 producer source remains outstanding. Audit: [audit.json](ocr_training/synthetic-v2-audit-20261119/audit.json).
 
 ## Benchmark protocol
 
@@ -63,7 +63,7 @@ Validation also selects training epochs; fine-tuned validation results are optim
 | EasyOCR | route | 17 | 49.0 | 34.0 | 23.5 | Pending | 88.2 | 76.5 | 58.8 | Pending | 0.0 | 11.8 | 11.8 | Pending |
 | EasyOCR | **all fields** | 79 | 41.7 | 25.4 | 18.3 | Pending | 70.5 | 47.4 | 37.8 | Pending | 32.9 | 57.0 | 60.8 | Pending |
 
-## Table 1c: train annotation crops — diagnostic only
+## Table 1c: train annotation crops (diagnostic only)
 
 AI-assisted references and training examples: not a held-out accuracy estimate.
 
@@ -82,7 +82,7 @@ AI-assisted references and training examples: not a held-out accuracy estimate.
 | EasyOCR | route | 42 | 48.8 | 20.8 | 18.6 | Pending | 90.1 | 46.3 | 35.5 | Pending | 2.4 | 45.2 | 47.6 | Pending |
 | EasyOCR | **all fields** | 384 | 46.4 | 18.6 | 17.7 | Pending | 67.4 | 29.7 | 26.6 | Pending | 43.0 | 79.7 | 80.5 | Pending |
 
-## Table 2: detector crops — validation only
+## Table 2: detector crops (validation only)
 
 No test detector-crop benchmark was requested. This does not measure missed detections or whole-screen detection.
 
@@ -101,7 +101,7 @@ No test detector-crop benchmark was requested. This does not measure missed dete
 | EasyOCR | route | 12 | 49.1 | 30.9 | 21.8 | Pending | 89.2 | 70.3 | 48.6 | Pending | 0.0 | 16.7 | 25.0 | Pending |
 | EasyOCR | **all fields** | 51 | 41.8 | 28.2 | 19.8 | Pending | 62.8 | 48.8 | 34.9 | Pending | 51.0 | 64.7 | 70.6 | Pending |
 
-## Table 4a: route hold-out, full crops — supplementary
+## Table 4a: route hold-out, full crops (supplementary)
 
 One human reviewer, 27 full crops from train photos. Their route text was withheld, but other fields from the photos may have been trained on; this is not unseen-scene independence.
 
@@ -114,7 +114,7 @@ One human reviewer, 27 full crops from train photos. Their route text was withhe
 | EasyOCR | route | 27 | 33.2 | 22.5 | 19.8 | Pending | 80.0 | 54.7 | 50.7 | Pending | 3.7 | 25.9 | 25.9 | Pending |
 | EasyOCR | **all fields** | 27 | 33.2 | 22.5 | 19.8 | Pending | 80.0 | 54.7 | 50.7 | Pending | 3.7 | 25.9 | 25.9 | Pending |
 
-## Table 4b: route hold-out, partial crops — diagnostic only
+## Table 4b: route hold-out, partial crops (diagnostic only)
 
 Only readable text is scored; [UNK] spans are wildcards. These are not ordinary full-text OCR scores. Ranges are seeded crop-bootstrap 95% intervals.
 
@@ -133,7 +133,7 @@ Only readable text is scored; [UNK] spans are wildcards. These are not ordinary 
 | TrOCR | syn2 | 49 planned | Pending | Pending | Pending |
 | EasyOCR | syn2 | 49 planned | Pending | Pending | Pending |
 
-## Table 3: v2 checkpoint selection — step 5
+## Table 3: v2 checkpoint selection
 
 | Model | Run ID | Best epoch | Validation crop CER | Reload/runner check |
 | --- | --- | --- | --- | --- |
@@ -141,7 +141,7 @@ Only readable text is scored; [UNK] spans are wildcards. These are not ordinary 
 | TrOCR | Pending | Pending | Pending | Pending |
 | EasyOCR | Pending | Pending | Pending | Pending |
 
-## Improvement and selection — step 7
+## Improvement and app model selection
 
 Planned v2 batch size is now 32 by user request on 20 November 2026, rather than historical 8. This configuration has not been tested on the T4 at full batch size; CPU smoke checks do not establish memory fit. There are 331 batches per epoch, at most 6,620 across 20 epochs. A changed batch size can alter optimisation and does not guarantee faster training.
 
@@ -167,7 +167,7 @@ The full candidate changes synthetic ratio and optimiser-step budget as well as 
 
 Upload instructions, notebook, data/code ZIP hashes and review material: [v2 preparation audit](ocr_training/synthetic-v2-audit-20261119/README.md). The notebook is `colab/ocr_finetune/ocr_finetune_synthetic_v2.ipynb`. Return each best/ ZIP, config, epoch log, selection, RUN_ID and input receipt. The historical synthetic runners hard-code old run names; do not run them unchanged against v2 weights and overwrite/reuse old outputs.
 
-Current matching package: `.runtime/ocr-matching-final-20261119.zip`. Keep its weights and raw/normalised OCR until step 7 selects a replacement. Text labels remain separate from matching inputs. Display ownership still needs human confirmation before fields are combined. No end-to-end pipeline accuracy, latency, FPS or matched-output result is claimed.
+Current matching package: `.runtime/ocr-matching-final-20261119.zip`. Keep its weights and raw/normalised OCR until app model selection picks a replacement. Text labels remain separate from matching inputs. Display ownership still needs human confirmation before fields are combined. No end-to-end pipeline accuracy, latency, FPS or matched-output result is claimed.
 
 ## Evidence and reproducibility
 

@@ -20,6 +20,6 @@
   ],
   "final_test": {"split": "test", "images": 53, "map50_95": 0.3270,
                  "note": "This score applies to NMS IoU 0.70 only; the later 0.50 validation sweep is exploratory."},
-  "checkpoint_tracked_in_git": false,
+  "checkpoint_tracked_in_git": true,
   "application_default_changed": true
 }

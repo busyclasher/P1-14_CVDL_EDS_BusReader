@@ -13,7 +13,8 @@ MODEL_TO_API_LABEL = {
 
 class Detector:
     def __init__(self, settings):
-        if not settings.detector_path.is_file():
+        # A file (.pt, .onnx) or an OpenVINO export folder.
+        if not settings.detector_path.exists():
             raise RuntimeError('YOLO11s checkpoint is missing.')
         if settings.detector_weights is None:
             config_path = settings.root / 'evaluation/object_detection/01760a841333/runs/v4-reviewed-01/detector_config.json'
@@ -28,7 +29,7 @@ class Detector:
         from ultralytics import YOLO
         torch.set_num_threads(settings.torch_threads)
         self.settings = settings
-        self.model = YOLO(str(settings.detector_path))
+        self.model = YOLO(str(settings.detector_path), task='detect')
         names = self.model.names
         actual = [names[index] for index in sorted(names)] if isinstance(names, dict) else list(names)
         expected = list(MODEL_TO_API_LABEL)

@@ -1,0 +1,490 @@
+{
+ "info": {
+  "year": "2026",
+  "version": "4",
+  "description": "Exported from roboflow.com",
+  "contributor": "",
+  "url": "https://public.roboflow.com/object-detection/undefined",
+  "date_created": "2026-11-05T03:26:34+00:00"
+ },
+ "licenses": [
+  {
+   "id": 1,
+   "url": "https://creativecommons.org/licenses/by/4.0/",
+   "name": "CC BY 4.0"
+  }
+ ],
+ "categories": [
+  {
+   "id": 0,
+   "name": "front-eds",
+   "supercategory": "none"
+  },
+  {
+   "id": 1,
+   "name": "front_eds",
+   "supercategory": "front-eds"
+  },
+  {
+   "id": 2,
+   "name": "front_eds_destination",
+   "supercategory": "front-eds"
+  },
+  {
+   "id": 3,
+   "name": "front_eds_num",
+   "supercategory": "front-eds"
+  },
+  {
+   "id": 4,
+   "name": "front_eds_route",
+   "supercategory": "front-eds"
+  }
+ ],
+ "images": [
+  {
+   "id": 50,
+   "license": 1,
+   "file_name": "8a7bda49-965_jpg.rf.48cada476a3828b5b805c0dfeb0aedb8.jpg",
+   "height": 1080,
+   "width": 1440,
+   "date_captured": "2026-11-05T03:26:35+00:00",
+   "extra": {
+    "user_tags": [
+     "solutions-agent",
+     "agent-upload-20261024T132307Z-7c0216736961"
+    ],
+    "name": "8a7bda49-965.jpg"
+   }
+  },
+  {
+   "id": 33,
+   "license": 1,
+   "file_name": "8c8975f2__d9140853-49_jpg.rf.fde9762e364b5676dc33da3ff5a2b99d.jpg",
+   "height": 810,
+   "width": 1080,
+   "date_captured": "2026-11-05T03:26:35+00:00",
+   "extra": {
+    "user_tags": [
+     "solutions-agent",
+     "agent-upload-20261024T132307Z-7c0216736961"
+    ],
+    "name": "8c8975f2__d9140853-49.jpg"
+   }
+  },
+  {
+   "id": 20,
+   "license": 1,
+   "file_name": "IMAGE_2026-10-23_21_55_06_jpg.rf.23f5ecc056568d0dbda1dad8077166a5.jpg",
+   "height": 1280,
+   "width": 960,
+   "date_captured": "2026-11-05T03:26:35+00:00",
+   "extra": {
+    "user_tags": [
+     "solutions-agent",
+     "agent-upload-20261024T132307Z-7c0216736961"
+    ],
+    "name": "IMAGE_2026-10-23_21_55_06.jpg"
+   }
+  },
+  {
+   "id": 48,
+   "license": 1,
+   "file_name": "IMAGE_2026-10-23_22_00_10_jpg.rf.e727927a614ecd87c4489e5e75b54552.jpg",
+   "height": 693,
+   "width": 1280,
+   "date_captured": "2026-11-05T03:26:35+00:00",
+   "extra": {
+    "user_tags": [
+     "solutions-agent",
+     "agent-upload-20261024T141829Z-14c13eed089e"
+    ],
+    "name": "IMAGE_2026-10-23_22_00_10.jpg"
+   }
+  },
+  {
+   "id": 18,
+   "license": 1,
+   "file_name": "IMG20261022115934_jpg.rf.f6c25dff53df98e8715a852ebeafa8cd.jpg",
+   "height": 2048,
+   "width": 913,
+   "date_captured": "2026-11-05T03:26:35+00:00",
+   "extra": {
+    "user_tags": [
+     "solutions-agent",
+     "agent-upload-20261024T132307Z-7c0216736961"
+    ],
+    "name": "IMG20261022115934.jpg"
+   }
+  },
+  {
+   "id": 42,
+   "license": 1,
+   "file_name": "IMG20261025142927_jpg.rf.ede965e38351e7ab43c3a1934f2ea538.jpg",
+   "height": 2048,
+   "width": 1152,
+   "date_captured": "2026-11-05T03:26:35+00:00",
+   "extra": {
+    "user_tags": [
+     "solutions-agent",
+     "agent-upload-20261105T023455Z-bb81d4e6eb94"
+    ],
+    "name": "IMG20261025142927.jpg"
+   }
+  },
+  {
+   "id": 39,
+   "license": 1,
+   "file_name": "Screenshot_2026-10-24-20-30-27-50_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.057678f7be595a3d3b6e0f357e93a858.jpg",
+   "height": 892,
+   "width": 2048,
+   "date_captured": "2026-11-05T03:26:35+00:00",
+   "extra": {
+    "user_tags": [
+     "solutions-agent",
+     "agent-upload-20261024T141829Z-14c13eed089e"
+    ],
+    "name": "Screenshot_2026-10-24-20-30-27-50_f9ee0578fe1cc94de7482bd41accb329.jpg"
+   }
+  },
+  {
+   "id": 51,
+   "license": 1,
+   "file_name": "Screenshot_2026-11-01-21-52-15-83_f9ee0578fe1cc94de7482bd41accb329_jpg.rf.6093f813d94ce6e5ef2c11aa873d8270.jpg",
+   "height": 892,
+   "width": 2048,
+   "date_captured": "2026-11-05T03:26:35+00:00",
+   "extra": {
+    "user_tags": [
+     "solutions-agent",
+     "agent-upload-20261105T023455Z-bb81d4e6eb94"
+    ],
+    "name": "Screenshot_2026-11-01-21-52-15-83_f9ee0578fe1cc94de7482bd41accb329.jpg"
+   }
+  }
+ ],
+ "annotations": [
+  {
+   "id": 76,
+   "image_id": 18,
+   "category_id": 1,
+   "bbox": [
+    493.18,
+    894.75,
+    64,
+    26.98
+   ],
+   "iscrowd": 0,
+   "area": 1726.72,
+   "segmentation": []
+  },
+  {
+   "id": 77,
+   "image_id": 18,
+   "category_id": 3,
+   "bbox": [
+    496.94,
+    899.14,
+    13.8,
+    20.71
+   ],
+   "iscrowd": 0,
+   "area": 285.798,
+   "segmentation": []
+  },
+  {
+   "id": 78,
+   "image_id": 18,
+   "category_id": 2,
+   "bbox": [
+    511.37,
+    899.14,
+    35.14,
+    11.92
+   ],
+   "iscrowd": 0,
+   "area": 418.869,
+   "segmentation": []
+  },
+  {
+   "id": 83,
+   "image_id": 20,
+   "category_id": 1,
+   "bbox": [
+    268,
+    499,
+    333,
+    69
+   ],
+   "iscrowd": 0,
+   "area": 22977,
+   "segmentation": []
+  },
+  {
+   "id": 84,
+   "image_id": 20,
+   "category_id": 3,
+   "bbox": [
+    488,
+    509,
+    82,
+    41
+   ],
+   "iscrowd": 0,
+   "area": 3362,
+   "segmentation": []
+  },
+  {
+   "id": 85,
+   "image_id": 20,
+   "category_id": 2,
+   "bbox": [
+    351,
+    513,
+    101,
+    44
+   ],
+   "iscrowd": 0,
+   "area": 4444,
+   "segmentation": []
+  },
+  {
+   "id": 146,
+   "image_id": 33,
+   "category_id": 1,
+   "bbox": [
+    259,
+    177,
+    476,
+    107
+   ],
+   "iscrowd": 0,
+   "area": 50932,
+   "segmentation": []
+  },
+  {
+   "id": 147,
+   "image_id": 33,
+   "category_id": 3,
+   "bbox": [
+    612,
+    201,
+    66,
+    60
+   ],
+   "iscrowd": 0,
+   "area": 3960,
+   "segmentation": []
+  },
+  {
+   "id": 148,
+   "image_id": 33,
+   "category_id": 2,
+   "bbox": [
+    363,
+    206,
+    209,
+    39
+   ],
+   "iscrowd": 0,
+   "area": 8151,
+   "segmentation": []
+  },
+  {
+   "id": 185,
+   "image_id": 42,
+   "category_id": 1,
+   "bbox": [
+    396.5,
+    719,
+    179.5,
+    55
+   ],
+   "iscrowd": 0,
+   "area": 9872.5,
+   "segmentation": []
+  },
+  {
+   "id": 186,
+   "image_id": 42,
+   "category_id": 1,
+   "bbox": [
+    870,
+    796.5,
+    86,
+    31
+   ],
+   "iscrowd": 0,
+   "area": 2666,
+   "segmentation": []
+  },
+  {
+   "id": 187,
+   "image_id": 42,
+   "category_id": 3,
+   "bbox": [
+    539,
+    719,
+    37,
+    47
+   ],
+   "iscrowd": 0,
+   "area": 1739,
+   "segmentation": []
+  },
+  {
+   "id": 188,
+   "image_id": 42,
+   "category_id": 3,
+   "bbox": [
+    870,
+    796.5,
+    25,
+    27
+   ],
+   "iscrowd": 0,
+   "area": 675,
+   "segmentation": []
+  },
+  {
+   "id": 189,
+   "image_id": 42,
+   "category_id": 2,
+   "bbox": [
+    425,
+    727,
+    86.5,
+    22.5
+   ],
+   "iscrowd": 0,
+   "area": 1946.25,
+   "segmentation": []
+  },
+  {
+   "id": 190,
+   "image_id": 42,
+   "category_id": 4,
+   "bbox": [
+    396.5,
+    747.5,
+    142.5,
+    26.5
+   ],
+   "iscrowd": 0,
+   "area": 3776.25,
+   "segmentation": []
+  },
+  {
+   "id": 191,
+   "image_id": 42,
+   "category_id": 2,
+   "bbox": [
+    901,
+    798.5,
+    50.5,
+    12.5
+   ],
+   "iscrowd": 0,
+   "area": 631.25,
+   "segmentation": []
+  },
+  {
+   "id": 192,
+   "image_id": 42,
+   "category_id": 4,
+   "bbox": [
+    897.5,
+    811,
+    58.5,
+    16.5
+   ],
+   "iscrowd": 0,
+   "area": 965.25,
+   "segmentation": []
+  },
+  {
+   "id": 216,
+   "image_id": 50,
+   "category_id": 3,
+   "bbox": [
+    713,
+    592,
+    62,
+    35
+   ],
+   "iscrowd": 0,
+   "area": 2170,
+   "segmentation": []
+  },
+  {
+   "id": 217,
+   "image_id": 50,
+   "category_id": 2,
+   "bbox": [
+    588,
+    593,
+    97,
+    24
+   ],
+   "iscrowd": 0,
+   "area": 2328,
+   "segmentation": []
+  },
+  {
+   "id": 218,
+   "image_id": 50,
+   "category_id": 1,
+   "bbox": [
+    521,
+    578,
+    265,
+    56
+   ],
+   "iscrowd": 0,
+   "area": 14840,
+   "segmentation": []
+  },
+  {
+   "id": 219,
+   "image_id": 51,
+   "category_id": 1,
+   "bbox": [
+    1308.97,
+    486.95,
+    216.86,
+    55.58
+   ],
+   "iscrowd": 0,
+   "area": 12053.079,
+   "segmentation": []
+  },
+  {
+   "id": 220,
+   "image_id": 51,
+   "category_id": 3,
+   "bbox": [
+    1474.94,
+    496.34,
+    28.18,
+    39.93
+   ],
+   "iscrowd": 0,
+   "area": 1125.227,
+   "segmentation": []
+  },
+  {
+   "id": 221,
+   "image_id": 51,
+   "category_id": 2,
+   "bbox": [
+    1326.97,
+    494.78,
+    119,
+    38.36
+   ],
+   "iscrowd": 0,
+   "area": 4564.84,
+   "segmentation": []
+  }
+ ]
+}

@@ -4,8 +4,8 @@ The historical v4 handoff is the single [reviewed-v4 OCR package](ocr_handoff/v4
 
 ## Related project documentation
 
-- [Evaluation](EVALUATION.md): benchmark metrics, reporting, and ground-truth requirements.
-- [Development contract](../docs/DEVELOPMENT_CONTRACT.md): application modules, API behavior, and integration conventions.
+- [Evaluation](../docs/EVALUATION.md): benchmark metrics, reporting, and ground-truth requirements.
+- [Development contract](../docs/archive/DEVELOPMENT_CONTRACT.md): application modules, API behavior, and integration conventions.
 - [Object detection deployment](../docs/OBJECT_DETECTION_DEPLOYMENT.md): install and verify the selected YOLO11s detector for end-to-end tests.
 - [Object detection handoff](../docs/OBJECT_DETECTION_HANDOFF.md): detector results, class rules, and remaining integration work.
 
@@ -34,7 +34,7 @@ There are 735/53/53 source images and 2,754/221/171 annotation crops in train/va
 5. Compare padding, resizing, contrast, perspective, and line ordering using validation only. Inspect errors by lighting, angle, distance, glare, blur, LED color, clipping, and multiline destination. If justified by the baseline, fine-tune on verified **training** text only and save model/version/settings.
 6. Freeze the selected OCR settings, then evaluate on a reviewed, independent test set once. Report raw OCR before reference matching and end-to-end detector-plus-OCR separately. Do not use the detector's prior held-out result to tune a new configuration.
 
-For an application-level benchmark, prepare the reviewed **image-level** JSON described in [`MANIFEST_FORMAT.md`](../backend/app/evaluation/MANIFEST_FORMAT.md); the crop CSV is not accepted by [`scripts/evaluate.py`](../scripts/evaluate.py). The app comparison path detects each image once and shares crops across OCR engines. See [`EVALUATION.md`](EVALUATION.md) and [`DEVELOPMENT_CONTRACT.md`](../docs/DEVELOPMENT_CONTRACT.md) for metrics and API behavior. The old [`verify_easyocr_integration.py`](../scripts/verify_easyocr_integration.py) is hardcoded to the earlier baseline and does not establish v4 OCR accuracy.
+For an application-level benchmark, prepare the reviewed **image-level** JSON described in [`MANIFEST_FORMAT.md`](../backend/app/evaluation/MANIFEST_FORMAT.md); the crop CSV is not accepted by [`scripts/evaluate.py`](../scripts/evaluate.py). The app comparison path detects each image once and shares crops across OCR engines. See [`EVALUATION.md`](../docs/EVALUATION.md) and [`DEVELOPMENT_CONTRACT.md`](../docs/archive/DEVELOPMENT_CONTRACT.md) for metrics and API behavior. The old [`verify_easyocr_integration.py`](../scripts/verify_easyocr_integration.py) is hardcoded to the earlier baseline and does not establish v4 OCR accuracy.
 
 Run from the repo root in PowerShell after installing the application environment:
 

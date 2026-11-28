@@ -1,4 +1,4 @@
-# Five-thousand-pair OCR dataset — train/validation/test
+# Five-thousand-pair OCR dataset: train, validation and test
 
 User decision: split the 5,000 exported image/text pairs into training,
 validation and test. Default ratio selected: 80/10/10, exactly 4,000/500/500.
@@ -54,7 +54,7 @@ Training settings: T4, batch 32, max 20 epochs, validation crop-CER patience 3.
 This is 125 training steps/epoch, at most 2,500 steps/model. Run CPU smoke
 checks for this new input/code combination, then each model sequentially.
 
-## Colab training results — validation only (20 November 2026)
+## Colab training results, validation only (20 November 2026)
 
 Observed from the returned `selection.json` and `epoch_log.csv` of run
 `ocr5k-split-b32-e20-20261120-084105` (Colab T4). Scores are on the 500
@@ -67,8 +67,8 @@ collapse). The 500-example test set has not been opened.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | PaddleOCR (en_PP-OCRv5_mobile_rec) | 32 | 12 | 9 | 0.0097 | 0.972 | 1,138 s | Early stop (patience 3; epoch 12 tied epoch 9) |
 | EasyOCR (english_g2) | 32 | 20 | 20 | 0.0263 | 0.918 | Not recorded in `selection.json` | Reached 20-epoch maximum; CER still falling |
-| TrOCR (trocr-base-printed) — run `…-123420` | 16 | 8 | 5 | 0.410 | 0.258 | 7,564 s | Early stop (epochs 6–8 worse: 0.521, 0.679, 0.828) |
-| TrOCR pretrained, epoch 0 (no training) | — | — | 0 | 0.0761 | 0.632 | — | Same-code baseline printed at start of training |
+| TrOCR (trocr-base-printed), run `…-123420` | 16 | 8 | 5 | 0.410 | 0.258 | 7,564 s | Early stop (epochs 6–8 worse: 0.521, 0.679, 0.828) |
+| TrOCR pretrained, epoch 0 (no training) | n/a | n/a | 0 | 0.0761 | 0.632 | n/a | Same-code baseline printed at start of training |
 
 Notes:
 

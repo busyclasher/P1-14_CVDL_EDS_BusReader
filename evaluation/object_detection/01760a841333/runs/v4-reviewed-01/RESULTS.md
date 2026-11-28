@@ -64,9 +64,8 @@ Only the validation-selected YOLO11s was tested. The test included 53 images,
 
 Selected YOLO11s `best.pt` SHA-256:
 `97150601de39a999754015648cad2ef930842d52e8e37eb77d7576ffe2da33b5`.
-The checkpoint is a local ignored artifact, not part of the Git commit. Keep a
-separate backup before moving machines; the previous `baseline-01` weights are
-still present and unchanged.
+The checkpoint is committed at `checkpoints/yolo11s-best.pt` and is the
+detector the app loads; the app checks this hash at start-up.
 
 The [v4 detector configuration](detector_config.json) records the tested
 confidence `0.50`, NMS `0.70`, class mapping and checkpoint hash. A
@@ -77,30 +76,26 @@ detection. The app now defaults to v4 at confidence `0.50` and NMS `0.70`.
 The baseline checkpoint and reports are retained. This is not OCR or field-video
 verification.
 
-## Interpretation and remaining review
+## Interpretation and open items
 
-- Number has the strongest test localization AP; route is the weakest. The
-  validation-to-test change is small in aggregate, but the test has only 53
-  images and does not establish deployment performance.
+- Number has the highest test localisation AP and route the lowest. The test
+  set has only 53 images, so these figures carry wide uncertainty.
 - The new validation mAP50:95 (`0.3510`) is below the old `baseline-01`
-  validation score (`0.4274`). The datasets and split sizes differ, so this
-  comparison alone does not measure the causal effect of the new images or 60
-  epochs. It does not support a claim that mAP increased.
+  validation score (`0.4274`). The two runs use different datasets and splits,
+  so the scores cannot be compared directly.
 - Per-image bus type, lighting, angle, distance, blur and occlusion tags have
-  not been reviewed across the full split. The twelve visually inspected
-  high-priority cases in the validation review indicate difficult small/distant,
-  angled and nested-text conditions, but do not establish category-level rates.
-- The source export's automated cleanup removed known similar-scene overlaps;
-  source/capture provenance, negative semantics and full four-class annotation
-  completeness still require human confirmation with Jy. This review is on hold
-  at Brendan's request.
-- Keep the final test closed for tuning. Future changes should use validation
-  and a new run ID, preserving this result as recorded evidence.
+  not been reviewed across the full split. The twelve cases inspected in the
+  validation review show that small, distant and angled signs and nested text
+  cause most errors.
+- The automated cleanup removed known similar-scene overlaps. A full human
+  review of photo sources, empty images and four-class annotation completeness
+  has not been done.
+- Do not tune on this test split. Future changes use validation and a new run ID.
 
 ## Saved evidence
 
 The [OCR crop handoff](OCR_HANDOFF.md) documents the committed validation
-annotation and predicted-box crops for Cody.
+annotation and predicted-box crops used for OCR development.
 
 - Combined validation:
   `.runtime/object_detection_benchmark/01760a841333/runs/v4-reviewed-01/benchmark_yolo11n_yolo11s_detr-resnet-50_validation.json`

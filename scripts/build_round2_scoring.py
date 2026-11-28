@@ -11,7 +11,7 @@ Usage: .venv/bin/python scripts/build_round2_scoring.py OUTPUT_DIR
 4. partial/   route hold-out partial crops, readable text only (diagnostic).
 5. ROUND2_RESULTS.md: three-way tables plus the round 2 selection check.
 
-Selection rule (user-confirmed in OCR_HANDOFF_TASKS.md): the round 1 app model stays unless
+Selection rule (team decision, see docs/archive/ocr/OCR_HANDOFF_TASKS.md): the round 1 app model stays unless
 a synthetic-trained model wins at least two of CER/WER/exact on test (all fields)
 against every other fine-tuned model AND is no worse in CER on validation
 (annotation, all fields) and the route hold-out.

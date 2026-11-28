@@ -1,120 +1,97 @@
-# Final datasets for model training
+# Training datasets
 
-## V9 source-stem-isolated detector export
+All folders under `data/training/` are local and ignored by Git. Each export has
+COCO JSON files per split and a `preparation_manifest.json` with file hashes;
+the detector training script refuses an export without a valid manifest.
 
-The v9 detector runs used the local
-`data/training/2026-11-25-roboflow-v9-stem-isolated/` export: 6,858 train,
-294 validation, and 299 held-out test images. The preparation script retained
-test first, then validation, then training, excluding source-filename-stem
-overlaps and three visually confirmed cross-split training images. Its
-`preparation_manifest.json` and `split_isolation_audit.json` record hashes and
-decisions. Run `python scripts/verify_v9_object_detection_export.py` against
-the local folder before reproducing the experiment. Automated isolation does
-not establish source-scene independence or annotation completeness; human
-review remains open.
+Classes (all versions): `front_eds` (whole display panel), `front_eds_num`
+(service number), `front_eds_route` (route or landmark text) and
+`front_eds_destination` (destination). Rules: [annotation guide](../../docs/annotation/guide.md).
 
-The [v9 results](../../Object-Detection-v9/RESULTS.md) record seven trained
-candidates and one selected-model final test. The dataset ZIP was removed in
-the latest detector-branch cleanup, so it is not included in this Git branch.
-The extracted dataset is Git-ignored and must be obtained separately for a
-new training or evaluation run.
+<a id="v9"></a>
+## v9: `2026-11-25-roboflow-v9-stem-isolated/` (latest experiment)
 
-## New Roboflow v4 export (local, review required)
+Source: Roboflow project Front EDS, version 9
+([public on Roboflow Universe](https://universe.roboflow.com/jy-workspace/front-eds/dataset/9), CC BY 4.0).
+It has 3,030 source images, against 354 in v4. The images added after
+20 November are AI-generated scenes, each in three or four versions; see
+[dataset samples](../dataset_samples/README.md#what-changed-in-v9) for how this
+affects the v9 test score.
 
-The corrected version is now `data/training/2026-11-05-roboflow-v4-reviewed/`.
-It has a verified `preparation_manifest.json` and passed the automated audit:
-735 train, 53 validation and 53 test images, with no flagged cross-split similar
-pairs or marked-up images. Nine training variants from three overlapping source
-families were excluded; the source export and held-out images were preserved.
-The current detector run `v4-reviewed-01` used this corrected version. See its
-[training, validation and final-test results](../../evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md).
-Human review of all four class semantics, negatives and source/capture records
-remains necessary. Both local dataset folders are ignored by Git.
+| Split | Roboflow originals | After Roboflow augmentation | After stem isolation (used) |
+| --- | ---: | ---: | ---: |
+| Train | 2,424 | 7,272 | 6,858 |
+| Validation | 303 | 303 | 294 |
+| Test | 303 | 303 | 299 |
+| **Total** | **3,030** | **7,878** | **7,451** |
 
-The supplied `Front EDS.v4i.coco` export was copied without modifying its files to
-`data/training/2026-11-05-roboflow-v4/` on 2026-11-05. Its 855 files (142.2 MiB)
-were SHA-256 compared with the supplied folder; all copies matched. The export
-contains 744 train, 53 validation and 53 test images, with 2,784 / 221 / 171
-boxes and 147 / 10 / 12 zero-box images. It retains the four active EDS classes
-and an unused zero-box parent category.
+- **Augmentation (training split only, 3 outputs per original):** rotation ±5°,
+  brightness ±20%, exposure ±15%, blur up to 2 px, noise up to 1.49% of pixels.
+  No preprocessing.
+- **Stem isolation:** `scripts/prepare_v9_object_detection_export.py` kept test
+  first, then validation, then training, and removed any image whose source
+  filename stem already appeared in an earlier split, plus three visually
+  confirmed cross-split duplicates. This stops copies of one photo leaking
+  between splits.
+- **Empty images** (no EDS in view): 579 train, 20 validation, 20 test.
+- **Boxes per class:**
 
-The automated audit passed structural checks but **did not pass readiness**:
-it flagged six similar-scene train/validation or train/test pairs and three
-`annotated_` training images with drawn-on boxes. The full local report is
-`.runtime/front-eds-v4-source-audit.json`. Review those cases, source/capture
-groups and zero-box semantics with Jy before preparing a new benchmark. This
-Roboflow export has no project integrity/augmentation manifest and cannot be
-loaded by the strict detector training script as-is. Do not invent a manifest
-or use its validation/test splits to choose changes without resolving overlap.
+| Class | Train | Validation | Test |
+| --- | ---: | ---: | ---: |
+| Panel | 7,827 | 348 | 354 |
+| Service number | 7,410 | 335 | 340 |
+| Route / landmark | 5,133 | 230 | 239 |
+| Destination | 5,505 | 241 | 232 |
 
-The v4 payload is ignored by Git under the repository's dataset policy; a branch
-pull does not download it. The previous `2026-10-30-torchvision` benchmark input
-and `baseline-01` results remain unchanged. Source metadata in the export states
-Roboflow Front EDS v4, exported 2026-11-05, with a CC BY 4.0 notice; the individual
-image source and capture/permission register still need review.
+The export's `preparation_manifest.json` and `split_isolation_audit.json`
+record file hashes and every removal. Verify a local copy before training with
+`python scripts/verify_v9_object_detection_export.py`. The dataset is not in Git;
+a new training or evaluation run needs the extracted export. Results:
+[v9 detector results](../../Object-Detection-v9/RESULTS.md).
 
-## Current local inventory
+<a id="v4"></a>
+## v4: `2026-11-05-roboflow-v4-reviewed/` (detector used by the app)
 
-Verified on **2026-10-29** by counting image files and matching them one-to-one
-with the COCO `images` records. All referenced images exist and their dimensions
-match their annotations; no extra image files were found in these splits.
+Source: Roboflow project Front EDS, version 4 (export dated 5 November 2026,
+CC BY 4.0). 354 source photos: 164 phone screenshots, 114 carried over from an
+earlier 128-photo set, 41 photos collected by team members, 34 phone camera
+photos and 1 copy with boxes drawn on it (full list:
+[v4_source_inventory.csv](../dataset_samples/v4_source_inventory.csv)).
 
-| Split | Images | Annotations |
-| --- | ---: | ---: |
-| Train | 420 | 1,674 |
-| Validation | 39 | 154 |
-| Test | 20 | 83 |
-| **Total** | **479** | **1,911** |
+| Split | Images | Empty images | Boxes |
+| --- | ---: | ---: | ---: |
+| Train | 735 | 147 | 2,784 before the 9 removals below |
+| Validation | 53 | 10 | 221 |
+| Test | 53 | 12 | 171 |
 
-```text
-data/training/2026-10-24/
-  train/                       # 420 images
-    _annotations.coco.json     # 420 image records, 1,674 annotations
-  valid/                       # 39 images and COCO JSON
-  test/                        # 20 images and COCO JSON
-```
+- Roboflow augmentation, training split only, three outputs per photo (248
+  photos → 744 images): rotation ±5°, brightness ±15%, exposure ±10%, Gaussian
+  blur 0–1 px, salt-and-pepper noise on 1.01% of pixels.
+- An audit found six train/validation or train/test pairs showing the same scene
+  and three training images with boxes drawn onto the pixels. Nine training
+  images from those three source photos were removed; validation and test were
+  not changed.
+- Results: [v4 detector results](../../evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md).
 
-The current COCO files identify this as a **Roboflow version 2 export**. Training
-metadata groups the 420 outputs under 140 source names, each with three outputs.
-This establishes grouping, not which output is the original or the exact
-transforms applied. The previous **137 originals + 274 augmentations = 411**
-description does not describe the current training folder.
+## Earlier exports (history only)
 
-The separate accepted labelled source, `data/labelled/2026-10-24/`, still contains
-**196 images: 137 train, 39 validation (`val/`), 20 test**. Do not equate its
-137 training originals with the current export's 140 source-name groups or
-assume validation/test files are byte-identical to the labelled source.
+| Folder | Images (train / valid / test) | Notes |
+| --- | --- | --- |
+| `2026-10-30-torchvision/` | 411 / 39 / 20 | Built by `scripts/03_augment_dataset.py` (torchvision recipe below); used for `baseline-01` |
+| `2026-10-24/` | 420 / 39 / 20 | Roboflow v2 export without a project manifest; not loadable by the training script |
 
-## Loading and reproduction
+## Augmentation recipe in this repository
 
-`src/data_preparation/config.py::TRAINING_DATASET` selects this version.
-Keep train, validation and test separate during fitting and evaluation.
-The current local folder has **no `augmentation_manifest.json`**. The loader
-`load_coco_splits()` requires an export manifest for the configured training
-dataset and will reject this folder until its provenance/integrity requirements
-are addressed. Counts above verify inventory, not training readiness.
+`scripts/03_augment_dataset.py` applies brightness ±10%, rotation ±3°,
+salt-and-pepper noise at 1% of pixels and Gaussian blur with sigma 0–1 px,
+three outputs per original. It produced the earlier `2026-10-30-torchvision`
+export. The v4 and v9 exports were augmented in Roboflow with the settings above
+instead.
 
-The repository's torchvision recipe uses brightness ±10%, rotation ±3°,
-salt/pepper noise at a 1% expected pixel rate, and Gaussian blur sigma 0–1 px.
-Its default multiplier is three. That recipe is not proof of how the current
-Roboflow export was produced. [Representative samples](../samples/README.md)
-include one isolated demonstration per effect.
-
-```powershell
-python scripts/03_augment_dataset.py
+```sh
+python scripts/03_augment_dataset.py                                       # check the labelled source only
 python scripts/03_augment_dataset.py --output data/training/<new-version> --write
 ```
 
-The first validates the accepted labelled source without writing. For a new
-torchvision export, choose a new version folder; `--write` at the current default
-path refuses an existing folder without its expected manifest. Do not overwrite
-the current dataset or fabricate a manifest from counts alone. Normalization
-helpers also require verified original/variant provenance.
-
-The [training handoff](../../docs/data_preparation/TRAINING_READINESS.md) and
-[pipeline review](../../docs/data_preparation/OUTSTANDING_ISSUES.md) contain
-earlier preparation context; their old 411/470 counts and manifest assertions
-are historical and do not certify this local Roboflow snapshot. OCR training
-still requires verified text transcriptions. Version folders stay local;
-this README is tracked. See [the inventory](../samples/dataset_inventory.json)
-for annotation hashes and verified counts.
+`--write` refuses to overwrite an existing export. Use a new version folder for
+any change to inputs or settings.

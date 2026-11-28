@@ -1,0 +1,89 @@
+{
+ "v4_source_photos": {
+  "train": {
+   "carried over from earlier 128-photo set": 83,
+   "photo shared by a team member": 30,
+   "phone camera photo": 23,
+   "phone screenshot": 111,
+   "copy with boxes drawn (excluded in v4-reviewed)": 1
+  },
+  "valid": {
+   "carried over from earlier 128-photo set": 18,
+   "photo shared by a team member": 4,
+   "phone camera photo": 3,
+   "phone screenshot": 28
+  },
+  "test": {
+   "carried over from earlier 128-photo set": 13,
+   "photo shared by a team member": 7,
+   "phone camera photo": 8,
+   "phone screenshot": 25
+  }
+ },
+ "v4_samples": {
+  "train": {
+   "images": 16,
+   "empty_images": 2,
+   "boxes": {
+    "front_eds_num": 18,
+    "front_eds_route": 10,
+    "front_eds_destination": 13,
+    "front_eds": 18
+   },
+   "source_types": {
+    "carried over from earlier 128-photo set": 4,
+    "photo shared by a team member": 3,
+    "phone camera photo": 4,
+    "phone screenshot": 5
+   }
+  },
+  "valid": {
+   "images": 8,
+   "empty_images": 2,
+   "boxes": {
+    "front_eds": 7,
+    "front_eds_num": 7,
+    "front_eds_destination": 7,
+    "front_eds_route": 2
+   },
+   "source_types": {
+    "carried over from earlier 128-photo set": 2,
+    "photo shared by a team member": 2,
+    "phone camera photo": 2,
+    "phone screenshot": 2
+   }
+  },
+  "test": {
+   "images": 8,
+   "empty_images": 2,
+   "boxes": {
+    "front_eds": 8,
+    "front_eds_num": 8,
+    "front_eds_route": 7,
+    "front_eds_destination": 7
+   },
+   "source_types": {
+    "carried over from earlier 128-photo set": 2,
+    "phone camera photo": 3,
+    "phone screenshot": 1,
+    "photo shared by a team member": 2
+   }
+  }
+ },
+ "synthetic_samples": {
+  "images": 12,
+  "batch_size": 300,
+  "conditions": [
+   "bright_midday",
+   "clear_early_morning",
+   "damp_after_shower",
+   "dry_overcast_afternoon",
+   "headlight_glare_night_rain",
+   "light_drizzle",
+   "near_black_bus_bay",
+   "ordinary_blue_hour",
+   "rain_tree_dappled_shade",
+   "wet_window_heavy_rain"
+  ]
+ }
+}

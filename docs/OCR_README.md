@@ -1,10 +1,8 @@
-# OCR stage: README
+# OCR stage
 
-Reads the text on a bus's front electronic destination sign (EDS): service
-number, destination and route text, from crops of the sign. Current status
-(17 November 2026): steps 1–8 of `OCR_HANDOFF_TASKS.md` are complete; the
-selected model is **fine-tuned PaddleOCR**. Reference matching (step 9) belongs
-to the matching owner. The detailed earlier documents are in
+Reads the service number, destination and route text from the detector's crops
+of a bus sign. The app uses **fine-tuned PaddleOCR** (round 1, run
+`20261117-031848`). Older working documents are in
 [`docs/archive/ocr/`](archive/ocr/) (index at the end).
 
 ## Pipeline
@@ -12,7 +10,7 @@ to the matching owner. The detailed earlier documents are in
 1. **Crops.** Brendan's reviewed-v4 package: text-field crops cut from the
    dataset's labelled boxes (`front_eds_num`, `front_eds_destination`,
    `front_eds_route`) plus whole-display `front_eds` crops, and 160 YOLO11s
-   validation detector crops. Test has annotation-box crops only (user decision).
+   validation detector crops. The test split has annotation-box crops only.
 2. **Line layout.** Each crop is split into text lines using a frozen layout
    (`evaluation/ocr_layouts/`), identical for every model. Crops with an
    unresolved layout get no prediction and count as empty.
@@ -23,8 +21,8 @@ to the matching owner. The detailed earlier documents are in
    eds_english_g2` for EasyOCR); `scripts/run_finetuned_ocr.sh` runs all splits.
 4. **Scoring.** `scripts/build_step6_scoring.py` freezes the labels and scores
    all six model versions with `backend/app/evaluation/crop_scoring.py`.
-5. **Handoff.** `scripts/prepare_ocr_matching_handoff.py --selected` builds the
-   matching package (`.runtime/ocr-matching-final-20261117.zip`).
+5. **Matching inputs.** `scripts/prepare_ocr_matching_handoff.py --selected`
+   packages the selected model's readings for reference matching.
 
 ## Labels
 
@@ -34,15 +32,15 @@ It includes manual corrections and preserves unreadable/excluded rows with
 their status. Use its `evaluation_labels.csv` (130 validation + 45 test rows)
 for both pretrained and fine-tuned evaluation. The older top-level dataset CSV
 contains superseded test proposals; it remains a historical training artifact.
-Text-only handoff: `.runtime/ocr-text-labels-reviewed-20261119.zip`.
-Matching handoff: `.runtime/ocr-matching-final-20261119.zip` (verified locally;
-includes separate final labels, raw OCR, images, route reference and weights).
+Local packages (not in Git): text labels `.runtime/ocr-text-labels-reviewed-20261119.zip`;
+matching inputs `.runtime/ocr-matching-final-20261119.zip` (final labels, raw
+OCR, images, route reference and weights).
 
 | Split | Source | Status |
 | --- | --- | --- |
-| Train | 387 AI (Codex) labels, 3-copy consensus, `.runtime/ocr-text-dataset-20261116/labels.csv` | Used for fine-tuning; scores **diagnostic only** (spot-check: text consistent on 41/50, 27/50 not fully legible to a human) |
-| Validation | 258 crops checked by eye (cody, 16 Nov), `evaluation/ocr_review/human-verification-20261116/` | Official; 79 annotation + 51 detector crops scored |
-| Test | 118 crops confirmed by eye (cody, 17 Nov), `evaluation/ocr_review/test_labels.csv` | Official; 45 annotation crops scored |
+| Train | 387 crops transcribed by an AI assistant (Codex), then a 50-crop human spot-check | Used for fine-tuning; train scores are diagnostic only (spot-check: text consistent on 41 of 50; 27 of 50 not fully legible to a person) |
+| Validation | 258 crops checked by a team member (16 Nov), `evaluation/ocr_review/human-verification-20261116/` | 79 annotation + 51 detector crops scored |
+| Test | 118 crops checked by a team member (17 Nov), `evaluation/ocr_review/test_labels.csv` | 45 annotation crops scored |
 
 Transcription rules (full version: `archive/ocr/OCR_TRANSCRIPTION_RULES.md`):
 transcribe only visible text, never from route data or other frames; keep case,
@@ -65,10 +63,13 @@ lines; `[UNK]` for each unreadable or cut-off span. Legibility is `full` (no
 
 Colab T4, run `20261117-031848`; code in `colab/ocr_finetune/` (see its README).
 366 training line images, seed 0, batch 8, learning rate 5e-5, at most 20 epochs,
-no augmentation; best checkpoint by validation crop CER. Weights: team Drive
-`DRIVE/CVDL-OCR-finetune/<model>/20261117-031848/best/`; local copies in
-`.cache/finetuned/` (not in Git). Paddle's in-training validation figure (15.2%)
-differs from its runner-scored figure (11.6%); use runner scores.
+no augmentation; best checkpoint by validation crop CER. Losses: CTC (PaddleOCR,
+EasyOCR) and token cross-entropy (TrOCR). The fine-tuned PaddleOCR weights used
+by the app are committed in `models/paddleocr-finetuned/`; EasyOCR and TrOCR
+weights are on the team Drive (`DRIVE/CVDL-OCR-finetune/<model>/20261117-031848/best/`).
+During training, PaddleOCR's validation crop CER was 15.2% on 130 crops
+(annotation and detector crops together); the scoring runner gives 10.1% on the
+79 validation annotation crops. The results tables use the runner.
 
 ## Results and selection
 
@@ -80,17 +81,29 @@ Full tables: `evaluation/OCR_RESULTS.md`. Test annotation crops, All fields, n=4
 | TrOCR | 17.9 / 37.2 / 64.4 | 17.4 / 38.3 / 62.2 |
 | EasyOCR | 32.7 / 57.4 / 53.3 | 21.6 / 45.7 / 60.0 |
 
-Selection rule: fine-tuned models only, test annotation crops, All fields; best
-on at least two of CER, WER and exact match. Fine-tuned PaddleOCR wins on all
-three and beats every pretrained model.
+Selection rule (team decision): fine-tuned models only, test annotation crops,
+all fields; best on at least two of CER, WER and exact match. Fine-tuned
+PaddleOCR is best on all three. Because the test crops were used to choose the
+model, these test scores are not an independent estimate.
+
+**Synthetic-data experiment (round 2).** Adding 2,169 synthetic line images to
+the 366 real ones made PaddleOCR slightly worse on test (CER 8.2% → 9.8%) and
+TrOCR much worse (17.4% → 34.6%); EasyOCR improved slightly (21.6% → 19.5%).
+The round 1 model was kept. Details:
+[OCR_RESULTS_SYNTHETIC.md](../evaluation/OCR_RESULTS_SYNTHETIC.md).
+
+**EDS-line experiment (25 Nov).** Adding 502 lines cut from AI-generated sign
+images gave validation crop CER 14.1% against 15.2% for round 1, but exact match
+fell from 77.7% to 75.4%. It was not run on test and was not adopted.
+Details: [eds-20261125-123556](../evaluation/ocr_training/eds-20261125-123556/README.md).
 
 ## Limits
 
 - Small test set: 45 scored crops, only 4 of them route text.
-- Training labels are AI-generated; train scores are diagnostic only.
+- Training labels were drafted by an AI assistant; train scores are diagnostic only.
 - No end-to-end (detector + OCR + matching) accuracy or latency claim.
-- Display ownership for pairing fields from one bus still needs the human check
-  in the matching package (`review/display_ownership.html`).
+- Fields are grouped into one bus display by box containment; this grouping
+  was not checked by hand on every image.
 
 ## Archive index (`docs/archive/ocr/`)
 
@@ -105,9 +118,10 @@ three and beats every pretrained model.
 | OCR_REVIEW_DECISIONS.md | Importing review decisions; recorded checks |
 | OCR_ANNOTATION_PACKAGE.md | V4 annotation workspace |
 | OCR_REVIEW_SCORING_PRD.md | Original review and scoring proposal (12 Nov) |
+| OCR_HANDOFF_TASKS.md | Task list used during OCR and matching work |
+| OCR_CODY_HANDOFF.md, INFERENCE_MATCHING_PREP.md | Working notes passed between team members |
 | OCR_PRETRAINING_DELIVERABLE.md | Three-model pretrained baseline audit (13 Nov) |
 | OCR_MODEL_SELECTION.md | Early model-candidate register (superseded) |
 | OCR_MODEL_HANDOFF.md | Historical pretrained-weights handoff (superseded) |
 
-Tidy-up, 17 November 2026: the 12 documents above were moved here unchanged;
-links elsewhere in the repository point to their new location.
+These documents are kept unchanged as a record of the work.
