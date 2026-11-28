@@ -1,0 +1,1434 @@
+{
+  "backend": "paddleocr",
+  "images": 45,
+  "repeats": 3,
+  "requests": 135,
+  "hardware": {
+    "cpu": "Apple M1",
+    "platform": "macOS-15.4-arm64-arm-64bit-Mach-O",
+    "python": "3.14.4"
+  },
+  "stages": {
+    "preprocessing_ms": {
+      "median": 8.1,
+      "p95": 16.3,
+      "mean": 9.5,
+      "min": 0.7,
+      "max": 69.5
+    },
+    "detection_ms": {
+      "median": 95.5,
+      "p95": 169.3,
+      "mean": 105.1,
+      "min": 59.1,
+      "max": 313.2
+    },
+    "ocr_ms": {
+      "median": 224.1,
+      "p95": 547.2,
+      "mean": 259.2,
+      "min": 0.0,
+      "max": 1102.2
+    },
+    "matching_ms": {
+      "median": 0.5,
+      "p95": 1.2,
+      "mean": 0.6,
+      "min": 0.0,
+      "max": 8.5
+    },
+    "total_ms": {
+      "median": 353.9,
+      "p95": 709.0,
+      "mean": 374.4,
+      "min": 65.9,
+      "max": 1200.1
+    }
+  },
+  "round_trip_ms": {
+    "median": 356.7,
+    "p95": 713.2,
+    "mean": 378.0,
+    "min": 68.2,
+    "max": 1218.0
+  },
+  "total_ms_by_displays": {
+    "0": {
+      "median": 75.3,
+      "p95": 142.4,
+      "mean": 89.1,
+      "min": 65.9,
+      "max": 251.6,
+      "n": 15
+    },
+    "1": {
+      "median": 324.8,
+      "p95": 730.4,
+      "mean": 379.0,
+      "min": 219.1,
+      "max": 1200.1,
+      "n": 78
+    },
+    "2+": {
+      "median": 476.1,
+      "p95": 700.0,
+      "mean": 467.7,
+      "min": 211.4,
+      "max": 753.5,
+      "n": 42
+    }
+  },
+  "samples": [
+    {
+      "image": "bus-and-operator-variety/advertising-wrapped-bus.jpg",
+      "displays": 1,
+      "round_trip_ms": 315.6,
+      "preprocessing_ms": 12.196,
+      "detection_ms": 97.191,
+      "ocr_ms": 202.404,
+      "matching_ms": 0.43,
+      "total_ms": 312.22
+    },
+    {
+      "image": "bus-and-operator-variety/articulated-bus.jpg",
+      "displays": 1,
+      "round_trip_ms": 343.8,
+      "preprocessing_ms": 12.232,
+      "detection_ms": 113.439,
+      "ocr_ms": 214.39,
+      "matching_ms": 0.498,
+      "total_ms": 340.559
+    },
+    {
+      "image": "bus-and-operator-variety/sbs-transit.jpg",
+      "displays": 1,
+      "round_trip_ms": 363.9,
+      "preprocessing_ms": 8.964,
+      "detection_ms": 137.66,
+      "ocr_ms": 211.667,
+      "matching_ms": 0.812,
+      "total_ms": 359.103
+    },
+    {
+      "image": "bus-and-operator-variety/sg-bus-livery.jpg",
+      "displays": 3,
+      "round_trip_ms": 681.9,
+      "preprocessing_ms": 8.319,
+      "detection_ms": 129.747,
+      "ocr_ms": 540.347,
+      "matching_ms": 0.558,
+      "total_ms": 678.971
+    },
+    {
+      "image": "bus-and-operator-variety/smrt.jpg",
+      "displays": 2,
+      "round_trip_ms": 377.9,
+      "preprocessing_ms": 9.236,
+      "detection_ms": 81.701,
+      "ocr_ms": 283.289,
+      "matching_ms": 0.944,
+      "total_ms": 375.17
+    },
+    {
+      "image": "bus-and-operator-variety/tower-transit.jpg",
+      "displays": 1,
+      "round_trip_ms": 428.9,
+      "preprocessing_ms": 12.739,
+      "detection_ms": 135.859,
+      "ocr_ms": 276.285,
+      "matching_ms": 0.499,
+      "total_ms": 425.382
+    },
+    {
+      "image": "crowded-or-obstructed-scenes/multiple-buses-in-one-image.jpg",
+      "displays": 3,
+      "round_trip_ms": 759.4,
+      "preprocessing_ms": 69.512,
+      "detection_ms": 94.948,
+      "ocr_ms": 587.265,
+      "matching_ms": 1.776,
+      "total_ms": 753.501
+    },
+    {
+      "image": "crowded-or-obstructed-scenes/people-in-the-foreground.jpg",
+      "displays": 1,
+      "round_trip_ms": 413.3,
+      "preprocessing_ms": 18.701,
+      "detection_ms": 169.372,
+      "ocr_ms": 217.963,
+      "matching_ms": 0.695,
+      "total_ms": 406.73
+    },
+    {
+      "image": "crowded-or-obstructed-scenes/photographed-through-glass.jpg",
+      "displays": 1,
+      "round_trip_ms": 300.1,
+      "preprocessing_ms": 8.68,
+      "detection_ms": 87.0,
+      "ocr_ms": 201.482,
+      "matching_ms": 0.477,
+      "total_ms": 297.639
+    },
+    {
+      "image": "crowded-or-obstructed-scenes/pole-or-pillar-blocking-the-bus.jpg",
+      "displays": 1,
+      "round_trip_ms": 821.6,
+      "preprocessing_ms": 12.013,
+      "detection_ms": 118.091,
+      "ocr_ms": 685.067,
+      "matching_ms": 0.772,
+      "total_ms": 815.943
+    },
+    {
+      "image": "data-augmentation/brightness-minus-10-percent.png",
+      "displays": 2,
+      "round_trip_ms": 516.7,
+      "preprocessing_ms": 8.1,
+      "detection_ms": 107.706,
+      "ocr_ms": 395.401,
+      "matching_ms": 0.61,
+      "total_ms": 511.816
+    },
+    {
+      "image": "data-augmentation/gaussian-blur-sigma-1-px.png",
+      "displays": 2,
+      "round_trip_ms": 614.8,
+      "preprocessing_ms": 6.846,
+      "detection_ms": 151.367,
+      "ocr_ms": 452.9,
+      "matching_ms": 0.886,
+      "total_ms": 611.999
+    },
+    {
+      "image": "data-augmentation/rotation-plus-3-degrees.png",
+      "displays": 2,
+      "round_trip_ms": 554.2,
+      "preprocessing_ms": 12.64,
+      "detection_ms": 153.215,
+      "ocr_ms": 383.884,
+      "matching_ms": 0.587,
+      "total_ms": 550.326
+    },
+    {
+      "image": "data-augmentation/salt-pepper-noise-1-percent.png",
+      "displays": 2,
+      "round_trip_ms": 528.5,
+      "preprocessing_ms": 9.182,
+      "detection_ms": 118.385,
+      "ocr_ms": 397.062,
+      "matching_ms": 0.5,
+      "total_ms": 525.129
+    },
+    {
+      "image": "distance-and-image-quality/close-readable-eds.jpg",
+      "displays": 2,
+      "round_trip_ms": 485.1,
+      "preprocessing_ms": 8.129,
+      "detection_ms": 103.45,
+      "ocr_ms": 370.381,
+      "matching_ms": 0.56,
+      "total_ms": 482.52
+    },
+    {
+      "image": "distance-and-image-quality/distant-small-bus.jpg",
+      "displays": 1,
+      "round_trip_ms": 239.9,
+      "preprocessing_ms": 7.095,
+      "detection_ms": 99.453,
+      "ocr_ms": 130.83,
+      "matching_ms": 0.104,
+      "total_ms": 237.482
+    },
+    {
+      "image": "distance-and-image-quality/eds-cropped-at-the-image-edge.jpg",
+      "displays": 2,
+      "round_trip_ms": 352.2,
+      "preprocessing_ms": 5.82,
+      "detection_ms": 66.552,
+      "ocr_ms": 276.83,
+      "matching_ms": 0.772,
+      "total_ms": 349.975
+    },
+    {
+      "image": "distance-and-image-quality/low-resolution.jpg",
+      "displays": 1,
+      "round_trip_ms": 356.7,
+      "preprocessing_ms": 1.129,
+      "detection_ms": 129.856,
+      "ocr_ms": 222.318,
+      "matching_ms": 0.567,
+      "total_ms": 353.87
+    },
+    {
+      "image": "distance-and-image-quality/motion-blur.jpg",
+      "displays": 1,
+      "round_trip_ms": 330.7,
+      "preprocessing_ms": 7.746,
+      "detection_ms": 95.791,
+      "ocr_ms": 224.295,
+      "matching_ms": 0.447,
+      "total_ms": 328.279
+    },
+    {
+      "image": "distracting-text-and-hard-negatives/advertising-text-on-the-bus-body.jpg",
+      "displays": 0,
+      "round_trip_ms": 79.4,
+      "preprocessing_ms": 7.291,
+      "detection_ms": 69.745,
+      "ocr_ms": 0.0,
+      "matching_ms": 0.0,
+      "total_ms": 77.036
+    },
+    {
+      "image": "distracting-text-and-hard-negatives/interchange-signage-no-bus.jpg",
+      "displays": 0,
+      "round_trip_ms": 94.1,
+      "preprocessing_ms": 7.697,
+      "detection_ms": 83.599,
+      "ocr_ms": 0.0,
+      "matching_ms": 0.0,
+      "total_ms": 91.296
+    },
+    {
+      "image": "distracting-text-and-hard-negatives/livery-text-on-the-bus-body.jpg",
+      "displays": 2,
+      "round_trip_ms": 545.3,
+      "preprocessing_ms": 8.367,
+      "detection_ms": 83.928,
+      "ocr_ms": 447.85,
+      "matching_ms": 1.175,
+      "total_ms": 541.319
+    },
+    {
+      "image": "distracting-text-and-hard-negatives/no-front-or-side-eds-in-view.jpg",
+      "displays": 0,
+      "round_trip_ms": 79.8,
+      "preprocessing_ms": 6.883,
+      "detection_ms": 68.989,
+      "ocr_ms": 0.0,
+      "matching_ms": 0.0,
+      "total_ms": 75.872
+    },
+    {
+      "image": "distracting-text-and-hard-negatives/rear-eds.jpg",
+      "displays": 0,
+      "round_trip_ms": 69.6,
+      "preprocessing_ms": 5.313,
+      "detection_ms": 61.779,
+      "ocr_ms": 0.0,
+      "matching_ms": 0.0,
+      "total_ms": 67.092
+    },
+    {
+      "image": "eds-text-and-layout/destination-via-route-number.jpg",
+      "displays": 1,
+      "round_trip_ms": 298.6,
+      "preprocessing_ms": 6.841,
+      "detection_ms": 87.135,
+      "ocr_ms": 201.581,
+      "matching_ms": 0.718,
+      "total_ms": 296.274
+    },
+    {
+      "image": "eds-text-and-layout/number-only.jpg",
+      "displays": 1,
+      "round_trip_ms": 256.0,
+      "preprocessing_ms": 11.584,
+      "detection_ms": 99.582,
+      "ocr_ms": 137.138,
+      "matching_ms": 0.249,
+      "total_ms": 248.554
+    },
+    {
+      "image": "eds-text-and-layout/number-with-a-letter-suffix.jpg",
+      "displays": 1,
+      "round_trip_ms": 361.0,
+      "preprocessing_ms": 3.257,
+      "detection_ms": 110.341,
+      "ocr_ms": 244.637,
+      "matching_ms": 0.565,
+      "total_ms": 358.8
+    },
+    {
+      "image": "eds-text-and-layout/one-line-destination-number-no-route.jpg",
+      "displays": 2,
+      "round_trip_ms": 405.4,
+      "preprocessing_ms": 7.97,
+      "detection_ms": 112.332,
+      "ocr_ms": 282.439,
+      "matching_ms": 0.518,
+      "total_ms": 403.26
+    },
+    {
+      "image": "eds-text-and-layout/red-pink-led-text.jpg",
+      "displays": 1,
+      "round_trip_ms": 274.1,
+      "preprocessing_ms": 6.605,
+      "detection_ms": 66.911,
+      "ocr_ms": 197.981,
+      "matching_ms": 0.501,
+      "total_ms": 271.998
+    },
+    {
+      "image": "lighting-and-environment/backlit-sunset.jpg",
+      "displays": 1,
+      "round_trip_ms": 278.5,
+      "preprocessing_ms": 6.049,
+      "detection_ms": 64.84,
+      "ocr_ms": 205.275,
+      "matching_ms": 0.059,
+      "total_ms": 276.223
+    },
+    {
+      "image": "lighting-and-environment/bright-daylight.jpg",
+      "displays": 1,
+      "round_trip_ms": 292.2,
+      "preprocessing_ms": 2.642,
+      "detection_ms": 86.658,
+      "ocr_ms": 199.392,
+      "matching_ms": 0.542,
+      "total_ms": 289.234
+    },
+    {
+      "image": "lighting-and-environment/dim-covered-interchange.jpg",
+      "displays": 1,
+      "round_trip_ms": 340.1,
+      "preprocessing_ms": 8.83,
+      "detection_ms": 103.3,
+      "ocr_ms": 223.515,
+      "matching_ms": 0.449,
+      "total_ms": 336.093
+    },
+    {
+      "image": "lighting-and-environment/night-with-headlight-glare.jpg",
+      "displays": 1,
+      "round_trip_ms": 430.7,
+      "preprocessing_ms": 7.594,
+      "detection_ms": 107.369,
+      "ocr_ms": 312.313,
+      "matching_ms": 0.743,
+      "total_ms": 428.019
+    },
+    {
+      "image": "lighting-and-environment/rain-wet-road.jpg",
+      "displays": 1,
+      "round_trip_ms": 308.5,
+      "preprocessing_ms": 7.656,
+      "detection_ms": 102.151,
+      "ocr_ms": 196.072,
+      "matching_ms": 0.433,
+      "total_ms": 306.311
+    },
+    {
+      "image": "special-display-messages/express-and-limited-stop-branding.jpg",
+      "displays": 1,
+      "round_trip_ms": 221.2,
+      "preprocessing_ms": 4.318,
+      "detection_ms": 74.041,
+      "ocr_ms": 140.32,
+      "matching_ms": 0.39,
+      "total_ms": 219.069
+    },
+    {
+      "image": "special-display-messages/non-english-text.jpg",
+      "displays": 1,
+      "round_trip_ms": 232.3,
+      "preprocessing_ms": 6.946,
+      "detection_ms": 78.859,
+      "ocr_ms": 144.015,
+      "matching_ms": 0.414,
+      "total_ms": 230.234
+    },
+    {
+      "image": "special-display-messages/off-service.jpg",
+      "displays": 1,
+      "round_trip_ms": 226.6,
+      "preprocessing_ms": 7.452,
+      "detection_ms": 77.741,
+      "ocr_ms": 139.026,
+      "matching_ms": 0.042,
+      "total_ms": 224.261
+    },
+    {
+      "image": "special-display-messages/operator-name-on-the-display.jpg",
+      "displays": 2,
+      "round_trip_ms": 213.8,
+      "preprocessing_ms": 8.073,
+      "detection_ms": 64.086,
+      "ocr_ms": 138.778,
+      "matching_ms": 0.488,
+      "total_ms": 211.424
+    },
+    {
+      "image": "special-display-messages/public-notice.jpg",
+      "displays": 1,
+      "round_trip_ms": 258.0,
+      "preprocessing_ms": 7.022,
+      "detection_ms": 109.598,
+      "ocr_ms": 137.535,
+      "matching_ms": 0.434,
+      "total_ms": 254.59
+    },
+    {
+      "image": "special-display-messages/terminate-at.jpg",
+      "displays": 1,
+      "round_trip_ms": 292.2,
+      "preprocessing_ms": 7.179,
+      "detection_ms": 80.262,
+      "ocr_ms": 201.875,
+      "matching_ms": 0.468,
+      "total_ms": 289.784
+    },
+    {
+      "image": "viewing-angle-and-display-location/bus-partly-outside-the-frame.jpg",
+      "displays": 2,
+      "round_trip_ms": 277.6,
+      "preprocessing_ms": 6.181,
+      "detection_ms": 62.501,
+      "ocr_ms": 205.173,
+      "matching_ms": 0.793,
+      "total_ms": 274.648
+    },
+    {
+      "image": "viewing-angle-and-display-location/elevated-viewpoint.jpg",
+      "displays": 1,
+      "round_trip_ms": 309.4,
+      "preprocessing_ms": 9.951,
+      "detection_ms": 82.67,
+      "ocr_ms": 213.49,
+      "matching_ms": 0.452,
+      "total_ms": 306.563
+    },
+    {
+      "image": "viewing-angle-and-display-location/side-eds.jpg",
+      "displays": 0,
+      "round_trip_ms": 77.3,
+      "preprocessing_ms": 5.085,
+      "detection_ms": 70.216,
+      "ocr_ms": 0.0,
+      "matching_ms": 0.0,
+      "total_ms": 75.302
+    },
+    {
+      "image": "viewing-angle-and-display-location/side-on.jpg",
+      "displays": 1,
+      "round_trip_ms": 323.0,
+      "preprocessing_ms": 10.286,
+      "detection_ms": 90.363,
+      "ocr_ms": 219.044,
+      "matching_ms": 0.494,
+      "total_ms": 320.187
+    },
+    {
+      "image": "viewing-angle-and-display-location/three-quarter-front.jpg",
+      "displays": 2,
+      "round_trip_ms": 399.6,
+      "preprocessing_ms": 8.077,
+      "detection_ms": 120.791,
+      "ocr_ms": 267.484,
+      "matching_ms": 0.466,
+      "total_ms": 396.818
+    },
+    {
+      "image": "bus-and-operator-variety/advertising-wrapped-bus.jpg",
+      "displays": 1,
+      "round_trip_ms": 305.4,
+      "preprocessing_ms": 10.455,
+      "detection_ms": 96.388,
+      "ocr_ms": 194.375,
+      "matching_ms": 0.437,
+      "total_ms": 301.656
+    },
+    {
+      "image": "bus-and-operator-variety/articulated-bus.jpg",
+      "displays": 1,
+      "round_trip_ms": 304.7,
+      "preprocessing_ms": 11.524,
+      "detection_ms": 94.585,
+      "ocr_ms": 194.75,
+      "matching_ms": 0.427,
+      "total_ms": 301.286
+    },
+    {
+      "image": "bus-and-operator-variety/sbs-transit.jpg",
+      "displays": 1,
+      "round_trip_ms": 330.8,
+      "preprocessing_ms": 7.642,
+      "detection_ms": 124.712,
+      "ocr_ms": 194.953,
+      "matching_ms": 0.456,
+      "total_ms": 327.763
+    },
+    {
+      "image": "bus-and-operator-variety/sg-bus-livery.jpg",
+      "displays": 3,
+      "round_trip_ms": 573.6,
+      "preprocessing_ms": 8.103,
+      "detection_ms": 100.341,
+      "ocr_ms": 459.922,
+      "matching_ms": 0.507,
+      "total_ms": 568.873
+    },
+    {
+      "image": "bus-and-operator-variety/smrt.jpg",
+      "displays": 2,
+      "round_trip_ms": 365.9,
+      "preprocessing_ms": 9.189,
+      "detection_ms": 77.343,
+      "ocr_ms": 275.39,
+      "matching_ms": 0.856,
+      "total_ms": 362.778
+    },
+    {
+      "image": "bus-and-operator-variety/tower-transit.jpg",
+      "displays": 1,
+      "round_trip_ms": 399.3,
+      "preprocessing_ms": 9.882,
+      "detection_ms": 87.285,
+      "ocr_ms": 298.833,
+      "matching_ms": 0.465,
+      "total_ms": 396.465
+    },
+    {
+      "image": "crowded-or-obstructed-scenes/multiple-buses-in-one-image.jpg",
+      "displays": 3,
+      "round_trip_ms": 551.3,
+      "preprocessing_ms": 6.244,
+      "detection_ms": 67.389,
+      "ocr_ms": 474.147,
+      "matching_ms": 1.296,
+      "total_ms": 549.076
+    },
+    {
+      "image": "crowded-or-obstructed-scenes/people-in-the-foreground.jpg",
+      "displays": 1,
+      "round_trip_ms": 301.7,
+      "preprocessing_ms": 9.093,
+      "detection_ms": 92.654,
+      "ocr_ms": 196.206,
+      "matching_ms": 0.443,
+      "total_ms": 298.396
+    },
+    {
+      "image": "crowded-or-obstructed-scenes/photographed-through-glass.jpg",
+      "displays": 1,
+      "round_trip_ms": 293.6,
+      "preprocessing_ms": 8.492,
+      "detection_ms": 87.56,
+      "ocr_ms": 193.974,
+      "matching_ms": 0.482,
+      "total_ms": 290.508
+    },
+    {
+      "image": "crowded-or-obstructed-scenes/pole-or-pillar-blocking-the-bus.jpg",
+      "displays": 1,
+      "round_trip_ms": 730.6,
+      "preprocessing_ms": 10.143,
+      "detection_ms": 87.075,
+      "ocr_ms": 629.82,
+      "matching_ms": 0.488,
+      "total_ms": 727.527
+    },
+    {
+      "image": "data-augmentation/brightness-minus-10-percent.png",
+      "displays": 2,
+      "round_trip_ms": 472.5,
+      "preprocessing_ms": 7.066,
+      "detection_ms": 93.204,
+      "ocr_ms": 369.214,
+      "matching_ms": 0.49,
+      "total_ms": 469.974
+    },
+    {
+      "image": "data-augmentation/gaussian-blur-sigma-1-px.png",
+      "displays": 2,
+      "round_trip_ms": 467.8,
+      "preprocessing_ms": 7.251,
+      "detection_ms": 93.831,
+      "ocr_ms": 364.033,
+      "matching_ms": 0.495,
+      "total_ms": 465.609
+    },
+    {
+      "image": "data-augmentation/rotation-plus-3-degrees.png",
+      "displays": 2,
+      "round_trip_ms": 473.0,
+      "preprocessing_ms": 9.928,
+      "detection_ms": 125.176,
+      "ocr_ms": 335.191,
+      "matching_ms": 0.469,
+      "total_ms": 470.764
+    },
+    {
+      "image": "data-augmentation/salt-pepper-noise-1-percent.png",
+      "displays": 2,
+      "round_trip_ms": 455.6,
+      "preprocessing_ms": 8.79,
+      "detection_ms": 98.342,
+      "ocr_ms": 345.21,
+      "matching_ms": 0.453,
+      "total_ms": 452.796
+    },
+    {
+      "image": "distance-and-image-quality/close-readable-eds.jpg",
+      "displays": 2,
+      "round_trip_ms": 455.9,
+      "preprocessing_ms": 7.13,
+      "detection_ms": 95.496,
+      "ocr_ms": 350.51,
+      "matching_ms": 0.471,
+      "total_ms": 453.606
+    },
+    {
+      "image": "distance-and-image-quality/distant-small-bus.jpg",
+      "displays": 1,
+      "round_trip_ms": 265.0,
+      "preprocessing_ms": 8.105,
+      "detection_ms": 108.545,
+      "ocr_ms": 144.856,
+      "matching_ms": 0.116,
+      "total_ms": 261.623
+    },
+    {
+      "image": "distance-and-image-quality/eds-cropped-at-the-image-edge.jpg",
+      "displays": 2,
+      "round_trip_ms": 361.6,
+      "preprocessing_ms": 7.233,
+      "detection_ms": 70.579,
+      "ocr_ms": 279.95,
+      "matching_ms": 0.607,
+      "total_ms": 358.369
+    },
+    {
+      "image": "distance-and-image-quality/low-resolution.jpg",
+      "displays": 1,
+      "round_trip_ms": 370.9,
+      "preprocessing_ms": 0.652,
+      "detection_ms": 136.679,
+      "ocr_ms": 230.557,
+      "matching_ms": 0.537,
+      "total_ms": 368.424
+    },
+    {
+      "image": "distance-and-image-quality/motion-blur.jpg",
+      "displays": 1,
+      "round_trip_ms": 324.5,
+      "preprocessing_ms": 8.4,
+      "detection_ms": 94.535,
+      "ocr_ms": 218.037,
+      "matching_ms": 0.474,
+      "total_ms": 321.446
+    },
+    {
+      "image": "distracting-text-and-hard-negatives/advertising-text-on-the-bus-body.jpg",
+      "displays": 0,
+      "round_trip_ms": 71.8,
+      "preprocessing_ms": 7.255,
+      "detection_ms": 61.484,
+      "ocr_ms": 0.0,
+      "matching_ms": 0.0,
+      "total_ms": 68.739
+    },
+    {
+      "image": "distracting-text-and-hard-negatives/interchange-signage-no-bus.jpg",
+      "displays": 0,
+      "round_trip_ms": 73.0,
+      "preprocessing_ms": 5.487,
+      "detection_ms": 65.069,
+      "ocr_ms": 0.0,
+      "matching_ms": 0.0,
+      "total_ms": 70.556
+    },
+    {
+      "image": "distracting-text-and-hard-negatives/livery-text-on-the-bus-body.jpg",
+      "displays": 2,
+      "round_trip_ms": 483.9,
+      "preprocessing_ms": 5.915,
+      "detection_ms": 64.769,
+      "ocr_ms": 409.837,
+      "matching_ms": 0.935,
+      "total_ms": 481.456
+    },
+    {
+      "image": "distracting-text-and-hard-negatives/no-front-or-side-eds-in-view.jpg",
+      "displays": 0,
+      "round_trip_ms": 97.3,
+      "preprocessing_ms": 12.801,
+      "detection_ms": 79.972,
+      "ocr_ms": 0.0,
+      "matching_ms": 0.0,
+      "total_ms": 92.774
+    },
+    {
+      "image": "distracting-text-and-hard-negatives/rear-eds.jpg",
+      "displays": 0,
+      "round_trip_ms": 98.3,
+      "preprocessing_ms": 9.504,
+      "detection_ms": 86.1,
+      "ocr_ms": 0.0,
+      "matching_ms": 0.0,
+      "total_ms": 95.604
+    },
+    {
+      "image": "eds-text-and-layout/destination-via-route-number.jpg",
+      "displays": 1,
+      "round_trip_ms": 304.1,
+      "preprocessing_ms": 7.406,
+      "detection_ms": 97.657,
+      "ocr_ms": 196.533,
+      "matching_ms": 0.478,
+      "total_ms": 302.074
+    },
+    {
+      "image": "eds-text-and-layout/number-only.jpg",
+      "displays": 1,
+      "round_trip_ms": 306.7,
+      "preprocessing_ms": 11.344,
+      "detection_ms": 135.945,
+      "ocr_ms": 156.037,
+      "matching_ms": 0.057,
+      "total_ms": 303.383
+    },
+    {
+      "image": "eds-text-and-layout/number-with-a-letter-suffix.jpg",
+      "displays": 1,
+      "round_trip_ms": 479.2,
+      "preprocessing_ms": 6.349,
+      "detection_ms": 131.064,
+      "ocr_ms": 336.46,
+      "matching_ms": 0.514,
+      "total_ms": 474.386
+    },
+    {
+      "image": "eds-text-and-layout/one-line-destination-number-no-route.jpg",
+      "displays": 2,
+      "round_trip_ms": 399.2,
+      "preprocessing_ms": 8.509,
+      "detection_ms": 121.002,
+      "ocr_ms": 265.919,
+      "matching_ms": 0.53,
+      "total_ms": 395.96
+    },
+    {
+      "image": "eds-text-and-layout/red-pink-led-text.jpg",
+      "displays": 1,
+      "round_trip_ms": 377.5,
+      "preprocessing_ms": 12.159,
+      "detection_ms": 145.349,
+      "ocr_ms": 217.224,
+      "matching_ms": 0.457,
+      "total_ms": 375.189
+    },
+    {
+      "image": "lighting-and-environment/backlit-sunset.jpg",
+      "displays": 1,
+      "round_trip_ms": 279.4,
+      "preprocessing_ms": 6.156,
+      "detection_ms": 64.045,
+      "ocr_ms": 206.541,
+      "matching_ms": 0.058,
+      "total_ms": 276.8
+    },
+    {
+      "image": "lighting-and-environment/bright-daylight.jpg",
+      "displays": 1,
+      "round_trip_ms": 1218.0,
+      "preprocessing_ms": 2.771,
+      "detection_ms": 92.194,
+      "ocr_ms": 1102.217,
+      "matching_ms": 2.901,
+      "total_ms": 1200.084
+    },
+    {
+      "image": "lighting-and-environment/dim-covered-interchange.jpg",
+      "displays": 1,
+      "round_trip_ms": 537.3,
+      "preprocessing_ms": 24.674,
+      "detection_ms": 207.04,
+      "ocr_ms": 290.692,
+      "matching_ms": 0.548,
+      "total_ms": 522.953
+    },
+    {
+      "image": "lighting-and-environment/night-with-headlight-glare.jpg",
+      "displays": 1,
+      "round_trip_ms": 694.9,
+      "preprocessing_ms": 12.937,
+      "detection_ms": 262.124,
+      "ocr_ms": 407.032,
+      "matching_ms": 0.85,
+      "total_ms": 682.944
+    },
+    {
+      "image": "lighting-and-environment/rain-wet-road.jpg",
+      "displays": 1,
+      "round_trip_ms": 380.4,
+      "preprocessing_ms": 9.34,
+      "detection_ms": 122.974,
+      "ocr_ms": 240.054,
+      "matching_ms": 0.632,
+      "total_ms": 373.0
+    },
+    {
+      "image": "special-display-messages/express-and-limited-stop-branding.jpg",
+      "displays": 1,
+      "round_trip_ms": 325.9,
+      "preprocessing_ms": 9.008,
+      "detection_ms": 129.609,
+      "ocr_ms": 184.643,
+      "matching_ms": 0.48,
+      "total_ms": 323.741
+    },
+    {
+      "image": "special-display-messages/non-english-text.jpg",
+      "displays": 1,
+      "round_trip_ms": 253.6,
+      "preprocessing_ms": 7.753,
+      "detection_ms": 89.326,
+      "ocr_ms": 153.559,
+      "matching_ms": 0.438,
+      "total_ms": 251.076
+    },
+    {
+      "image": "special-display-messages/off-service.jpg",
+      "displays": 1,
+      "round_trip_ms": 307.8,
+      "preprocessing_ms": 8.713,
+      "detection_ms": 89.153,
+      "ocr_ms": 206.383,
+      "matching_ms": 0.044,
+      "total_ms": 304.292
+    },
+    {
+      "image": "special-display-messages/operator-name-on-the-display.jpg",
+      "displays": 2,
+      "round_trip_ms": 333.3,
+      "preprocessing_ms": 9.57,
+      "detection_ms": 103.214,
+      "ocr_ms": 215.164,
+      "matching_ms": 0.607,
+      "total_ms": 328.555
+    },
+    {
+      "image": "special-display-messages/public-notice.jpg",
+      "displays": 1,
+      "round_trip_ms": 292.5,
+      "preprocessing_ms": 12.687,
+      "detection_ms": 111.981,
+      "ocr_ms": 163.724,
+      "matching_ms": 0.49,
+      "total_ms": 288.883
+    },
+    {
+      "image": "special-display-messages/terminate-at.jpg",
+      "displays": 1,
+      "round_trip_ms": 398.9,
+      "preprocessing_ms": 11.738,
+      "detection_ms": 94.176,
+      "ocr_ms": 289.626,
+      "matching_ms": 0.547,
+      "total_ms": 396.087
+    },
+    {
+      "image": "viewing-angle-and-display-location/bus-partly-outside-the-frame.jpg",
+      "displays": 2,
+      "round_trip_ms": 322.4,
+      "preprocessing_ms": 8.258,
+      "detection_ms": 73.831,
+      "ocr_ms": 235.177,
+      "matching_ms": 1.043,
+      "total_ms": 318.309
+    },
+    {
+      "image": "viewing-angle-and-display-location/elevated-viewpoint.jpg",
+      "displays": 1,
+      "round_trip_ms": 450.6,
+      "preprocessing_ms": 10.993,
+      "detection_ms": 105.65,
+      "ocr_ms": 320.201,
+      "matching_ms": 8.527,
+      "total_ms": 445.371
+    },
+    {
+      "image": "viewing-angle-and-display-location/side-eds.jpg",
+      "displays": 0,
+      "round_trip_ms": 256.7,
+      "preprocessing_ms": 15.164,
+      "detection_ms": 236.447,
+      "ocr_ms": 0.0,
+      "matching_ms": 0.0,
+      "total_ms": 251.612
+    },
+    {
+      "image": "viewing-angle-and-display-location/side-on.jpg",
+      "displays": 1,
+      "round_trip_ms": 753.8,
+      "preprocessing_ms": 41.869,
+      "detection_ms": 267.821,
+      "ocr_ms": 435.562,
+      "matching_ms": 1.165,
+      "total_ms": 746.418
+    },
+    {
+      "image": "viewing-angle-and-display-location/three-quarter-front.jpg",
+      "displays": 2,
+      "round_trip_ms": 499.4,
+      "preprocessing_ms": 10.781,
+      "detection_ms": 148.138,
+      "ocr_ms": 334.068,
+      "matching_ms": 0.53,
+      "total_ms": 493.517
+    },
+    {
+      "image": "bus-and-operator-variety/advertising-wrapped-bus.jpg",
+      "displays": 1,
+      "round_trip_ms": 566.6,
+      "preprocessing_ms": 16.271,
+      "detection_ms": 169.323,
+      "ocr_ms": 376.617,
+      "matching_ms": 0.662,
+      "total_ms": 562.874
+    },
+    {
+      "image": "bus-and-operator-variety/articulated-bus.jpg",
+      "displays": 1,
+      "round_trip_ms": 621.2,
+      "preprocessing_ms": 26.091,
+      "detection_ms": 129.259,
+      "ocr_ms": 439.324,
+      "matching_ms": 1.744,
+      "total_ms": 596.417
+    },
+    {
+      "image": "bus-and-operator-variety/sbs-transit.jpg",
+      "displays": 1,
+      "round_trip_ms": 630.0,
+      "preprocessing_ms": 16.418,
+      "detection_ms": 313.171,
+      "ocr_ms": 293.584,
+      "matching_ms": 0.698,
+      "total_ms": 623.872
+    },
+    {
+      "image": "bus-and-operator-variety/sg-bus-livery.jpg",
+      "displays": 3,
+      "round_trip_ms": 735.7,
+      "preprocessing_ms": 11.092,
+      "detection_ms": 157.204,
+      "ocr_ms": 563.308,
+      "matching_ms": 0.681,
+      "total_ms": 732.286
+    },
+    {
+      "image": "bus-and-operator-variety/smrt.jpg",
+      "displays": 2,
+      "round_trip_ms": 497.6,
+      "preprocessing_ms": 9.812,
+      "detection_ms": 84.374,
+      "ocr_ms": 397.625,
+      "matching_ms": 1.073,
+      "total_ms": 492.885
+    },
+    {
+      "image": "bus-and-operator-variety/tower-transit.jpg",
+      "displays": 1,
+      "round_trip_ms": 443.1,
+      "preprocessing_ms": 13.086,
+      "detection_ms": 116.794,
+      "ocr_ms": 309.453,
+      "matching_ms": 0.546,
+      "total_ms": 439.879
+    },
+    {
+      "image": "crowded-or-obstructed-scenes/multiple-buses-in-one-image.jpg",
+      "displays": 3,
+      "round_trip_ms": 705.8,
+      "preprocessing_ms": 7.008,
+      "detection_ms": 66.989,
+      "ocr_ms": 625.863,
+      "matching_ms": 1.266,
+      "total_ms": 701.126
+    },
+    {
+      "image": "crowded-or-obstructed-scenes/people-in-the-foreground.jpg",
+      "displays": 1,
+      "round_trip_ms": 424.6,
+      "preprocessing_ms": 13.016,
+      "detection_ms": 129.243,
+      "ocr_ms": 278.224,
+      "matching_ms": 0.629,
+      "total_ms": 421.113
+    },
+    {
+      "image": "crowded-or-obstructed-scenes/photographed-through-glass.jpg",
+      "displays": 1,
+      "round_trip_ms": 523.3,
+      "preprocessing_ms": 11.197,
+      "detection_ms": 173.773,
+      "ocr_ms": 334.179,
+      "matching_ms": 0.59,
+      "total_ms": 519.74
+    },
+    {
+      "image": "crowded-or-obstructed-scenes/pole-or-pillar-blocking-the-bus.jpg",
+      "displays": 1,
+      "round_trip_ms": 808.4,
+      "preprocessing_ms": 12.25,
+      "detection_ms": 101.616,
+      "ocr_ms": 690.276,
+      "matching_ms": 0.551,
+      "total_ms": 804.693
+    },
+    {
+      "image": "data-augmentation/brightness-minus-10-percent.png",
+      "displays": 2,
+      "round_trip_ms": 535.4,
+      "preprocessing_ms": 6.995,
+      "detection_ms": 91.512,
+      "ocr_ms": 432.971,
+      "matching_ms": 0.558,
+      "total_ms": 532.035
+    },
+    {
+      "image": "data-augmentation/gaussian-blur-sigma-1-px.png",
+      "displays": 2,
+      "round_trip_ms": 617.7,
+      "preprocessing_ms": 10.92,
+      "detection_ms": 163.653,
+      "ocr_ms": 439.35,
+      "matching_ms": 0.718,
+      "total_ms": 614.641
+    },
+    {
+      "image": "data-augmentation/rotation-plus-3-degrees.png",
+      "displays": 2,
+      "round_trip_ms": 511.8,
+      "preprocessing_ms": 11.191,
+      "detection_ms": 122.092,
+      "ocr_ms": 374.711,
+      "matching_ms": 0.496,
+      "total_ms": 508.49
+    },
+    {
+      "image": "data-augmentation/salt-pepper-noise-1-percent.png",
+      "displays": 2,
+      "round_trip_ms": 541.9,
+      "preprocessing_ms": 11.494,
+      "detection_ms": 115.915,
+      "ocr_ms": 409.955,
+      "matching_ms": 0.529,
+      "total_ms": 537.893
+    },
+    {
+      "image": "distance-and-image-quality/close-readable-eds.jpg",
+      "displays": 2,
+      "round_trip_ms": 489.9,
+      "preprocessing_ms": 8.362,
+      "detection_ms": 98.438,
+      "ocr_ms": 378.333,
+      "matching_ms": 0.581,
+      "total_ms": 485.714
+    },
+    {
+      "image": "distance-and-image-quality/distant-small-bus.jpg",
+      "displays": 1,
+      "round_trip_ms": 357.4,
+      "preprocessing_ms": 9.771,
+      "detection_ms": 154.34,
+      "ocr_ms": 190.472,
+      "matching_ms": 0.1,
+      "total_ms": 354.683
+    },
+    {
+      "image": "distance-and-image-quality/eds-cropped-at-the-image-edge.jpg",
+      "displays": 2,
+      "round_trip_ms": 409.3,
+      "preprocessing_ms": 8.292,
+      "detection_ms": 79.198,
+      "ocr_ms": 317.991,
+      "matching_ms": 0.672,
+      "total_ms": 406.152
+    },
+    {
+      "image": "distance-and-image-quality/low-resolution.jpg",
+      "displays": 1,
+      "round_trip_ms": 373.3,
+      "preprocessing_ms": 0.68,
+      "detection_ms": 139.359,
+      "ocr_ms": 230.314,
+      "matching_ms": 0.553,
+      "total_ms": 370.906
+    },
+    {
+      "image": "distance-and-image-quality/motion-blur.jpg",
+      "displays": 1,
+      "round_trip_ms": 340.6,
+      "preprocessing_ms": 11.015,
+      "detection_ms": 94.641,
+      "ocr_ms": 231.69,
+      "matching_ms": 0.463,
+      "total_ms": 337.808
+    },
+    {
+      "image": "distracting-text-and-hard-negatives/advertising-text-on-the-bus-body.jpg",
+      "displays": 0,
+      "round_trip_ms": 68.2,
+      "preprocessing_ms": 6.504,
+      "detection_ms": 59.405,
+      "ocr_ms": 0.0,
+      "matching_ms": 0.0,
+      "total_ms": 65.909
+    },
+    {
+      "image": "distracting-text-and-hard-negatives/interchange-signage-no-bus.jpg",
+      "displays": 0,
+      "round_trip_ms": 71.8,
+      "preprocessing_ms": 5.593,
+      "detection_ms": 64.297,
+      "ocr_ms": 0.0,
+      "matching_ms": 0.0,
+      "total_ms": 69.89
+    },
+    {
+      "image": "distracting-text-and-hard-negatives/livery-text-on-the-bus-body.jpg",
+      "displays": 2,
+      "round_trip_ms": 517.1,
+      "preprocessing_ms": 7.017,
+      "detection_ms": 66.069,
+      "ocr_ms": 440.011,
+      "matching_ms": 1.025,
+      "total_ms": 514.123
+    },
+    {
+      "image": "distracting-text-and-hard-negatives/no-front-or-side-eds-in-view.jpg",
+      "displays": 0,
+      "round_trip_ms": 75.6,
+      "preprocessing_ms": 6.065,
+      "detection_ms": 66.895,
+      "ocr_ms": 0.0,
+      "matching_ms": 0.0,
+      "total_ms": 72.96
+    },
+    {
+      "image": "distracting-text-and-hard-negatives/rear-eds.jpg",
+      "displays": 0,
+      "round_trip_ms": 69.4,
+      "preprocessing_ms": 5.331,
+      "detection_ms": 62.296,
+      "ocr_ms": 0.0,
+      "matching_ms": 0.0,
+      "total_ms": 67.628
+    },
+    {
+      "image": "eds-text-and-layout/destination-via-route-number.jpg",
+      "displays": 1,
+      "round_trip_ms": 309.6,
+      "preprocessing_ms": 7.283,
+      "detection_ms": 82.368,
+      "ocr_ms": 217.516,
+      "matching_ms": 0.476,
+      "total_ms": 307.643
+    },
+    {
+      "image": "eds-text-and-layout/number-only.jpg",
+      "displays": 1,
+      "round_trip_ms": 257.0,
+      "preprocessing_ms": 12.602,
+      "detection_ms": 90.929,
+      "ocr_ms": 145.505,
+      "matching_ms": 0.052,
+      "total_ms": 249.088
+    },
+    {
+      "image": "eds-text-and-layout/number-with-a-letter-suffix.jpg",
+      "displays": 1,
+      "round_trip_ms": 370.9,
+      "preprocessing_ms": 3.765,
+      "detection_ms": 106.217,
+      "ocr_ms": 257.48,
+      "matching_ms": 0.474,
+      "total_ms": 367.935
+    },
+    {
+      "image": "eds-text-and-layout/one-line-destination-number-no-route.jpg",
+      "displays": 2,
+      "round_trip_ms": 403.8,
+      "preprocessing_ms": 8.293,
+      "detection_ms": 107.912,
+      "ocr_ms": 284.947,
+      "matching_ms": 0.521,
+      "total_ms": 401.673
+    },
+    {
+      "image": "eds-text-and-layout/red-pink-led-text.jpg",
+      "displays": 1,
+      "round_trip_ms": 302.6,
+      "preprocessing_ms": 8.025,
+      "detection_ms": 72.807,
+      "ocr_ms": 218.515,
+      "matching_ms": 0.489,
+      "total_ms": 299.837
+    },
+    {
+      "image": "lighting-and-environment/backlit-sunset.jpg",
+      "displays": 1,
+      "round_trip_ms": 288.7,
+      "preprocessing_ms": 5.96,
+      "detection_ms": 61.599,
+      "ocr_ms": 219.05,
+      "matching_ms": 0.047,
+      "total_ms": 286.656
+    },
+    {
+      "image": "lighting-and-environment/bright-daylight.jpg",
+      "displays": 1,
+      "round_trip_ms": 309.3,
+      "preprocessing_ms": 2.888,
+      "detection_ms": 92.261,
+      "ocr_ms": 211.267,
+      "matching_ms": 0.448,
+      "total_ms": 306.864
+    },
+    {
+      "image": "lighting-and-environment/dim-covered-interchange.jpg",
+      "displays": 1,
+      "round_trip_ms": 328.3,
+      "preprocessing_ms": 7.057,
+      "detection_ms": 95.524,
+      "ocr_ms": 222.848,
+      "matching_ms": 0.472,
+      "total_ms": 325.902
+    },
+    {
+      "image": "lighting-and-environment/night-with-headlight-glare.jpg",
+      "displays": 1,
+      "round_trip_ms": 448.3,
+      "preprocessing_ms": 7.086,
+      "detection_ms": 100.952,
+      "ocr_ms": 337.726,
+      "matching_ms": 0.469,
+      "total_ms": 446.233
+    },
+    {
+      "image": "lighting-and-environment/rain-wet-road.jpg",
+      "displays": 1,
+      "round_trip_ms": 360.5,
+      "preprocessing_ms": 7.627,
+      "detection_ms": 125.275,
+      "ocr_ms": 224.935,
+      "matching_ms": 0.483,
+      "total_ms": 358.32
+    },
+    {
+      "image": "special-display-messages/express-and-limited-stop-branding.jpg",
+      "displays": 1,
+      "round_trip_ms": 253.6,
+      "preprocessing_ms": 4.642,
+      "detection_ms": 84.879,
+      "ocr_ms": 160.986,
+      "matching_ms": 0.501,
+      "total_ms": 251.007
+    },
+    {
+      "image": "special-display-messages/non-english-text.jpg",
+      "displays": 1,
+      "round_trip_ms": 267.6,
+      "preprocessing_ms": 7.593,
+      "detection_ms": 96.417,
+      "ocr_ms": 160.386,
+      "matching_ms": 0.487,
+      "total_ms": 264.882
+    },
+    {
+      "image": "special-display-messages/off-service.jpg",
+      "displays": 1,
+      "round_trip_ms": 302.3,
+      "preprocessing_ms": 19.262,
+      "detection_ms": 112.612,
+      "ocr_ms": 167.984,
+      "matching_ms": 0.039,
+      "total_ms": 299.897
+    },
+    {
+      "image": "special-display-messages/operator-name-on-the-display.jpg",
+      "displays": 2,
+      "round_trip_ms": 227.7,
+      "preprocessing_ms": 7.109,
+      "detection_ms": 70.089,
+      "ocr_ms": 147.768,
+      "matching_ms": 0.498,
+      "total_ms": 225.463
+    },
+    {
+      "image": "special-display-messages/public-notice.jpg",
+      "displays": 1,
+      "round_trip_ms": 251.1,
+      "preprocessing_ms": 8.526,
+      "detection_ms": 94.426,
+      "ocr_ms": 144.992,
+      "matching_ms": 0.426,
+      "total_ms": 248.371
+    },
+    {
+      "image": "special-display-messages/terminate-at.jpg",
+      "displays": 1,
+      "round_trip_ms": 317.7,
+      "preprocessing_ms": 7.087,
+      "detection_ms": 83.858,
+      "ocr_ms": 224.129,
+      "matching_ms": 0.489,
+      "total_ms": 315.563
+    },
+    {
+      "image": "viewing-angle-and-display-location/bus-partly-outside-the-frame.jpg",
+      "displays": 2,
+      "round_trip_ms": 278.9,
+      "preprocessing_ms": 6.948,
+      "detection_ms": 59.053,
+      "ocr_ms": 209.452,
+      "matching_ms": 0.839,
+      "total_ms": 276.292
+    },
+    {
+      "image": "viewing-angle-and-display-location/elevated-viewpoint.jpg",
+      "displays": 1,
+      "round_trip_ms": 420.7,
+      "preprocessing_ms": 10.543,
+      "detection_ms": 96.625,
+      "ocr_ms": 309.985,
+      "matching_ms": 0.578,
+      "total_ms": 417.731
+    },
+    {
+      "image": "viewing-angle-and-display-location/side-eds.jpg",
+      "displays": 0,
+      "round_trip_ms": 97.6,
+      "preprocessing_ms": 6.666,
+      "detection_ms": 88.309,
+      "ocr_ms": 0.0,
+      "matching_ms": 0.0,
+      "total_ms": 94.975
+    },
+    {
+      "image": "viewing-angle-and-display-location/side-on.jpg",
+      "displays": 1,
+      "round_trip_ms": 389.4,
+      "preprocessing_ms": 13.07,
+      "detection_ms": 127.458,
+      "ocr_ms": 245.263,
+      "matching_ms": 0.549,
+      "total_ms": 386.34
+    },
+    {
+      "image": "viewing-angle-and-display-location/three-quarter-front.jpg",
+      "displays": 2,
+      "round_trip_ms": 382.2,
+      "preprocessing_ms": 7.719,
+      "detection_ms": 88.068,
+      "ocr_ms": 282.996,
+      "matching_ms": 0.464,
+      "total_ms": 379.246
+    }
+  ],
+  "sustained_fps": 2.8
+}

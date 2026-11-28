@@ -42,3 +42,15 @@ models/local/
 
 # git bundles used to move commits between machines
 *.bundle
+
+# Local-only notes and AI-assistant files (never pushed)
+docs/presentation/
+docs/CLEANUP_PLAN.md
+slide/
+CLAUDE.md
+AGENTS.md
+.claude/
+.cursor/
+.codex/
+.env.local
+eds/

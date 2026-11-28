@@ -1,349 +1,426 @@
-# Bus EDS Reader and data preparation
+# Bus EDS Reader
 
-Prepare local bus images for front/side electronic destination sign detection.
-Standalone Python scripts own data preparation. The data visual-check notebook
-displays augmentation comparisons and representative scene categories; the
-separate detector benchmark notebook records model evaluation.
+A web app that reads Singapore bus electronic destination signs (EDS) from a
+camera or photo and says the bus service and destination aloud, for commuters
+with low vision.
 
-Model dataset: **`data/training/2026-10-24/`**.
-Its current local export contains **420 training, 39 validation and 20 test
-images (479 total)**, verified against the COCO records on 2026-10-29.
-The training COCO groups outputs under 140 source names (three outputs each);
-the exact original/augmentation breakdown is not recorded in a manifest.
-`data/labelled/` is the annotation source before augmentation. The current
-training files identify a Roboflow export and lack the manifest required by the
-configured loader. See the training README before loading or rebuilding it.
-See the [training dataset](data/training/README.md) and
-[readiness handoff](docs/data_preparation/TRAINING_READINESS.md).
+```mermaid
+flowchart LR
+    A["📷 Camera frame<br/>or photo"] --> B["🔍 Detect<br/>YOLO11s"]
+    B --> C["✂️ Crop fields<br/>number · destination · route"]
+    C --> D["🔤 Read text<br/>fine-tuned PaddleOCR"]
+    D --> E["📋 Match<br/>route reference table"]
+    E --> F["🔊 Speak<br/>ElevenLabs or browser voice"]
 
-The completed detector benchmark instead used the separate manifest-backed
-`data/training/2026-10-30-torchvision/` export with 411 train, 39 validation
-and 20 test images. Do not substitute the older Roboflow folder for that run.
-
-## Commands for a new batch
-
-Run from the repository root (the folder containing `scripts/`, `src/` and
-`requirements.txt`). The example below processes a separate `2026-10-31` batch;
-replace that date consistently for another batch. The configured defaults still
-point to `2026-10-24`, so keep the new batch arguments explicit.
-
-```powershell
-python -m pip install -r requirements.txt
-
-# 1. Put the new raw images in data/raw/2026-10-31/, then freeze their splits.
-python scripts/01_prepare_and_split.py --cutoff 2026-10-31 --output "data/raw/2026-10-31/splits" --write
-
-# 2. Annotate all images and open the local review editor after inference.
-python scripts/02_auto_annotate.py --cutoff 2026-10-31 --input "data/raw/2026-10-31/splits" --output "experiments/eds_autodistill/outputs/2026-10-31-run-001" --limit 0 --run --review
+    classDef stage fill:#EFF2EE,stroke:#25634F,stroke-width:2px,color:#323E3C
+    class A,B,C,D,E,F stage
 ```
 
-In the editor, correct the boxes/classes and save **Accept positive** or
-**Confirm negative** for every image. Progress is saved in the experiment's
-`review_decisions.json`. Viewing overlay PNGs alone does not record acceptance;
-there is no need to send overlay paths to anyone. Automatic checks flag label
-issues; visual confirmation of front/side EDS coverage and negatives is manual.
+**Contents:**
+1. [Run the app](#1-run-the-app)
+2. [Use the app](#2-use-the-app)
+3. [How the pipeline works](#3-how-the-pipeline-works)
+4. [Results](#4-results)
+5. [Project structure](#5-project-structure)
+6. [Tests](#6-tests)
+7. [Further reading](#7-further-reading)
 
-After every image is accepted, click **Export reviewed dataset** with destination
-`data/labelled/2026-10-31`, or stop the editor with Ctrl+C and use the export
-command below. Use one export method; an existing destination is not overwritten.
+---
 
-```powershell
-# 3. Export saved decisions (skip if already exported through the editor).
-python scripts/review_annotations.py --run-dir "experiments/eds_autodistill/outputs/2026-10-31-run-001" --export "data/labelled/2026-10-31"
+## 1. Run the app
 
-# 4. Audit the accepted dataset. Resolve failures before continuing.
-python scripts/00_audit_dataset.py --input "data/labelled/2026-10-31" --report ".runtime/labelled-audit-2026-10-31.json"
+Tested on macOS (Apple M1) with Python 3.14. The commands use `bash`, so on
+Windows run them in WSL.
 
-# 5. Run only after the audit reports automated_checks_passed: true.
-python scripts/03_augment_dataset.py --cutoff 2026-10-31 --input "data/labelled/2026-10-31" --output "data/training/2026-10-31" --multiplier 3 --write
+```mermaid
+flowchart LR
+    S1["1 · Clone"] --> S2["2 · Set up app<br/>environment"]
+    S2 --> S3["3 · Set up PaddleOCR<br/>environment"]
+    S3 --> S4["4 · Optional:<br/>voice key, TrOCR"]
+    S4 --> S5["5 · Start server"]
+    S5 --> S6["6 · Open<br/>127.0.0.1:8000"]
+
+    classDef step fill:#EFF2EE,stroke:#25634F,stroke-width:2px,color:#323E3C
+    classDef opt fill:#FFFFFF,stroke:#323E3C,stroke-dasharray:5 4,color:#323E3C
+    class S1,S2,S3,S5,S6 step
+    class S4 opt
 ```
 
-The final dataset is `data/training/2026-10-31/{train,valid,test}/`, with images and
-`_annotations.coco.json` in each split. Training contains originals plus variants;
-validation/test images and COCO JSON are copied unchanged. Separate batch paths
-preserve the existing `2026-10-24` dataset; batches are not automatically merged.
-
-To resume review without rerunning inference:
-
-```powershell
-python scripts/review_annotations.py --run-dir "experiments/eds_autodistill/outputs/2026-10-31-run-001" --serve
-```
-
-The experiment's `overlays/{train,val,test}/` folders contain `__draft.png` images
-with explicit boxes/classes and `__raw.png` detector proposals. The editor shows
-your current corrections; static overlays retain the initial predictions.
-
-See [script arguments and defaults](scripts/README.md) for path overrides,
-planning commands, and working with existing accepted labels. Without `--write`,
-split/augmentation commands only plan/validate; annotation needs `--run` for
-inference and defaults to three images per split unless `--limit 0` is supplied.
-No model training is included.
-
-| Location | Purpose |
-| --- | --- |
-| [scripts/](scripts/README.md) | Independent phase commands and flags |
-| [docs/data_preparation/](docs/data_preparation/README.md) | Phase sequence, contracts and augmentation rationale |
-| [src/data_preparation/](src/data_preparation/README.md) | Reusable loading, splitting, annotation, augmentation and preprocessing code |
-| [notebooks/](notebooks/README.md) | Read-only before/after plots and three images per coverage category |
-| [data/](data/README.md) | Local dataset layout, tracked manifests and coverage |
-| [docs/annotation/](docs/annotation/README.md) | Autodistill annotation, isolated drafts and review |
-| [Annotation guide](docs/annotation/guide.md) | Front/side EDS scope, four bbox classes, exclusions and review rules |
-
-Inspect/group raw images -> freeze train/validation/test -> annotate and review ->
-validate accepted COCO -> augment training only. Keep validation/test unchanged.
-The existing snapshot is already split; do not replace its membership.
-
-Full raw/labelled/training exports, model caches and virtual environments stay
-local. Curated presentation samples in `data/samples/` are tracked. Notebook
-outputs are cleared before committing so images are not embedded in Git.
-
-```powershell
-python -m unittest discover -s tests -v
-```
-
-## Dependency environments
-
-`requirements.txt` retains the pinned data-preparation environment.
-`requirements-app.txt` retains the reader application's dependency constraints;
-`scripts/setup.sh` and `requirements-dev.txt` use that application list.
-The workflows require different Transformers major versions. Install them in
-separate virtual environments rather than combining both dependency files.
-The Mac app launcher uses `.venv`; use another environment for preparation there.
-
-## Reader application
-
-A local FastAPI application that detects Singapore bus display fields, reads
-service numbers and destinations, and compares the recognised text with a route
-reference table. The frontend uses native HTML, CSS and JavaScript modules.
-
-## Start
-
-On the configured Mac, double-click `start.command` or run:
+### Step 1: Clone
 
 ```sh
-bash scripts/run.sh
+git clone https://github.com/busyclasher/P1-14_CVDL_EDS_BusReader.git
+cd P1-14_CVDL_EDS_BusReader
 ```
 
-Open **http://127.0.0.1:8000/**. The server loads the detector once and uses
-local OCR caches. Stop it with Ctrl+C in the launch terminal.
+The selected detector checkpoint (YOLO11s, 18 MB) and the fine-tuned PaddleOCR
+weights are included in the repository. Both are checked against a SHA-256
+hash at start-up.
 
-For a fresh Python environment:
+### Step 2: Set up the app environment
 
 ```sh
 bash scripts/setup.sh
 ```
 
-The selected OCR model, fine-tuned PaddleOCR, is in `models/paddleocr-finetuned/`
-(hash-checked against its `provenance.json` at start-up). PaddlePaddle does not
-support the app's Python version, so it runs in a separate Python 3.12
-environment that the app starts as a worker process. It defaults to
-`.cache/paddle-baseline-env/bin/python`; set `EDS_PADDLE_PYTHON` (and optionally
-`EDS_PADDLE_MODEL`) to use another one. Create it with:
+This creates `.venv`, installs `requirements-app.txt` and downloads the EasyOCR
+model once.
+
+### Step 3: Set up the PaddleOCR environment
+
+PaddleOCR is the default OCR engine. PaddlePaddle doesn't support the app's
+Python version, so it runs in its own Python 3.12 environment, which the app
+starts as a worker process:
 
 ```sh
 python3.12 -m venv .cache/paddle-baseline-env
 .cache/paddle-baseline-env/bin/pip install paddlepaddle==3.2.2 paddleocr==3.3.2
 ```
 
-With the `paddleocr` engine, if a display has no usable number or destination
-crop (none detected, or no text read), the public pretrained PaddleOCR in
-`models/paddleocr-pretrained/` reads the whole display instead. The first
-service-shaped token becomes the number and the rest the destination. These
-fields are marked `ocr_source: whole_display_fallback` in the response. On whole
-displays the pretrained model matched 11 of 41 displays and the fine-tuned model 5,
-both far below field crops; see
-`evaluation/ocr_scoring/whole-display-fallback-20261121/`. The fallback worker
-starts on first use. Worker messages go to `.runtime/logs/paddle_worker.log`. If the environment or
-weights are missing, PaddleOCR is reported as unavailable and the other engines
-still work.
+Use another location by setting `EDS_PADDLE_PYTHON`. If this environment is
+missing, PaddleOCR shows as unavailable and the other engines still work.
 
-The fine-tuned TrOCR (round 1, run `20261117-031848`) is about 1.3 GB, too large
-for Git. Download its folder from the team Drive
-(`DRIVE/CVDL-OCR-finetune/trocr/20261117-031848/`, or just its `best/` folder),
-then install it and restart the app:
+### Step 4 (optional): Voice key and TrOCR
+
+**Natural voice (ElevenLabs).** Create an untracked `.env.local` in the
+repository root:
+
+```sh
+ELEVENLABS_API_KEY=your-key
+```
+
+`ELEVENLABS_VOICE_ID_EN`, `ELEVENLABS_VOICE_ID_ZH` and `ELEVENLABS_MODEL_ID`
+are optional. The key stays on the server. Without a key, the app uses the
+browser's built-in voice.
+
+**Fine-tuned TrOCR (about 1.3 GB, not in Git).** Download run
+`20261117-031848` from the team Drive (`CVDL-OCR-finetune/trocr/`), then:
 
 ```sh
 .venv/bin/python scripts/install_trocr.py --from ~/Downloads/20261117-031848-....zip
 ```
 
-`--from` takes the Drive zip or an unzipped folder. The script checks the files,
-copies them into the ignored `.cache/trocr/`, loads the model once and records
-each file's SHA-256 in `.cache/trocr/installed.json`. The `trocr` engine (YOLO +
-fine-tuned TrOCR on `/evaluation`) is then available. Model downloads happen during
-setup, not inference. Individual unavailable OCR engines are reported separately.
-
-## Pages
-
-| Page | Purpose |
-| --- | --- |
-| `/` | Project home page with an illustrated bus arrival and a link to Live. |
-| `/detect` | Upload an image, select a sample, or capture a single camera frame; inspect boxes, crops, OCR and matching. |
-| `/live` | Continuous camera input with configurable sampling and start/stop/restart/reset. (Video upload was removed from this page; the `/api/videos` endpoints remain.) |
-| `/evaluation` | Run all three OCR pipelines on one shared set of detections and compare their readings, confidence scores and processing times. |
-| `/models` | Check model provenance, confidence definitions and pipeline methods. |
-| `/docs` | Interactive OpenAPI documentation. |
-
-The reader pages use a monochrome layout. The home page illustrates Singapore’s
-green public buses at a stop. Photographs and cropped regions retain their
-original colours, and displayed recognition results come from inference.
-
-## Spoken bus announcements
-
-On Detect or Live, choose **Read result aloud** to hear the latest bus service
-and any matched reference destination. On Live, enable **Automatic announcements**
-to hear new readings after two consistent frames. The app uses the browser's
-speech synthesis and prefers an installed English voice.
-
-For a distance estimate, start a Live camera session. With the camera fixed and
-one bus facing it, open **Calibrate distance** and set the measured distance to
-the sign. The app compares the current sign width with the reference width and
-rounds the result to five metres. Use the same bus, camera position and zoom.
-The estimate requires a fresh frame with a single, fully visible model-detected
-sign and the same recognised service. Stopping the camera clears calibration.
-This estimate is for demonstration. Use station guidance when boarding.
-
-## Structure
-
-```text
-backend/app/
-  main.py             Application factory, lifespan and page routing
-  config.py           Validated environment configuration
-  api/                Thin HTTP route handlers
-  schemas/            Frame, result, confidence and timing contracts
-  services/           Detector, ownership, pipeline, matching and OCR adapters
-  media/              Bounded image/video decoding and upload lifecycle
-  evaluation/         Provenance, dataset audit and benchmark reports
-frontend/
-  pages/              Detect, Live, Evaluation, Models & Method
-  assets/             Shared styles and focused JavaScript modules
-scripts/              Setup, launch, model retrieval and evaluation commands
-tests/                Backend, frontend lifecycle and browser verification
-data/                 Original labels/images/reference table; separate UI samples
-models/               Supplied YOLO and TrOCR artifacts
-```
-
-See [docs/DEVELOPMENT_CONTRACT.md](docs/DEVELOPMENT_CONTRACT.md) for component
-boundaries, HTTP payloads and input/result lifecycle. The former `demo/` package
-is replaced by this application; its completed version remains on Git's `demo`
-branch.
-
-## Object detection handoff
-
-The latest four-class YOLO11n, YOLO11s and DETR comparison is
-[`v4-reviewed-01`](evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md)
-on the corrected Roboflow v4 export. YOLO11s was selected by validation
-mAP50:95 (`0.3510`) and scored `0.3270` on the final held-out test. The earlier
-[`baseline-01`](evaluation/object_detection/bf938f526d2c/runs/baseline-01/RESULTS.md)
-remains as historical evidence. The app now defaults to v4 YOLO11s at confidence
-`0.50` and NMS `0.70`. Its checkpoint is committed
-(`evaluation/object_detection/01760a841333/runs/v4-reviewed-01/checkpoints/yolo11s-best.pt`,
-18 MB) and checked against the SHA-256 in `detector_config.json` at start-up; see the
-[deployment instructions](docs/OBJECT_DETECTION_DEPLOYMENT.md). Continue from
-the [handoff](docs/OBJECT_DETECTION_HANDOFF.md).
-For Cody's OCR work, start with the [OCR handoff README](docs/OCR_CODY_HANDOFF.md).
-The latest run also has a [validation NMS and crop review](evaluation/object_detection/01760a841333/runs/v4-reviewed-01/validation_review/REVIEW.md)
-and a saved v4 detector configuration; the Jy/Brendan annotation review is on hold.
-
-Jy and Brendan still need to review the class rules, negatives and capture
-groups. The v4 dataset and the other runs' checkpoints are local ignored files; a Git
-pull provides reports and the selected YOLO11s checkpoint, but not those payloads. A changed dataset requires a new
-version and run ID. OCR accuracy and
-real moving-bus camera performance have not been established.
-
-## Processing behaviour
-
-Each frame carries a session ID, frame number, source timestamp and capture time.
-Boxes use the exact returned preview coordinates. Fields are assigned to actual
-EDS detections before remaining fields are paired spatially. Numbered field boxes
-link to individual result panels. Display IDs apply within one frame, not across
-frames; this is not a bus tracking system.
-
-A padded **estimated EDS** envelope is drawn only around paired fields when no
-model screen encloses them. It has a dashed outline and no detection confidence.
-The supplied checkpoint is YOLO11n despite the `best_v6.pt` filename. Its saved
-training filter targets service-number/destination classes; historical checkpoint
-scores do not establish whole-screen detection accuracy.
-
-Only one inference request runs at a time. Live sampling captures the newest
-camera frame or requests the current video timestamp after the chosen interval;
-it skips missed intervals rather than building a queue. Late responses from an
-old input/session are discarded. Stop retains the last completed frame; reset or
-switching inputs clears results. Errors are explicit and do not preserve a
-misleading current match. Uploaded videos are temporary and bounded by size,
-duration, count and expiry.
-
-Detection confidence, OCR confidence and reference similarity remain separate.
-OCR scores use different definitions across engines and are not calibrated
-accuracy. Matching requires an exact recognised service (a number missing from
-the reference gives "unable to detect") and a destination that reaches the
-similarity cutoff (default 65 of 100, the `similarity` option .65) while leading
-the next distinct reference endpoint by 10 points; otherwise the value is
-withheld and the raw OCR is kept. Both text sides pass through
-`data/reference/abbreviations.csv` before scoring. If a destination fits another
-service better than the number read, the number is kept and the result is
-flagged as a conflict. Matching does not infer travel direction or verify road
-names. Rules, settings and results: `docs/REFERENCE_MATCHING.md`.
-Processing FPS is reciprocal inference time, not sustained camera/display FPS.
-
-## Reference matching
-
-Matching code: `backend/app/services/reference_matching.py` (used by
-`matching.py`). Reference: `data/reference/bus_information.cleaned.csv`, a cleaned
-copy of `data/bus_information.csv` (`data/reference/README.md`). Try it from a
-terminal without the web app:
+### Step 5: Start the server
 
 ```sh
-python scripts/match_reference.py --number 14E --destination "> TAMP1NES INT"
-python scripts/match_reference.py --crop-dir runs/matching/bus_374
-python scripts/match_reference.py --photo data/samples/distance-and-image-quality/close-readable-eds.jpg --save-dir runs/matching
-python scripts/evaluate_reference_matching.py
+bash scripts/run.sh          # or double-click start.command on a Mac
 ```
 
-Model weights for the terminal tool live in `models/local/` (gitignored): `paddleocr/` (fine-tuned
-PaddleOCR, reads number, destination and route crops), `paddleocr-pretrained/` (reads whole-display
-crops), `yolo/best.pt` (fine-tuned YOLO11s). Check which
-PaddleOCR weights are installed in `docs/REFERENCE_MATCHING.md` (hash table). Cutoff and line-swap benchmark on 40
-labelled photos: `evaluation/photo_benchmark/PHOTO_BENCHMARK.md` (`scripts/benchmark_photo_threshold.py`,
-`scripts/benchmark_crop_confidence.py`). Photo mode also reads the whole display line by line when the field
-crops leave gaps (`backend/app/services/panel_lines.py`). Each result also carries a one-line `announcement`, e.g.
-`Bus 174 to Kampong Bahru Bus Terminal, via Corporation Rd.` (rules in `docs/REFERENCE_MATCHING.md`).
+### Step 6: Open the app
 
-Settings in use: `ratio` scoring, cutoff 65, margin 10, line swap on, conflict policy
-`keep_number`, route crop fallback `check`. Full usage, decision rules and
-validation/test results: `docs/REFERENCE_MATCHING.md` and
-`evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md`.
+Go to **http://127.0.0.1:8000/**. Check **http://127.0.0.1:8000/api/health**
+if a page reports that models aren't loaded. Stop the server with Ctrl+C.
 
-## Configuration
+<details>
+<summary>Settings and troubleshooting</summary>
 
-Configuration uses `EDS_` environment variables; see `.env.example`. The launcher
-uses `BUS_EDS_PORT` for the local HTTP port. `.env` files are not loaded
-automatically: export values in the terminal before running the application.
-Keep a single server worker so model memory and temporary video ownership are
-shared predictably. GPU/MPS compatibility depends on the installed framework;
-the detector defaults to CPU and TrOCR uses MPS when available.
+- Settings are `EDS_` environment variables (see `.env.example`). Export them
+  in the terminal before `run.sh`; only `.env.local` is read automatically,
+  and only for the ElevenLabs settings.
+- Use another port with `BUS_EDS_PORT=8001 bash scripts/run.sh`.
+- PaddleOCR worker messages: `.runtime/logs/paddle_worker.log`.
+- Keep a single server worker. The detector runs on CPU by default.
 
-## Evaluation and tests
+</details>
+
+---
+
+## 2. Use the app
+
+| Page | What it does |
+| --- | --- |
+| `/` | Home page |
+| `/detect` | Upload a photo, pick a sample or take one camera frame. Shows boxes, crops, OCR and the matched result |
+| `/live` | Continuous camera reading with automatic spoken announcements and aiming hints |
+| `/evaluation` | Runs PaddleOCR, EasyOCR and TrOCR on the same detections and compares them |
+| `/models` | Model sources, confidence definitions and methods |
+| `/docs` | Interactive API documentation |
+
+**For a first try:** open `/detect`, choose a sample image and press
+**Read result aloud**.
+
+---
+
+## 3. How the pipeline works
+
+### 3.1 System overview
+
+```mermaid
+flowchart LR
+    subgraph Browser["Browser (HTML, CSS, JS modules)"]
+        UI["Detect · Live · Evaluation"]
+        SP["Speech<br/>EN / 中文"]
+    end
+    subgraph Server["FastAPI server"]
+        DET["YOLO11s detector"]
+        OCR["OCR engines<br/>PaddleOCR · EasyOCR · TrOCR"]
+        MAT["Reference matching"]
+        TTS["Speech service"]
+    end
+    W["PaddleOCR worker<br/>Python 3.12"]
+    EL["ElevenLabs API"]
+    REF[("Route reference table<br/>CSV")]
+
+    UI -- "frame" --> DET --> OCR --> MAT
+    OCR <--> W
+    MAT --- REF
+    MAT -- "result" --> UI
+    SP -- "sentence" --> TTS <--> EL
+```
+
+The four stages below match the four parts of the project. Each has its own
+detailed document in [Further reading](#7-further-reading).
+
+### 3.2 Data preparation
+
+```mermaid
+flowchart LR
+    R["Collect bus photos<br/>and video frames"] --> SP["Freeze splits<br/>train · val · test"]
+    SP --> AN["Auto-annotate<br/>then review every image"]
+    AN --> AU["Audit labels<br/>and overlap"]
+    AU --> AG["Augment<br/>training set only"]
+    AG --> DS[("Reviewed dataset<br/>735 · 53 · 53")]
+```
+
+Each image is labelled with four box classes: **EDS panel**, **service
+number**, **route / landmark** and **destination**. Validation and test images
+are never augmented. Sign-free images (147 train, 10 validation, 12 test) teach
+the detector when to find nothing.
+
+```mermaid
+xychart-beta
+    title "Reviewed dataset (images)"
+    x-axis ["Train", "Validation", "Test"]
+    y-axis "Images" 0 --> 800
+    bar [735, 53, 53]
+```
+
+<details>
+<summary>Commands to prepare a new batch of images</summary>
+
+Use the separate data-preparation environment (`requirements.txt`), not `.venv`;
+the two need different Transformers versions. Replace the date consistently.
+
+```sh
+python -m pip install -r requirements.txt
+
+# 1. Put raw images in data/raw/2026-10-31/, then freeze their splits.
+python scripts/01_prepare_and_split.py --cutoff 2026-10-31 --output "data/raw/2026-10-31/splits" --write
+
+# 2. Annotate, then review every image in the local editor.
+python scripts/02_auto_annotate.py --cutoff 2026-10-31 --input "data/raw/2026-10-31/splits" --output "experiments/eds_autodistill/outputs/2026-10-31-run-001" --limit 0 --run --review
+
+# 3. Export the reviewed labels (skip if exported from the editor).
+python scripts/review_annotations.py --run-dir "experiments/eds_autodistill/outputs/2026-10-31-run-001" --export "data/labelled/2026-10-31"
+
+# 4. Audit. Continue only when it reports automated_checks_passed: true.
+python scripts/00_audit_dataset.py --input "data/labelled/2026-10-31" --report ".runtime/labelled-audit-2026-10-31.json"
+
+# 5. Augment the training split.
+python scripts/03_augment_dataset.py --cutoff 2026-10-31 --input "data/labelled/2026-10-31" --output "data/training/2026-10-31" --multiplier 3 --write
+```
+
+Details: [scripts/README.md](scripts/README.md),
+[data preparation](docs/data_preparation/README.md),
+[annotation guide](docs/annotation/guide.md).
+
+</details>
+
+### 3.3 Detection
+
+YOLO11n, YOLO11s and DETR-ResNet50 were trained on the same dataset (640 px,
+batch 4, up to 60 epochs). **YOLO11s** was selected for the highest validation
+mAP50:95 and zero false alarms on sign-free validation images.
+
+```mermaid
+xychart-beta
+    title "Validation mAP50:95 (higher is better)"
+    x-axis ["YOLO11n", "YOLO11s (selected)", "DETR-ResNet50"]
+    y-axis "mAP50:95" 0 --> 0.4
+    bar [0.3383, 0.3510, 0.1746]
+```
+
+On the held-out test set, YOLO11s scored **mAP50 0.631** and **mAP50:95
+0.327**. The app uses confidence 0.50 and NMS 0.70.
+
+### 3.4 OCR (reading the text)
+
+```mermaid
+flowchart LR
+    S["Detected sign"] --> C["Field crops"]
+    C --> L["Split into<br/>text lines"]
+    L --> P["Fine-tuned PaddleOCR<br/>PP-OCRv5 mobile"]
+    P --> T["Text +<br/>confidence"]
+    S -. "no usable field crop" .-> WD["Pretrained PaddleOCR<br/>reads whole display"]
+    WD -.-> T
+```
+
+Three OCR models were fine-tuned on our crops and compared: PaddleOCR (CNN +
+CTC), EasyOCR (CNN + BiLSTM + CTC) and TrOCR (vision transformer + text
+decoder). **Fine-tuned PaddleOCR** was selected and is the default.
+
+```mermaid
+xychart-beta
+    title "PaddleOCR exact match on test crops: pretrained vs fine-tuned (%)"
+    x-axis ["All: before", "All: after", "Dest.: before", "Dest.: after"]
+    y-axis "Exact match (%)" 0 --> 100
+    bar [64.4, 82.2, 41.2, 70.6]
+```
+
+On 45 test crops, character error rate fell from 11.6% to 8.2%, and all 24
+service numbers were read correctly.
+
+### 3.5 Reference matching
+
+OCR text can be slightly wrong (`TOR PRYOH INT`). Matching checks it against
+the official route table and only shows what it can confirm.
+
+```mermaid
+flowchart TD
+    N["Service number read"] --> Q1{"Exact match in<br/>route table?"}
+    Q1 -- No --> X1["Number withheld<br/>'unable to detect'"]
+    Q1 -- Yes --> D["Destination read"]
+    D --> Q2{"Similarity ≥ 65<br/>and 10 ahead of<br/>the next option?"}
+    Q2 -- Yes --> OK["✅ Show and speak<br/>the reference name"]
+    Q2 -- No --> SW{"Line swap: try the<br/>route line and<br/>whole display"}
+    SW -- Match --> OK
+    SW -- No match --> X2["Destination withheld<br/>raw OCR kept"]
+
+    classDef good fill:#DDE8C8,stroke:#25634F,color:#25634F
+    classDef hold fill:#FFF4D6,stroke:#323E3C,color:#323E3C
+    class OK good
+    class X1,X2 hold
+```
+
+If a destination fits another service better, the number read is kept and the
+result is flagged as a conflict.
+
+```mermaid
+xychart-beta
+    title "Destinations correct on the test set (%)"
+    x-axis ["Raw OCR, exact", "After matching"]
+    y-axis "Correct (%)" 0 --> 100
+    bar [68.8, 93.8]
+```
+
+On the test set, 15 of 16 destinations were shown correctly after matching
+(11 before), with no wrong destinations added. Services: 22 of 24 shown, 0
+wrong; the other 2 aren't in the route table.
+
+### 3.6 Speech
+
+```mermaid
+flowchart TD
+    R["Matched result"] --> Q{"Full match?"}
+    Q -- Yes --> S1["Speak on the<br/>first frame"]
+    Q -- "Partial" --> S2["Wait for 2 frames<br/>that agree"]
+    S1 --> G{"Same bus as<br/>last time?"}
+    S2 --> G
+    G -- Yes --> N["Stay silent"]
+    G -- No --> T["Wait until 3 s after<br/>the last announcement"]
+    T --> V["Speak, nearest bus first<br/>ElevenLabs → browser voice fallback"]
+```
+
+Example sentences:
+- English: "Bus 1 7 4 to Kampong Bahru Bus Terminal, via Corporation Road."
+- 中文: "174号巴士，开往Kampong Bahru Bus Terminal，途经Corporation Road。"
+- Partial: "Bus 6 4 is approaching. Destination could not be read."
+
+The wording was tested with Whisper as a stand-in listener (not a user study):
+
+```mermaid
+xychart-beta
+    title "Heard correctly by Whisper (%): original vs current wording"
+    x-axis ["Dest.: before", "Dest.: now", "63A: before", "63A: now"]
+    y-axis "Heard correctly (%)" 0 --> 100
+    bar [20.4, 62.2, 91.0, 99.7]
+```
+
+On Live, the app also gives spoken **aiming hints** when no sign can be read,
+for example "Sign cut off on the left. Turn slightly left."
+
+---
+
+## 4. Results
+
+| Stage | Test result | Source |
+| --- | --- | --- |
+| Detection (YOLO11s) | mAP50 0.631, mAP50:95 0.327 (53 images) | [RESULTS.md](evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md) |
+| OCR (fine-tuned PaddleOCR) | Exact match 64.4% → 82.2%, CER 11.6% → 8.2% (45 crops) | [OCR_RESULTS.md](evaluation/OCR_RESULTS.md) |
+| Reference matching | Destinations 68.8% → 93.8% correct (16 displays) | [REFERENCE_MATCHING_RESULTS.md](evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) |
+| Speech wording | Destinations heard exactly 20.4% → 62.2% | [evaluation/tts](evaluation/tts/README.md) |
+| Speed (Apple M1, CPU) | Median 357 ms per frame, p95 713 ms (135 requests) | [evaluation/latency](evaluation/latency/latency.json) |
+
+Where the time goes (median per frame, ms):
+
+```mermaid
+xychart-beta
+    title "Median time per stage (ms)"
+    x-axis ["Preprocess", "Detection", "OCR", "Matching"]
+    y-axis "Milliseconds" 0 --> 250
+    bar [8.1, 95.5, 224.1, 0.5]
+```
+
+```mermaid
+xychart-beta
+    title "Median time per frame by signs in view (ms)"
+    x-axis ["0 signs", "1 sign", "2+ signs"]
+    y-axis "Milliseconds" 0 --> 500
+    bar [75.3, 324.8, 476.1]
+```
+
+OCR takes about two-thirds of the time, and it grows with the number of signs.
+
+**Limits:** these are results on our labelled photos, not on moving buses in
+the field, and the speech wording hasn't been tested with visually impaired
+users yet.
+
+---
+
+## 5. Project structure
+
+```text
+backend/app/        FastAPI app: API routes, detector, OCR, matching, speech
+frontend/           Pages (Detect, Live, Evaluation, Models) and JS modules
+src/                Data-preparation library
+scripts/            Setup, launch, data preparation, evaluation
+colab/ocr_finetune/ OCR fine-tuning notebooks and training scripts
+models/             Fine-tuned and pretrained PaddleOCR weights
+data/               Reference route table, samples, dataset manifests
+evaluation/         Detector runs, OCR scores, matching, speech and latency results
+tests/              Backend, frontend and browser tests
+docs/               Detailed documentation
+```
+
+Three Python environments are used:
+
+| Environment | Used for | Install |
+| --- | --- | --- |
+| `.venv` | The web app | `bash scripts/setup.sh` |
+| `.cache/paddle-baseline-env` (3.12) | PaddleOCR worker | Step 3 above |
+| Separate venv | Data preparation | `pip install -r requirements.txt` |
+
+---
+
+## 6. Tests
 
 ```sh
 .venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python -m pytest -q
 npm ci
 npm test
-npm run test:browser
+npm run test:browser   # needs Google Chrome and the server running
 ```
 
-Browser tests use an isolated installed Google Chrome against the running local
-server. Camera checks use a simulated camera, and video fixtures are generated
-from still images; these checks do not establish performance on real bus video.
+---
 
-For a reproducible OCR benchmark, prepare a reviewed transcription manifest and
-run `scripts/evaluate.py --help`. The evaluation page shows current-input
-comparisons. Historical detector metadata and verified reports are available at
-`/api/evaluation`. There is no
-reviewed OCR ground truth in the bundled data, so no verified OCR accuracy is
-claimed. Existing dataset splits contain exact train/validation/test overlap;
-the evaluation tooling reports it and never treats filenames or CSV endpoints
-as ground truth. See [docs/EVALUATION.md](docs/EVALUATION.md).
+## 7. Further reading
 
-The original coursework documents remain project background. Audio output,
-cloud deployment and mobile deployment are outside this implementation.
+| Topic | Document |
+| --- | --- |
+| Data preparation | [docs/data_preparation](docs/data_preparation/README.md), [annotation guide](docs/annotation/guide.md) |
+| Detection | [Run results](evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md), [deployment](docs/OBJECT_DETECTION_DEPLOYMENT.md) |
+| OCR | [OCR overview](docs/OCR_README.md), [results](evaluation/OCR_RESULTS.md), [fine-tuning](colab/ocr_finetune/README.md) |
+| Reference matching | [Rules and settings](docs/REFERENCE_MATCHING.md), [results](evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) |
+| Speech | [Wording evaluation](evaluation/tts/README.md) |
+| App internals | [Development contract](docs/DEVELOPMENT_CONTRACT.md), [evaluation tools](docs/EVALUATION.md) |

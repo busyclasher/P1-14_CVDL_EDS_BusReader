@@ -18,8 +18,8 @@ const benchmarks = [
     'evaluation/tts/README.md#summary'],
   ['Camera aiming', '57–71%', 'Correct aiming prompt when the sign touched the frame edge or was clipped by up to 20%.',
     'evaluation/guiding_prompts/summary-table.md'],
-  ['Processing time', '284 ms', 'Median processing time per frame in a demo test on a two-core CPU.',
-    'docs/presentation/DEMO_TEST_CASES.md#0-before-the-demo-5-minutes'],
+  ['Processing time', '354 ms', 'Median processing time per frame over 135 requests on 45 sample photos, Apple M1 CPU.',
+    'evaluation/latency/latency.json'],
 ];
 
 container.append(section('Benchmark results',
