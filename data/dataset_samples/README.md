@@ -62,7 +62,7 @@ are AI-generated: they carry the file names of the generated batches sampled in
 and each generated batch comes with a generation plan and the image prompts.
 
 Two consequences, both recorded in the
-[v9 results](../../Object-Detection-v9/RESULTS.md):
+[v9 results](../../Object-Detection/v9/RESULTS.md):
 
 - v9 is a mix of real and generated images, so its scores do not show
   performance on real photos alone.

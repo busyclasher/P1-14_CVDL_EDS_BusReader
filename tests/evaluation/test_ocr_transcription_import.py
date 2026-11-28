@@ -9,7 +9,7 @@ from scripts.import_ocr_transcriptions import import_labels
 
 
 REPO = Path(__file__).resolve().parents[2]
-WORKSPACE = REPO / "evaluation/ocr_annotations/v4-reviewed-01"
+WORKSPACE = REPO / "OCR/annotations/v4-reviewed-01"
 RAW = WORKSPACE / "submissions/codi-01/raw"
 
 

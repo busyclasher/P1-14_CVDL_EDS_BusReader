@@ -25,7 +25,7 @@ from ocr_human_review_page import human_page  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 V4 = REPO / '.cache/ocr_datasets/v4-reviewed-01/train/front_eds_route'
-LABELS = REPO / 'evaluation/ocr_dataset/labels.csv'
+LABELS = REPO / 'OCR/dataset/labels.csv'
 SRC = re.compile(r'\d+_(.+?)_(?:jpg|jpeg|png)\.rf\.')
 
 

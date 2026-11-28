@@ -6,9 +6,9 @@ Start on `bren-object-detection`. Read this page, then the linked crop and evalu
 
 | Location | Use |
 | --- | --- |
-| [`ocr_handoff/`](../../../evaluation/object_detection/01760a841333/runs/v4-reviewed-01/ocr_handoff/README.md) | Committed v4 **validation-only** crops, `manifest.json`, and blank `transcriptions_template.csv`. Start here without downloading the full dataset. |
-| [`OCR_HANDOFF.md`](../../../evaluation/object_detection/01760a841333/runs/v4-reviewed-01/OCR_HANDOFF.md) | Crop counts, export settings, provenance, and split limitations. |
-| [`OBJECT_DETECTION_DEPLOYMENT.md`](../../OBJECT_DETECTION_DEPLOYMENT.md) | Four-class mapping, selected detector hash, installation and inference contract. |
+| [`ocr_handoff/`](../../../Object-Detection/v4/01760a841333/runs/v4-reviewed-01/ocr_handoff/README.md) | Committed v4 **validation-only** crops, `manifest.json`, and blank `transcriptions_template.csv`. Start here without downloading the full dataset. |
+| [`OCR_HANDOFF.md`](../../../Object-Detection/v4/01760a841333/runs/v4-reviewed-01/OCR_HANDOFF.md) | Crop counts, export settings, provenance, and split limitations. |
+| [`OBJECT_DETECTION_DEPLOYMENT.md`](../../../Object-Detection/DEPLOYMENT.md) | Four-class mapping, selected detector hash, installation and inference contract. |
 | [`backend/app/services/ocr/`](../../../backend/app/services/ocr) | Existing EasyOCR, Tesseract and TrOCR adapters plus shared resize logic in `registry.py`. |
 | [`pipeline.py`](../../../backend/app/services/pipeline.py) | Detector-to-crop-to-OCR flow and field ownership. Keep OCR text separate from reference matching. |
 | [`MANIFEST_FORMAT.md`](../../../backend/app/evaluation/MANIFEST_FORMAT.md) and [`manifest.example.json`](../../../backend/app/evaluation/manifest.example.json) | Required **image-level** reviewed manifest for the application benchmark. This is a different format from the crop transcription CSV. |
@@ -20,7 +20,7 @@ The crop package has 221 annotation crops and 160 detector-predicted crops from 
 ## Current state
 
 - The application exposes `/detect`, `/models`, and `/evaluation`; its comparison path detects each image once and shares crops across the three OCR engines.
-- EasyOCR has a historical **baseline detector** integration check with raw readings and timing at [`easyocr_integration_verification.json`](../../../evaluation/object_detection/bf938f526d2c/runs/baseline-01/deployment/easyocr_integration_verification.json). It is not a v4 OCR benchmark or an accuracy score. [`verify_easyocr_integration.py`](../../../scripts/verify_easyocr_integration.py) hardcodes the old dataset, output path and `0.20` threshold; update it or create a new v4 script before using it for v4 evidence.
+- EasyOCR has a historical **baseline detector** integration check with raw readings and timing at [`easyocr_integration_verification.json`](../../../Object-Detection/baseline/bf938f526d2c/runs/baseline-01/deployment/easyocr_integration_verification.json). It is not a v4 OCR benchmark or an accuracy score. [`verify_easyocr_integration.py`](../../../scripts/verify_easyocr_integration.py) hardcodes the old dataset, output path and `0.20` threshold; update it or create a new v4 script before using it for v4 evidence.
 - Tesseract requires a system executable with English language data. The supplied fine-tuned TrOCR requires hydrated local weights; a Git LFS pointer alone will not run it. Check engine availability in `/models` and record failures explicitly.
 - No reviewed OCR transcription manifest or measured v4 OCR accuracy is committed. Detector mAP is not text accuracy. The reference CSV and filenames are not text ground truth.
 - Full v4 source images, trained detector weights and OCR model caches are Git-ignored. A Git pull supplies the committed validation crops, but not the full dataset or checkpoint. Brendan has prepared local transfer files below for Cody.

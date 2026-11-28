@@ -48,12 +48,12 @@ def build(output, root=ROOT, training=None, valid_manifest=None, valid_layout=No
     if output.exists():
         raise FileExistsError('Refusing existing output: ' + str(output))
     packet = root/'.runtime/ocr-task-files-20261116'
-    training = training or root/'evaluation/ocr_training/train_labels_final.csv'
-    valid_manifest = valid_manifest or root/'evaluation/ocr_scoring/normalised-v4-valid-human-corrected/manifest.json'
+    training = training or root/'OCR/training/train_labels_final.csv'
+    valid_manifest = valid_manifest or root/'OCR/scoring/normalised-v4-valid-human-corrected/manifest.json'
     inputs = [Path(training), Path(valid_manifest), packet/'labels/training.source.csv',
               packet/'labels/validation_labels.proposals.csv',
               packet/'layouts/training_existing/manifest.json',
-              Path(valid_layout).resolve() if valid_layout else root/'evaluation/ocr_layouts/v4-lines-v1/manifest.json',
+              Path(valid_layout).resolve() if valid_layout else root/'OCR/layouts/v4-lines-v1/manifest.json',
               packet/'weights/models.lock.json']
     before = {str(p.relative_to(root)):sha(p) for p in inputs}
     train = csv_rows(training)

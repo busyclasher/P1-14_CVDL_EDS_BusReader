@@ -34,7 +34,7 @@ rows = []
 # ---- train: 387 Codex labels, 3-copy consensus ----
 src = {r['crop'].split('/')[-1]: r for r in csv.DictReader(open(os.path.join(pkg, 'labels/training.source.csv')))}
 spot = {r['crop'].split('/')[-1] for r in csv.DictReader(open(os.path.join(pkg, 'human_review/train_spotcheck/checks.csv')))}
-for r in csv.DictReader(open(os.path.join(repo, 'evaluation/ocr_training/train_labels_final.csv'))):
+for r in csv.DictReader(open(os.path.join(repo, 'OCR/training/train_labels_final.csv'))):
     s = src[r['crop'].split('/')[-1]]
     p = os.path.join(repo, r['crop'])
     rows.append(dict(review_id=s['review_id'], split='train', input_set='annotation', field=r['field'],
@@ -46,7 +46,7 @@ for r in csv.DictReader(open(os.path.join(repo, 'evaluation/ocr_training/train_l
 # ---- valid: 258 rows (194 user-typed + 77 Codex, minus 13 train-scene overlaps) ----
 vsrc = {r['review_id']: r for r in csv.DictReader(open(os.path.join(pkg, 'labels/validation.source.csv')))}
 origin = {'Codi': 'human_typed_by_team', 'Codex': 'codex_ai'}
-review_path = os.path.join(repo, 'evaluation/ocr_review/human-verification-20261116/validation.source.corrected-P065.csv')
+review_path = os.path.join(repo, 'OCR/review/human-verification-20261116/validation.source.corrected-P065.csv')
 reviewed = {r['review_id']: r for r in csv.DictReader(open(review_path))} if os.path.isfile(review_path) else {}
 for r in csv.DictReader(open(os.path.join(pkg, 'labels/validation_labels.proposals.csv'))):
     s = vsrc[r['review_id']]

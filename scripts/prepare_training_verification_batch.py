@@ -139,8 +139,8 @@ def prepare(workspace, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workspace", type=Path, default=Path("evaluation/ocr_training/v4-reviewed-01-ai-01"))
-    parser.add_argument("--output", type=Path, default=Path("evaluation/ocr_training/v4-human-verification-01"))
+    parser.add_argument("--workspace", type=Path, default=Path("OCR/training/v4-reviewed-01-ai-01"))
+    parser.add_argument("--output", type=Path, default=Path("OCR/training/v4-human-verification-01"))
     args = parser.parse_args()
     rows = prepare(args.workspace, args.output)
     print(f"Prepared {len(rows)} pending human-review crops in {args.output}")

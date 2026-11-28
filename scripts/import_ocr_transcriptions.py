@@ -198,7 +198,7 @@ def main():
     parser.add_argument("--predictions", type=Path, required=True)
     parser.add_argument("--reviewer", required=True)
     parser.add_argument("--reviewed-at", required=True, help="Actual review date YYYY-MM-DD")
-    parser.add_argument("--workspace", type=Path, default=Path("evaluation/ocr_annotations/v4-reviewed-01"))
+    parser.add_argument("--workspace", type=Path, default=Path("OCR/annotations/v4-reviewed-01"))
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     audit = import_labels(args.workspace, args.annotations, args.predictions, args.output, args.reviewer, args.reviewed_at)

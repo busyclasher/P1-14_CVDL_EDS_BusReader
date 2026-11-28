@@ -35,7 +35,7 @@ from export_ocr_finetune_bundle import pairing  # noqa: E402
 CHANGED = ('train.tsv', 'charset.txt', 'skipped.csv', 'joined.csv', 'bundle_manifest.json')
 
 
-PADDLE_CTC_STEPS = 40  # must match ctc_steps in colab/ocr_finetune/train_paddle.py
+PADDLE_CTC_STEPS = 40  # must match ctc_steps in OCR/colab/ocr_finetune/train_paddle.py
 
 
 def ctc_need(text):

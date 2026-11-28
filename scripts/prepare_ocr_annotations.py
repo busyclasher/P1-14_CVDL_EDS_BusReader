@@ -15,7 +15,7 @@ import tarfile
 import tempfile
 
 
-PACKAGE = "evaluation/object_detection/01760a841333/runs/v4-reviewed-01/ocr_handoff"
+PACKAGE = "Object-Detection/v4/01760a841333/runs/v4-reviewed-01/ocr_handoff"
 TEXT_FIELDS = {"front_eds_num", "front_eds_route", "front_eds_destination"}
 ORIGINAL_COLUMNS = ["crop", "image", "label", "transcription", "review_status"]
 EXTRA_COLUMNS = [
@@ -191,7 +191,7 @@ def prepare(source, output, provenance):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ref", default="origin/bren-object-detection", help="Git ref resolved once to an immutable commit")
-    parser.add_argument("--output", type=Path, default=Path("evaluation/ocr_annotations/v4-reviewed-01"))
+    parser.add_argument("--output", type=Path, default=Path("OCR/annotations/v4-reviewed-01"))
     args = parser.parse_args()
     repo = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip())
     output = args.output.absolute()

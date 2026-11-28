@@ -22,7 +22,7 @@ data/
 | --- | --- | --- | --- |
 | Roboflow Front EDS v9, source-stem isolated | 6,858 / 294 / 299 | Latest detector experiment | [training/README.md](training/README.md#v9) |
 | Roboflow Front EDS v4, reviewed | 735 / 53 / 53 | **Detector used by the app** | [training/README.md](training/README.md#v4) |
-| OCR crops and line images | 387 / 258 / 118 crops | OCR fine-tuning and scoring | [evaluation/ocr_dataset](../evaluation/ocr_dataset/README.md) |
+| OCR crops and line images | 387 / 258 / 118 crops | OCR fine-tuning and scoring | [OCR/dataset](../OCR/dataset/README.md) |
 | Route reference table | 1 CSV | Reference matching | [reference/README.md](reference/README.md) |
 
 Earlier exports (`2026-10-24`, 479 images; `2026-10-30-torchvision`, 470

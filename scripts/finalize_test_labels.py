@@ -1,4 +1,4 @@
-"""Turn an exported confirm-page CSV into evaluation/ocr_review/test_labels.csv.
+"""Turn an exported confirm-page CSV into OCR/review/test_labels.csv.
 
 Refuses unless every test crop was confirmed by a human. Also reports how often
 the AI proposal was corrected (cite this beside the test scores).

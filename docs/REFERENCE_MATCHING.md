@@ -369,12 +369,12 @@ Git LFS installed):
 git fetch origin OCR bren-object-detection
 git lfs install
 git restore --source origin/OCR --worktree -- models/paddleocr-finetuned models/paddleocr-pretrained
-git restore --source origin/bren-object-detection --worktree -- YOLO_Weights/yolo11s-best.pt
+git restore --source origin/bren-object-detection --worktree -- Object-Detection/weights/yolo11s-best.pt
 mkdir models\local\yolo
 move models\paddleocr-finetuned models\local\paddleocr
 move models\paddleocr-pretrained models\local\paddleocr-pretrained
-move YOLO_Weights\yolo11s-best.pt models\local\yolo\best.pt
-rmdir YOLO_Weights
+move Object-Detection/weights\yolo11s-best.pt models\local\yolo\best.pt
+rmdir Object-Detection/weights
 ```
 
 `git restore --worktree` writes the files without staging them, and `models/local/` is gitignored, so nothing
@@ -508,7 +508,7 @@ photos without line reads measured 250 ms median, 351 ms p95; on 22 Nov, in one 
 line reads and 277 ms / 412 ms with them. At p95 a frame takes under 0.5 s on this CPU, so sampling one frame
 every 0.5–1 s leaves headroom. A GPU mainly shortens detection (Brendan measured YOLO11s at 26 ms median,
 37 ms p95 on his GPU). Cody's OCR runs measured about 65 ms per crop for PaddleOCR on a Mac CPU
-(`evaluation/ocr_runs/*/predictions.jsonl` on the OCR branch).
+(`OCR/runs/*/predictions.jsonl` on the OCR branch).
 
 Example cases worth trying:
 

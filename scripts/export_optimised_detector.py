@@ -8,7 +8,7 @@ and, for the OpenVINO formats, openvino and nncf):
 
 Exports go to models/detector/ (ignored by Git). Set EDS_DETECTOR_WEIGHTS to an export to use
 it in the app. Results go to
-evaluation/detector_optimisation/results.json. Every format runs on the CPU on the same sample
+Object-Detection/optimisation/results.json. Every format runs on the CPU on the same sample
 photos with the app's settings (640 px, confidence 0.50, NMS IoU 0.70). Agreement counts a
 PyTorch box as matched when the exported model finds a box of the same class with IoU >= 0.5.
 The INT8 model is calibrated on the sample photos.
@@ -33,9 +33,9 @@ from PIL import Image
 os.environ.setdefault('YOLO_AUTOINSTALL', 'false')
 
 ROOT = Path(__file__).resolve().parents[1]
-CHECKPOINT = ROOT / 'evaluation/object_detection/01760a841333/runs/v4-reviewed-01/checkpoints/yolo11s-best.pt'
+CHECKPOINT = ROOT / 'Object-Detection/v4/01760a841333/runs/v4-reviewed-01/checkpoints/yolo11s-best.pt'
 EXPORT_DIR = ROOT / 'models/detector'
-OUT = ROOT / 'evaluation/detector_optimisation/results.json'
+OUT = ROOT / 'Object-Detection/optimisation/results.json'
 SAMPLES = ROOT / 'data/samples'
 SETTINGS = dict(imgsz=640, conf=.50, iou=.70, max_det=100, device='cpu', verbose=False)
 FORMATS = {

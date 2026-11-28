@@ -19,7 +19,7 @@ the current checked-out app or coursework requires road-name recognition.
 
 ## Open the workspace
 
-Start in [the prepared workspace](../../../evaluation/ocr_annotations/v4-reviewed-01/).
+Start in [the prepared workspace](../../../OCR/annotations/v4-reviewed-01/).
 
 | File | Purpose |
 | --- | --- |
@@ -83,7 +83,7 @@ separate schema requiring an explicit conversion step.
 
 ## Human review procedure
 
-Numbered [human review batches](../../../evaluation/ocr_annotations/v4-reviewed-01/human_review/README.md)
+Numbered [human review batches](../../../OCR/annotations/v4-reviewed-01/human_review/README.md)
 provide 18 annotation sheets (`A001`–`A157`) and 13 prediction sheets
 (`P001`–`P114`), with up to nine crops per sheet. Their submission templates
 retain every original working-row value and append neutral IDs/sheet names;
@@ -179,7 +179,7 @@ reference similarity.
 
 The user supplied both complete ID sets and identified **Codi** as reviewer,
 with an actual review date of **7 November 2026**. The
-[new import](../../../evaluation/ocr_annotations/v4-reviewed-01/submissions/codi-01/README.md)
+[new import](../../../OCR/annotations/v4-reviewed-01/submissions/codi-01/README.md)
 preserves raw submissions and joins labels to the crop metadata. It is separate
 from the original pending templates and Jun Yong's earlier legibility-only draft.
 All 271 IDs are present without duplicates. Submitted quality totals are

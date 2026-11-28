@@ -36,7 +36,7 @@ def audit(workspace):
         for g in image["ground_truth"]
     }
     validation = json.loads(Path(
-        "evaluation/ocr_annotations/v4-reviewed-01/source/manifest.json"
+        "OCR/annotations/v4-reviewed-01/source/manifest.json"
     ).read_text())
     validation_hashes = {im["image_sha256"] for im in validation["images"]}
     state_counts = Counter()
@@ -131,7 +131,7 @@ def audit(workspace):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path, default=Path(
-        "evaluation/ocr_training/v4-reviewed-01-ai-01"
+        "OCR/training/v4-reviewed-01-ai-01"
     ))
     args = parser.parse_args()
     result = audit(args.workspace)

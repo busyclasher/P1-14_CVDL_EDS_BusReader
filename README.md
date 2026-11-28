@@ -264,7 +264,7 @@ lines with a fixed line layout so every OCR model reads the same input.
 | Route hold-out | 139 | Typed by a team member without any suggestion | Extra check on route text |
 
 Unreadable parts are marked `[UNK]` and only fully legible crops are scored.
-Details: [docs/OCR_README.md](docs/OCR_README.md).
+Details: [OCR/README.md](OCR/README.md).
 
 ### 4.3 Route reference table
 
@@ -335,6 +335,29 @@ data and compared on validation:
 then the confidence threshold (0.50) was chosen on validation, and only then was
 the test split evaluated once.
 
+**Why these choices.** Each setting below is either measured in this project's
+training logs or is a standard practice; the evidence column says which.
+
+| Choice | Reason | Evidence |
+| --- | --- | --- |
+| Start from COCO-pretrained weights and fine-tune the whole network | 354 real photos (735 training images) are far too few to learn visual features from zero. COCO weights already respond to edges, shapes and texture; fine-tuning every layer lets them adapt to LED dot text, which looks unlike COCO objects. | Standard transfer learning; `pretrained` in each run's `args.yaml` |
+| YOLO11n and YOLO11s, with DETR as a contrast | YOLO11 is a one-stage detector built for real-time use, which the Live page needs. Two sizes test whether extra capacity helps the small text boxes. DETR tests a different design: transformer, set prediction, no NMS. | Table above |
+| 640 px input | The size the YOLO11 COCO weights were trained at, and fast enough for Live. 800 px was tested (strategy B): YOLO11s scored 65.3% against 68.4% for strategy A at 640 px, and needed half the batch. | [v9 results](Object-Detection/v9/RESULTS.md) |
+| AdamW, learning rate 0.00125, 3 warm-up epochs, linear decay (YOLO) | Ultralytics `optimizer=auto` picks AdamW for short runs and sets the rate to 0.002 × 5 / (4 + classes) = 0.00125 for 4 classes. Warm-up keeps early updates small so they do not damage the pretrained weights. | The `lr/pg0` column of each `results.csv` peaks at 0.0012 |
+| AdamW, learning rate 1e-5, weight decay 1e-4 (DETR) | The rate the DETR authors used for the pretrained backbone; a low rate protects pretrained weights on a small dataset. | DETR paper; `settings.json` |
+| Up to 60 epochs, early stopping after 15 without improvement | Training stops once validation mAP stops improving, and the kept checkpoint is the best validation epoch, not the last. On v9 the baselines stopped at epochs 21 to 23 (best at 6 to 8). On v4, YOLO11s used all 60 epochs (best at 51), so a longer run might have gained slightly. | `results.csv` of each run |
+| Batch 4 (v4), 32 (v9) | v4 has 735 training images, so batch 4 still gives 184 updates per epoch. For the 6,858 v9 images, batch 32 gives steadier gradients and shorter epochs. The 800 px runs used 16, and DETR used 2 images × 16 accumulation steps, to fit GPU memory. | `args.yaml`, DETR `settings.json` |
+| No mosaic, flips, rotation or colour change inside YOLO | Flips mirror the text, mosaic cuts panels away from the text boxes inside them, and the Roboflow export already adds small rotation, brightness, blur and noise changes. | [Tuning plan](Object-Detection/TUNING_PLAN.md) |
+| Gentle augmentation for v9 (strategy A) | Without augmentation the v9 baselines peaked by epoch 6 to 8. With 2% shifts, 10% scaling and 8% brightness changes, YOLO11s kept improving until epoch 32 and scored 68.4% against 63.9%. | `results.csv`, [v9 results](Object-Detection/v9/RESULTS.md) |
+| Select by validation mAP50:95 | It averages box overlap from 0.50 to 0.95, so it rewards tight boxes. Loose boxes cut or pad the text crops that OCR reads. | Standard COCO metric |
+| Confidence 0.50, NMS IoU 0.70 | A five-point validation sweep gave the best F1 at 0.50, with no detections on the 10 empty validation images. NMS 0.70 is the Ultralytics default; 0.50 changed validation mAP50:95 by only 0.002. | [v4 results](Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md) |
+| Seed 42 | Repeatable runs. | `args.yaml` |
+
+DETR was still improving when training ended (lowest validation loss at epoch
+48 of 60 on v4 and 57 of 60 on v9). The DETR authors trained for 300 to 500
+epochs, so DETR's scores here show what it reaches within the same budget as
+YOLO, not its best possible result.
+
 **Detector in the app (v4 dataset).**
 
 ```mermaid
@@ -347,7 +370,7 @@ xychart-beta
 
 Held-out test (53 images): mAP50 0.631, mAP50:95 0.327, one false detection on
 12 empty images, median 26 ms per image on a CUDA GPU.
-[Full results](evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md).
+[Full results](Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md).
 
 **Training-strategy experiments (v9 dataset).** With the larger v9 dataset, two
 strategies were tested on top of each YOLO baseline:
@@ -371,10 +394,10 @@ set includes AI-generated scenes, and other versions of some of those scenes are
 in the training split, so the v9 test score is likely higher than it would be on
 unseen real photos.
 DETR was the weakest on both datasets and produced the most false detections on
-empty images. [v9 results](Object-Detection-v9/RESULTS.md),
-[experiment design](docs/OBJECT_DETECTION_YOLO_TUNING_PLAN.md),
-[benchmark notebook](notebooks/object_detection_benchmark.ipynb),
-[archive of the earlier v4 runs](Object-Detection-v4/README.md).
+empty images. [v9 results](Object-Detection/v9/RESULTS.md),
+[experiment design](Object-Detection/TUNING_PLAN.md),
+[benchmark notebook](Object-Detection/notebooks/object_detection_benchmark.ipynb),
+[all detector runs](Object-Detection/README.md).
 
 The app still runs the v4 YOLO11s: the OCR, matching and speed results below
 were measured with it. The v9 model has not been installed in the app.
@@ -402,8 +425,24 @@ Three OCR models with different designs were fine-tuned on the same line images
 
 All three: learning rate 5e-5, batch 8, up to 20 epochs, no augmentation, and
 the checkpoint with the lowest validation character error rate (CER) kept.
-CER was used instead of each framework's default accuracy measure because it
-counts single-letter errors, and one wrong letter can change a destination.
+EasyOCR and TrOCR stopped early after 3 epochs without improvement; PaddleOCR
+ran all 20 epochs.
+
+**Why these choices.**
+
+| Choice | Reason | Evidence |
+| --- | --- | --- |
+| Three models of different design | Tests which recogniser family reads LED dot text best: a CNN with CTC decoding, a CNN with a BiLSTM and CTC, and a transformer encoder-decoder. | Results below |
+| Fine-tune pretrained recognisers | 366 training line images are too few to learn reading from zero; the pretrained models already read printed English. | Pretrained columns in the chart below |
+| Same learning rate, batch and epoch limit for all three | Keeps the comparison fair: only each framework's own optimiser and schedule differ. | [Training settings](OCR/colab/ocr_finetune/README.md) |
+| Learning rate 5e-5 | A small rate stops a pretrained recogniser from forgetting general text reading while it adapts to 366 lines. The best epochs came early (TrOCR epoch 2, EasyOCR epoch 10). | `epoch_log.csv`, `selection.json` |
+| Each framework's own optimiser and schedule | Each model is trained with the recipe its authors provide (PaddleOCR config, EasyOCR trainer, Hugging Face trainer). | Training scripts in `OCR/colab/ocr_finetune/` |
+| 10% warm-up for TrOCR | An earlier TrOCR run without warm-up reached only 65.6% validation CER; with warm-up it reached 20.2%. | [Fine-tuning notes](OCR/colab/ocr_finetune/README.md) |
+| Early stopping with patience 3 (EasyOCR, TrOCR) | Stops when validation CER stops improving. PaddleOCR's training tool runs a fixed number of epochs; its checkpoint is still chosen by validation CER. | `epoch_log.csv` |
+| No extra augmentation | The training crops already carry the Roboflow augmentation: the 387 crops are 129 groups of three augmented copies of each photo (rotation, brightness, exposure, blur, noise). | [Labels](OCR/README.md) |
+| Checkpoint chosen by validation crop CER | CER counts single-letter errors, and one wrong letter can change a destination. Each framework's default accuracy measure does not. | `selection.json` |
+| PP-OCRv5 **mobile** recogniser | The smaller PaddleOCR recogniser, made for CPUs and edge devices; the app runs on CPU locally and on Azure. Its fine-tuned weights are 7.8 MB. | `models/paddleocr-finetuned/` |
+| Selection rule: best on at least two of CER, WER and exact match | Avoids choosing on a single metric. | [OCR results](OCR/OCR_RESULTS.md) |
 
 ```mermaid
 xychart-beta
@@ -431,10 +470,10 @@ were tested:
 | Round 2 (18 Nov) | 2,169 rendered sign-text lines | Test CER: PaddleOCR 8.2% → 9.8%, TrOCR 17.4% → 34.6%, EasyOCR 21.6% → 19.5% | No |
 | EDS lines (25 Nov) | 502 lines cut from AI-generated sign images | PaddleOCR validation crop CER 15.2% → 14.1%, exact match 77.7% → 75.4% (not run on test) | No |
 
-The real-only round 1 model stays in the app. [Round 2 results](evaluation/OCR_RESULTS_SYNTHETIC.md),
-[EDS-line run](evaluation/ocr_training/eds-20261125-123556/README.md).
+The real-only round 1 model stays in the app. [Round 2 results](OCR/OCR_RESULTS_SYNTHETIC.md),
+[EDS-line run](OCR/training/eds-20261125-123556/README.md).
 
-[Full OCR results](evaluation/OCR_RESULTS.md), [fine-tuning code and settings](colab/ocr_finetune/README.md).
+[Full OCR results](OCR/OCR_RESULTS.md), [fine-tuning code and settings](OCR/colab/ocr_finetune/README.md).
 
 ### 5.4 Reference matching
 
@@ -493,6 +532,13 @@ flowchart TD
     G -- No --> T["Wait until 3 s after<br/>the last announcement"]
     T --> V["Speak, nearest bus first<br/>ElevenLabs → browser voice fallback"]
 ```
+
+Why these rules: a full match is already confirmed against the route table, so
+it is spoken at once. A partial match waits for a second frame that agrees, so a
+single misread frame does not trigger speech; this costs one extra frame, about
+0.4 s at the measured 2.8 frames per second. The 3 s gap stops two buses being
+read back to back. The 3 s value was set by the team and has not been tested
+with users.
 
 Example sentences:
 - English: "Bus 1 7 4 to Kampong Bahru Bus Terminal, via Corporation Road."
@@ -601,7 +647,7 @@ the app with an export:
 EDS_DETECTOR_WEIGHTS=models/detector/yolo11s-v4_openvino_model bash scripts/run.sh
 ```
 
-[Full comparison](evaluation/detector_optimisation/README.md).
+[Full comparison](Object-Detection/optimisation/README.md).
 
 ---
 
@@ -662,9 +708,9 @@ No study with visually impaired users has been run yet (see
 
 | Stage | Test result | Source |
 | --- | --- | --- |
-| Detection, app model (v4 YOLO11s) | mAP50 0.631, mAP50:95 0.327 (53 images) | [RESULTS.md](evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md) |
-| Detection, latest experiment (v9 YOLO11s-A) | mAP50 0.905, mAP50:95 0.682 (299 images)\*\* | [RESULTS.md](Object-Detection-v9/RESULTS.md) |
-| OCR (fine-tuned PaddleOCR) | Exact match 64.4% → 82.2%, CER 11.6% → 8.2% (45 crops)\* | [OCR_RESULTS.md](evaluation/OCR_RESULTS.md) |
+| Detection, app model (v4 YOLO11s) | mAP50 0.631, mAP50:95 0.327 (53 images) | [RESULTS.md](Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md) |
+| Detection, latest experiment (v9 YOLO11s-A) | mAP50 0.905, mAP50:95 0.682 (299 images)\*\* | [RESULTS.md](Object-Detection/v9/RESULTS.md) |
+| OCR (fine-tuned PaddleOCR) | Exact match 64.4% → 82.2%, CER 11.6% → 8.2% (45 crops)\* | [OCR_RESULTS.md](OCR/OCR_RESULTS.md) |
 | Reference matching | Destinations 68.8% → 93.8% correct, 0 wrong (16 displays)\* | [REFERENCE_MATCHING_RESULTS.md](evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) |
 | Speech wording | Destinations heard exactly 20.4% → 62.2% (Whisper) | [evaluation/tts](evaluation/tts/README.md) |
 | Speed (Apple M1, CPU) | Median 357 ms per frame, p95 713 ms (135 requests) | [latency.json](evaluation/latency/latency.json) |
@@ -746,22 +792,27 @@ reference list it could read:
 ## 11. Project structure and tests
 
 ```text
+Object-Detection/   Detector: runs and results per dataset version, checkpoints, exports
+  baseline/  v4/  v9/     Runs for each dataset version (v4 = the app's detector)
+  weights/  optimisation/  notebooks/   Checkpoint backups, ONNX/OpenVINO exports, benchmark notebook
+OCR/                OCR: results, raw runs, scoring, labels, fine-tuning code and runs
+  runs/  scoring/  training/  colab/  dataset/  review/  layouts/  annotations/
+evaluation/         Whole-system results: matching, speech, latency, accessibility, generated-image benchmark
+data/               Route reference table, dataset samples, dataset documentation
+models/             Fine-tuned and pretrained PaddleOCR weights loaded by the app
 backend/app/        FastAPI app: API routes, detector, OCR, matching, speech
 frontend/           Pages (Live, Detect, Evaluation, How it works) and JS modules
 deploy/torchserve/  TorchServe handler, config and Dockerfile for the cloud image
 src/                Data-preparation library
 scripts/            Setup, launch, data preparation, training, evaluation, export
-colab/ocr_finetune/ OCR fine-tuning notebooks and training scripts
-notebooks/          Detector benchmark and data visual checks
-models/             Fine-tuned and pretrained PaddleOCR weights
-data/               Route reference table, dataset samples, dataset documentation
-evaluation/         v4 detector run (used by the app), OCR, matching, speech, latency, optimised exports
-Object-Detection-v9/  v9 detector experiment: 7 runs, results, checkpoints (Git LFS)
-Object-Detection-v4/  Archive of the earlier v4 detector runs and OCR handoff (Git LFS)
-YOLO_Weights/       Backup copies of the v4 and v9 YOLO checkpoints (Git LFS)
+notebooks/          Data visual checks
 tests/              Backend, frontend and browser tests
-docs/               Detailed documentation (older working notes in docs/archive/)
+docs/               Cross-cutting documentation (older working notes in docs/archive/)
 ```
+
+Each of `Object-Detection/` and `OCR/` has a README that indexes its folders:
+[Object-Detection/README.md](Object-Detection/README.md),
+[OCR/README.md](OCR/README.md).
 
 Three Python environments are used:
 
@@ -786,8 +837,8 @@ Further reading:
 | Topic | Document |
 | --- | --- |
 | Data | [data/README.md](data/README.md), [dataset samples](data/dataset_samples/README.md), [training datasets](data/training/README.md), [annotation guide](docs/annotation/guide.md), [data-preparation phases](docs/data_preparation/README.md) |
-| Detection | [all runs](evaluation/object_detection/README.md), [v9 results](Object-Detection-v9/RESULTS.md), [v4 archive](Object-Detection-v4/README.md), [benchmark notebook](notebooks/object_detection_benchmark.ipynb), [detector deployment](docs/OBJECT_DETECTION_DEPLOYMENT.md) |
-| OCR | [OCR overview](docs/OCR_README.md), [results](evaluation/OCR_RESULTS.md), [fine-tuning](colab/ocr_finetune/README.md) |
+| Detection | [overview and all runs](Object-Detection/README.md), [v4 results (app)](Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md), [v9 results](Object-Detection/v9/RESULTS.md), [benchmark notebook](Object-Detection/notebooks/object_detection_benchmark.ipynb), [detector deployment](Object-Detection/DEPLOYMENT.md) |
+| OCR | [overview and folder index](OCR/README.md), [results](OCR/OCR_RESULTS.md), [run index](OCR/runs/README.md), [fine-tuning](OCR/colab/ocr_finetune/README.md) |
 | Reference matching | [rules and settings](docs/REFERENCE_MATCHING.md), [results](evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) |
 | Speech | [wording evaluation](evaluation/tts/README.md) |
 | Hosting | [docs/HOSTING.md](docs/HOSTING.md) |
@@ -799,7 +850,7 @@ Further reading:
 
 | Member | Main responsibilities |
 | --- | --- |
-| Jun Yong Goh | Data preparation scripts, dataset documentation, reference matching, latency measurement |
+| Jun Yong Goh | Data preparation scripts, dataset documentation, object detection and OCR evaluation and experiments, reference matching, latency measurement |
 | Brendan Chan | Detection dataset (Roboflow v4, v9), detector training and benchmarks (YOLO11n/s, DETR), v9 training-strategy experiments |
 | Cody T. | OCR transcription, fine-tuning and evaluation of PaddleOCR, EasyOCR and TrOCR; ElevenLabs voices; low-vision display changes |
 | Sitt Min Naing | App integration, Live page, aiming hints, speech wording and its Whisper evaluation, OCR run with generated EDS lines |

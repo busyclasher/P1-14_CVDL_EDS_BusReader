@@ -339,10 +339,10 @@ def train_detr(args, splits, fingerprint, run_dir, device):
 def output_root_for(dataset):
     """Route the named v9 export and its backups to local, versioned folders."""
     if dataset.name == "2026-11-25-roboflow-v9-stem-isolated":
-        output_root = (ROOT / "Object-Detection-v9/object_detection").resolve()
+        output_root = (ROOT / "Object-Detection/v9").resolve()
         os.environ["EDS_OUTPUT_ROOT"] = str(output_root)
         os.environ["EDS_ARCHIVE_ROOT"] = str(output_root)
-        os.environ["EDS_YOLO_BACKUP_ROOT"] = str(ROOT / "YOLO_Weights/v9")
+        os.environ["EDS_YOLO_BACKUP_ROOT"] = str(ROOT / "Object-Detection/weights/v9")
         os.environ["EDS_YOLO_VIEW_ROOT"] = str(ROOT / ".runtime/object_detection_benchmark")
         os.environ["EDS_PRETRAINED_ROOT"] = str(ROOT / ".runtime/object_detection_benchmark/pretrained")
         return output_root

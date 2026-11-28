@@ -13,7 +13,7 @@ from scripts.prepare_local_ocr_training import parse_boxes, prepare, source_key
 
 
 REPO = Path(__file__).resolve().parents[2]
-PACKAGE = REPO / "evaluation/ocr_training/local88-01"
+PACKAGE = REPO / "OCR/training/local88-01"
 
 
 class LocalOCRTrainingTests(unittest.TestCase):

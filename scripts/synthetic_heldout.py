@@ -11,7 +11,7 @@ Sources (final human-confirmed text, plus the earlier dataset labels):
   validation  human-verification-20261116/validation.source.corrected-P065.csv
   test        test-confirmation-20261117/test.source.confirmed.csv
   route hold-out (full and partial) route-holdout-20261117/*.csv
-  evaluation/ocr_dataset/labels.csv rows with split valid/test
+  OCR/dataset/labels.csv rows with split valid/test
 """
 import csv
 import hashlib
@@ -20,16 +20,16 @@ import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REVIEW = ROOT / 'evaluation/ocr_review'
+REVIEW = ROOT / 'OCR/review'
 SOURCES = [
     (REVIEW / 'human-verification-20261116/validation.source.corrected-P065.csv', 'transcription', None),
     (REVIEW / 'test-confirmation-20261117/test.source.confirmed.csv', 'transcription', None),
     (REVIEW / 'route-holdout-20261117/route_holdout.source.csv', 'transcription', None),
     (REVIEW / 'route-holdout-20261117/route_holdout_partial.inventory.csv', 'transcription', None),
-    (ROOT / 'evaluation/ocr_dataset/labels.csv', 'text', {'valid', 'test'}),
+    (ROOT / 'OCR/dataset/labels.csv', 'text', {'valid', 'test'}),
 ]
 MIN_PARTIAL_KEY = 4
-PADDLE_CTC_STEPS = 40  # must match ctc_steps in colab/ocr_finetune/train_paddle.py
+PADDLE_CTC_STEPS = 40  # must match ctc_steps in OCR/colab/ocr_finetune/train_paddle.py
 FIELDS = ('bus_number', 'destination', 'route_text')
 
 

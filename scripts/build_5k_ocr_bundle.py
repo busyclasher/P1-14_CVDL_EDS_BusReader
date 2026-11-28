@@ -10,7 +10,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / '.runtime/ocr_finetune_bundle-20261119-synv2-candidate.zip'
 OUTPUT = ROOT / '.runtime/ocr_finetune_bundle-20261120-5k.zip'
-AUDIT = ROOT / 'evaluation/ocr_training/5k-20261120'
+AUDIT = ROOT / 'OCR/training/5k-20261120'
 
 
 def digest(data):
@@ -31,7 +31,7 @@ def main():
     assert len(real) == 366
     entries = {r['review_id']: r for r in manifest['synthetic']['crops']}
     reviewed = {r['review_id'] for r in csv.DictReader(
-        (ROOT/'evaluation/ocr_training/synthetic-v2-audit-20261119/synthetic_v2_human_spotcheck.csv').open())}
+        (ROOT/'OCR/training/synthetic-v2-audit-20261119/synthetic_v2_human_spotcheck.csv').open())}
     assert len(reviewed) == 100 and reviewed <= entries.keys()
     selected = set()
     quotas = {'bus_number': 1854, 'destination': 1854, 'route_text': 926}

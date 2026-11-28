@@ -38,7 +38,7 @@ def main():
         raise SystemExit("Refusing to overwrite an export or ZIP")
     manifest = json.loads(a.manifest.read_text())
     original = {r["review_id"]: r for r in csv.DictReader(
-        (ROOT / "evaluation/ocr_dataset/labels.csv").open(encoding="utf-8"))}
+        (ROOT / "OCR/dataset/labels.csv").open(encoding="utf-8"))}
     records = [json.loads(s) for s in (a.matching / "matching_inputs.jsonl").read_text().splitlines()]
     matching = {r["review_id"]: r for r in records if r["field"] != "front_eds"}
     rows = []

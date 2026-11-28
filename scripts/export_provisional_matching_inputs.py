@@ -12,8 +12,8 @@ area (at least 50%); otherwise it gets its own id and display_assignment=none.
 
 Usage:
   python3 scripts/export_provisional_matching_inputs.py \
-    --run evaluation/ocr_runs/paddleocr-pretrained-valid \
-    --scoring evaluation/ocr_scoring/normalised-v4-valid-human-corrected \
+    --run OCR/runs/paddleocr-pretrained-valid \
+    --scoring OCR/scoring/normalised-v4-valid-human-corrected \
     --output .runtime/ocr-matching-provisional-20261117
 """
 import argparse

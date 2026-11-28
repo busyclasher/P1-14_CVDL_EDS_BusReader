@@ -134,8 +134,8 @@ def freeze(workspace, decisions_path, proposal_run, output, version):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workspace", type=Path, default=ROOT / "evaluation/ocr_annotations/v4-reviewed-01")
-    parser.add_argument("--proposal-run", type=Path, default=ROOT / "evaluation/ocr_runs/easyocr-v4-mps-baseline-02")
+    parser.add_argument("--workspace", type=Path, default=ROOT / "OCR/annotations/v4-reviewed-01")
+    parser.add_argument("--proposal-run", type=Path, default=ROOT / "OCR/runs/easyocr-v4-mps-baseline-02")
     parser.add_argument("--decisions", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--version", default="v4-lines-v1")

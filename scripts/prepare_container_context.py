@@ -9,7 +9,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DETECTOR_CONFIG = Path(
-    'evaluation/object_detection/01760a841333/runs/v4-reviewed-01/detector_config.json'
+    'Object-Detection/v4/01760a841333/runs/v4-reviewed-01/detector_config.json'
 )
 # Hash of the project's fine-tuned TrOCR LFS artifact in commit a5cead0.
 TROCR_CHECKPOINT_SHA256 = '3783be7c23cd38e84cc2215ca678f63aae59af665e3b164f97c7bf1e07b10fe4'

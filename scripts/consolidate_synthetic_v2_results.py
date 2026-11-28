@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SNAP = ROOT / 'evaluation/ocr_scoring/normalised-v8-layoutv3'
-AUDIT = ROOT / 'evaluation/ocr_training/synthetic-v2-audit-20261119'
-OUTPUT = ROOT / 'evaluation/OCR_RESULTS_SYNTHETIC_V2.md'
+SNAP = ROOT / 'OCR/scoring/normalised-v8-layoutv3'
+AUDIT = ROOT / 'OCR/training/synthetic-v2-audit-20261119'
+OUTPUT = ROOT / 'OCR/OCR_RESULTS_SYNTHETIC_V2.md'
 MODELS = [('paddleocr', 'PaddleOCR'), ('trocr', 'TrOCR'), ('easyocr', 'EasyOCR')]
 FIELDS = [('front_eds_num', 'number'), ('front_eds_destination', 'destination'),
           ('front_eds_route', 'route'), ('all', '**all fields**')]
@@ -143,7 +143,7 @@ def main():
               '| 8: results | This document consolidates existing measured scores and explicitly pending v2 cells |', '',
               'Upload instructions, notebook, data/code ZIP hashes and review material: '
               '[v2 preparation audit](ocr_training/synthetic-v2-audit-20261119/README.md). '
-              'The notebook is `colab/ocr_finetune/ocr_finetune_synthetic_v2.ipynb`. '
+              'The notebook is `OCR/colab/ocr_finetune/ocr_finetune_synthetic_v2.ipynb`. '
               'Return each best/ ZIP, config, epoch log, selection, RUN_ID and input receipt. '
               'The historical synthetic runners hard-code old run names; do not run them '
               'unchanged against v2 weights and overwrite/reuse old outputs.', '',

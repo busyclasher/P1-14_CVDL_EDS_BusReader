@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT))
 from backend.app.evaluation.crop_scoring import build_report, normalise_text
 from export_provisional_matching_inputs import covered, panel_ref
 
-SNAPSHOT = ROOT / 'evaluation/ocr_scoring/normalised-v8-layoutv3'
+SNAPSHOT = ROOT / 'OCR/scoring/normalised-v8-layoutv3'
 VALID_SUFFIX = '-valid-layoutv3'  # frozen layout v4-lines-v3
 RUN_DIR = {'train': '-train', 'valid': VALID_SUFFIX, 'test': '-test'}
 VALID_METADATA = ROOT / '.runtime/ocr-task-files-20261116/metadata/validation_detector_manifest.json'
@@ -57,7 +57,7 @@ def audit():
         layout = None
         for model in ('easyocr', 'trocr', 'paddleocr'):
             for version in ('pretrained', 'finetuned'):
-                root = ROOT / f'evaluation/ocr_runs/{model}-{version}{RUN_DIR[split]}'
+                root = ROOT / f'OCR/runs/{model}-{version}{RUN_DIR[split]}'
                 report = json.loads((root / 'report.json').read_text())
                 preds = [json.loads(line) for line in (root / 'predictions.jsonl').read_text().splitlines()]
                 identity = {p['review_id']: p['crop_sha256'] for p in preds}
@@ -138,7 +138,7 @@ def prepare(output):
     records, labels, review_rows = [], [], []
     run_hashes = {}
     for split in ('valid', 'test'):
-        run = ROOT / f'evaluation/ocr_runs/paddleocr-finetuned{RUN_DIR[split]}'
+        run = ROOT / f'OCR/runs/paddleocr-finetuned{RUN_DIR[split]}'
         run_hashes[split] = dict(predictions_sha256=sha(run / 'predictions.jsonl'), report_sha256=sha(run / 'report.json'))
         predictions = [json.loads(line) for line in (run / 'predictions.jsonl').read_text().splitlines()]
         expected = {rid for rid, r in inventory.items() if r['split'] == split}
@@ -158,7 +158,7 @@ def prepare(output):
             assignment = 'panel' if len(accepted) == 1 else 'ambiguous' if accepted else 'none'
             raw = p['raw_text']
             rel = f"crops/{split}/{r['crop_source']}/{r['label']}/{Path(r['crop']).name}"
-            src = ROOT / ('evaluation/ocr_annotations/v4-reviewed-01/source' if split == 'valid'
+            src = ROOT / ('OCR/annotations/v4-reviewed-01/source' if split == 'valid'
                           else '.runtime/ocr-text-dataset-20261116') / r['crop']
             if sha(src) != r['crop_sha256']:
                 raise ValueError('Crop pixels changed')
@@ -207,9 +207,9 @@ def prepare(output):
               matched_service='', matched_endpoint='', reference_row_numbers='', match_similarity='',
               matching_policy_id='', reason='') for r in records])
     shutil.copyfile(ROOT / 'data/bus_information.csv', output / 'reference/bus_information.csv')
-    shutil.copyfile(ROOT / 'evaluation/OCR_RESULTS.md', output / 'evaluation/OCR_RESULTS.md')
-    shutil.copyfile(ROOT / 'evaluation/OCR_RESULTS_SYNTHETIC.md', output / 'evaluation/OCR_RESULTS_SYNTHETIC.md')
-    shutil.copyfile(ROOT / 'docs/archive/ocr/OCR_HANDOFF_TASKS.md', output / 'evaluation/OCR_HANDOFF_TASKS.md')
+    shutil.copyfile(ROOT / 'OCR/OCR_RESULTS.md', output / 'OCR/OCR_RESULTS.md')
+    shutil.copyfile(ROOT / 'OCR/OCR_RESULTS_SYNTHETIC.md', output / 'OCR/OCR_RESULTS_SYNTHETIC.md')
+    shutil.copyfile(ROOT / 'docs/archive/ocr/OCR_HANDOFF_TASKS.md', output / 'OCR/OCR_HANDOFF_TASKS.md')
     shutil.copyfile(ROOT / 'scripts/verify_ocr_matching_handoff.py', output / 'verify_handoff.py')
     (output / 'evaluation/steps2-8_audit.json').write_text(json.dumps(audit_result, indent=2) + '\n')
     for p in WEIGHTS.iterdir():
@@ -224,8 +224,8 @@ def prepare(output):
         (output / name).write_text('')
     environment = ROOT / f'.cache/ocr_runs/paddleocr-finetuned{VALID_SUFFIX}/environment.json'
     if environment.exists(): shutil.copyfile(environment, output / 'inference/environment.json')
-    for source, dest in [('evaluation/ocr_review/train-spotcheck-20261117/summary.v3.final.json', 'evaluation/training_spotcheck.json'),
-                         ('evaluation/ocr_review/test-confirmation-20261117/test_confirm.cody.2026-11-17.csv', 'evaluation/test_human_return.csv')]:
+    for source, dest in [('OCR/review/train-spotcheck-20261117/summary.v3.final.json', 'evaluation/training_spotcheck.json'),
+                         ('OCR/review/test-confirmation-20261117/test_confirm.cody.2026-11-17.csv', 'evaluation/test_human_return.csv')]:
         shutil.copyfile(ROOT / source, output / dest)
     write_review(output, review_rows)
     counts = Counter(f"{r['split']}/{r['input_set']}/{r['field']}" for r in records)
@@ -258,7 +258,7 @@ Fine-tuned PaddleOCR, run `20261117-031848`. This replaces the provisional pretr
 Selected on 45 human-reviewed test annotation crops: CER 8.2%, WER 19.1%, exact 82.2%.
 This is TEST-based model selection under the user's rule, not an independent final estimate.
 Round 2 (real + synthetic training lines, run `20261118-084149`) did not meet the replacement rule,
-so this model is unchanged; see `evaluation/OCR_RESULTS_SYNTHETIC.md`.
+so this model is unchanged; see `OCR/OCR_RESULTS_SYNTHETIC.md`.
 
 Rebuilt 19 November 2026. Validation OCR uses frozen layout `v4-lines-v3`: A095/P034 (v2) and
 A052/A094/P046/P087 (v3) now have one line each instead of a clipped fragment or no layout.
@@ -282,7 +282,7 @@ Keep individual field matching usable while ownership is unresolved. Photos and 
 
 Manual text reviews are already returned: validation 258, test 118, training spot-check 50.
 Four training readings conflict (S018/S041/S046/S050); training labels remain unchanged and train scores diagnostic.
-The historical split/group limitations are recorded in `evaluation/OCR_RESULTS.md`; layout fixes in `evaluation/OCR_RESULTS_SYNTHETIC.md`.
+The historical split/group limitations are recorded in `OCR/OCR_RESULTS.md`; layout fixes in `OCR/OCR_RESULTS_SYNTHETIC.md`.
 No new compulsory review of 387 training labels is introduced by this handoff.
 
 Weights are included in `weights/paddleocr/` with original hash provenance; no Drive link is needed to run this package.

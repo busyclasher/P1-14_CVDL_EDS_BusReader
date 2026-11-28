@@ -33,8 +33,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 REPO = Path(__file__).resolve().parents[1]
-LABELS = REPO / 'evaluation/ocr_dataset/labels.csv'
-HOLDOUT = REPO / 'evaluation/ocr_review/route-holdout-20261117/route_holdout.source.csv'
+LABELS = REPO / 'OCR/dataset/labels.csv'
+HOLDOUT = REPO / 'OCR/review/route-holdout-20261117/route_holdout.source.csv'
 REAL_CROPS = REPO / '.runtime/ocr-text-dataset-20261116'
 FONTS = ['/System/Library/Fonts/Supplemental/Arial Bold.ttf',
          '/System/Library/Fonts/Supplemental/Arial Narrow Bold.ttf',

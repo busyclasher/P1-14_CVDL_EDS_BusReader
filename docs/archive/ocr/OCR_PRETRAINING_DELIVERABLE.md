@@ -6,10 +6,10 @@ human review.** This is a project deliverable, not a claim about rubric complian
 
 ## Paired baseline audit — 13 November 2026
 
-The [refreshed baseline tables](../../../evaluation/ocr_baselines/three-model-audit-20261113/tables/baseline_tables.html)
+The [refreshed baseline tables](../../../OCR/baselines/three-model-audit-20261113/tables/baseline_tables.html)
 use the latest validation working snapshot and its user-approved challenge
 exclusions. All accuracy cells remain pending (zero eligible rows).
-The [paired audit](../../../evaluation/ocr_baselines/three-model-audit-20261113/audit.json)
+The [paired audit](../../../OCR/baselines/three-model-audit-20261113/audit.json)
 checks all three runs against the 271-ID frozen inventory: source/crop hashes,
 field/population, dimensions, quadrilaterals, line regions, line output order and
 sizes, explicit unresolved-layout failures, and saved summary counts.

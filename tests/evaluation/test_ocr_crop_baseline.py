@@ -127,7 +127,7 @@ class OCRCropBaselineTests(unittest.TestCase):
         self.assertEqual(stats["recognition_ms_p95"], 8)
 
     def test_all_271_source_crops_are_loaded_without_training_or_label_fields(self):
-        records = load_crops(ROOT / "evaluation/ocr_annotations/v4-reviewed-01")
+        records = load_crops(ROOT / "OCR/annotations/v4-reviewed-01")
         self.assertEqual(len(records), 271)
         self.assertEqual(sum(r["crop_set"] == "annotation" for r in records), 157)
         self.assertEqual(sum(r["crop_set"] == "prediction" for r in records), 114)

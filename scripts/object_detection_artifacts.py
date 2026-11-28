@@ -17,13 +17,24 @@ MODEL_NAMES = (
 )
 
 
+# Dataset fingerprint (first 12 characters) -> version folder under Object-Detection/.
+VERSION_FOLDERS = {"bf938f526d2c": "baseline", "01760a841333": "v4", "43159c679cbe": "v9"}
+
+
+def archive_root(repo_root, dataset_fingerprint):
+    """Folder that holds <fingerprint>/runs/... for one dataset version."""
+    override = os.environ.get("EDS_ARCHIVE_ROOT")
+    if override:
+        return Path(override).resolve()
+    version = VERSION_FOLDERS.get(dataset_fingerprint[:12], "unversioned")
+    return (Path(repo_root) / "Object-Detection" / version).resolve()
+
+
 def archive_dir(repo_root, dataset_fingerprint, model_name, run_id=None):
     if model_name not in MODEL_NAMES:
         raise ValueError(f"Unknown detector: {model_name}")
-    archive_root = Path(os.environ.get(
-        "EDS_ARCHIVE_ROOT", Path(repo_root) / "evaluation" / "object_detection"
-    )).resolve()
-    base = archive_root / dataset_fingerprint[:12] / model_name
+    archive_root_dir = archive_root(repo_root, dataset_fingerprint)
+    base = archive_root_dir / dataset_fingerprint[:12] / model_name
     if run_id is not None:
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", run_id):
             raise ValueError(f"Invalid run ID: {run_id!r}")

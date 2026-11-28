@@ -15,8 +15,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "evaluation/ocr_layouts/v4-lines-v2/manifest.json"
-DST_DIR = ROOT / "evaluation/ocr_layouts/v4-lines-v3"
+SRC = ROOT / "OCR/layouts/v4-lines-v2/manifest.json"
+DST_DIR = ROOT / "OCR/layouts/v4-lines-v3"
 REVIEWED_AT = "2026-11-19"
 
 REASONS = {

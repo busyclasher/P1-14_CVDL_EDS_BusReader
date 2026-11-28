@@ -30,14 +30,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from backend.app.evaluation.crop_scoring import freeze_manifest, build_report, write_report  # noqa: E402
 
-VALID = ROOT / "evaluation/ocr_review/human-verification-20261116/validation.source.corrected-P065.csv"
-TEST = ROOT / "evaluation/ocr_review/test-confirmation-20261117/test.source.confirmed.csv"
-TRAIN_SOURCE = ROOT / "evaluation/ocr_review/human-verification-20261113/training.source.csv"
+VALID = ROOT / "OCR/review/human-verification-20261116/validation.source.corrected-P065.csv"
+TEST = ROOT / "OCR/review/test-confirmation-20261117/test.source.confirmed.csv"
+TRAIN_SOURCE = ROOT / "OCR/review/human-verification-20261113/training.source.csv"
 TRAIN_LABELS = ROOT / ".runtime/ocr-text-dataset-20261116/labels.csv"
-TRAIN_OVERRIDES = ROOT / "evaluation/ocr_review/train-spotcheck-20261117/train_label_overrides.csv"
+TRAIN_OVERRIDES = ROOT / "OCR/review/train-spotcheck-20261117/train_label_overrides.csv"
 # Override with OCR_VALID_RUN_SUFFIX=-valid-layoutv3 to score layout v4-lines-v3 runs.
 VALID_RUN_SUFFIX = os.environ.get("OCR_VALID_RUN_SUFFIX", "-valid-layoutv2")
-RUNS = ROOT / "evaluation/ocr_runs"
+RUNS = ROOT / "OCR/runs"
 MODELS = {"easyocr": "easyocr", "trocr": "trocr", "paddleocr": "paddleocr"}
 
 

@@ -47,7 +47,7 @@ def prepare(training, validation, output):
             row["training_ready"] = "false"
             row["scoring_ready"] = "false"
             crop = Path(row["crop_local_path"]) if name == "training" else (
-                Path("evaluation/ocr_annotations/v4-reviewed-01/source") / row["crop"])
+                Path("OCR/annotations/v4-reviewed-01/source") / row["crop"])
             if not crop.is_file():
                 raise FileNotFoundError(crop)
             crop_hash = hashlib.sha256(crop.read_bytes()).hexdigest()

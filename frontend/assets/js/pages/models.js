@@ -9,9 +9,9 @@ const speech = initModelsWalkthrough();
 const sources = 'https://github.com/waiyan0x/CVDL-P1-14/blob/1491f19bfa05270349d85c54a282f5bf1c636f31/';
 const benchmarks = [
   ['Detection', '0.327 mAP@50–95', 'YOLO11s on 53 held-out bus photos with annotated sign regions.',
-    'evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md#final-held-out-test'],
+    'Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md#final-held-out-test'],
   ['Text recognition', '82.2% exact match', 'Fine-tuned PaddleOCR on 45 fully legible, manually boxed test crops.',
-    'evaluation/OCR_RESULTS.md'],
+    'OCR/OCR_RESULTS.md'],
   ['Route matching', '15 of 16', 'Correct destinations on the test-set sign crops after matching (11 of 16 from OCR alone). No wrong destination was shown.',
     'evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md'],
   ['Speech wording', '20.4% → 62.2%', 'Exact destination transcription by Whisper before and after wording changes, measured on 783 clips made with Windows voices.',

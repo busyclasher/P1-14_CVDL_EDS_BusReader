@@ -96,7 +96,7 @@ classes; service identifiers, destination and route/road text remain distinct.
 Do not classify an operational message as a service identifier merely because
 it appears in a number box. Road text ownership still needs the annotation guide.
 
-The [verification package](../../../evaluation/ocr_review/human-verification-20261113/)
+The [verification package](../../../OCR/review/human-verification-20261113/)
 contains 1,917 training and 271 validation rows. Its working snapshots preserve
 the previous AI proposals and add explicit exclusions for 35 training and 26
 validation challenge crops. These are project-policy exclusions, not new human
@@ -140,7 +140,7 @@ flagged rows, including field mismatches and unreadable fields, remain unresolve
    `validation.decisions.template.csv` in the same way; the existing 77 flagged
    IDs remain visible in the earlier adjudication queue.
 
-The smaller [27-crop batch](../../../evaluation/ocr_training/v4-human-verification-01/README.md)
+The smaller [27-crop batch](../../../OCR/training/v4-human-verification-01/README.md)
 is still useful for practice, but has a different submission schema. Use the new
 decision template for the import commands below; do not paste its older columns
 into the importer.
@@ -174,7 +174,7 @@ photo byte hashes and handoff joins match; both COCO hashes match the supplied
 OCR manifests. Across 735 train, 53 valid and 53 test metadata entries, there
 are no cross-split exact-hash or exact-source-name links. Test photo hashes are
 metadata attestations only; no test photo bytes were read or decoded.
-See [audit.json](../../../evaluation/ocr_review/source-split-audit-20261113/audit.json).
+See [audit.json](../../../OCR/review/source-split-audit-20261113/audit.json).
 
 This does not establish scene/burst independence. The existing 84-source,
 28-group, 288-text-row legacy-holdout quarantine remains in place. Full-photo

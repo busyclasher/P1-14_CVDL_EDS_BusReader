@@ -47,7 +47,7 @@ The export's `preparation_manifest.json` and `split_isolation_audit.json`
 record file hashes and every removal. Verify a local copy before training with
 `python scripts/verify_v9_object_detection_export.py`. The dataset is not in Git;
 a new training or evaluation run needs the extracted export. Results:
-[v9 detector results](../../Object-Detection-v9/RESULTS.md).
+[v9 detector results](../../Object-Detection/v9/RESULTS.md).
 
 <a id="v4"></a>
 ## v4: `2026-11-05-roboflow-v4-reviewed/` (detector used by the app)
@@ -71,7 +71,7 @@ photos and 1 copy with boxes drawn on it (full list:
   and three training images with boxes drawn onto the pixels. Nine training
   images from those three source photos were removed; validation and test were
   not changed.
-- Results: [v4 detector results](../../evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md).
+- Results: [v4 detector results](../../Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md).
 
 ## Earlier exports (history only)
 

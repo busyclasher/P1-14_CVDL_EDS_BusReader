@@ -8,8 +8,8 @@ import nbformat
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILDER = ROOT / "notebooks/build_object_detection_benchmark.py"
-NOTEBOOK = ROOT / "notebooks/object_detection_benchmark.ipynb"
+BUILDER = ROOT / "Object-Detection/notebooks/build_object_detection_benchmark.py"
+NOTEBOOK = ROOT / "Object-Detection/notebooks/object_detection_benchmark.ipynb"
 
 source = BUILDER.read_text(encoding="utf-8")
 namespace = {}
@@ -61,7 +61,7 @@ temporary.write_text(nbformat.writes(notebook), encoding="utf-8")
 os.replace(temporary, NOTEBOOK)
 
 run_root = ROOT / ".runtime/object_detection_benchmark/bf938f526d2c/runs/baseline-01"
-archive_root = ROOT / "evaluation/object_detection/bf938f526d2c/runs/baseline-01"
+archive_root = ROOT / "Object-Detection/baseline/bf938f526d2c/runs/baseline-01"
 for phase in ("validation", "test"):
     source_report = run_root / f"benchmark_yolo11n_yolo11s_detr-resnet-50_{phase}.json"
     if not source_report.is_file():

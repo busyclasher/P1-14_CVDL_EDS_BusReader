@@ -13,7 +13,7 @@ from .trocr import TrOCRAdapter
 ENGINE_IDS = get_args(Backend)
 # Only this engine has a whole-display fallback: on whole EDS crops the pretrained
 # PaddleOCR matched more displays than the fine-tuned one (11 vs 5 of 41,
-# evaluation/ocr_scoring/whole-display-fallback-20261121/).
+# OCR/scoring/whole-display-fallback-20261121/).
 DISPLAY_FALLBACK_BACKEND = 'paddleocr'
 
 

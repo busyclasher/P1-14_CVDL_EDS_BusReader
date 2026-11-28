@@ -102,9 +102,9 @@ def prepare(source, output, review_dir, seed):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=ROOT / "evaluation/ocr_review/human-verification-20261113/training.source.csv")
-    parser.add_argument("--output", type=Path, default=ROOT / "evaluation/ocr_training/train_labels_final.csv")
-    parser.add_argument("--review-dir", type=Path, default=ROOT / "evaluation/ocr_review/train-spotcheck")
+    parser.add_argument("--source", type=Path, default=ROOT / "OCR/review/human-verification-20261113/training.source.csv")
+    parser.add_argument("--output", type=Path, default=ROOT / "OCR/training/train_labels_final.csv")
+    parser.add_argument("--review-dir", type=Path, default=ROOT / "OCR/review/train-spotcheck")
     parser.add_argument("--seed", type=int, default=20261116)
     args = parser.parse_args()
     print(json.dumps(prepare(args.source.resolve(), args.output, args.review_dir, args.seed), indent=2))

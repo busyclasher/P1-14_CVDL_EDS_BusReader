@@ -15,8 +15,8 @@ from scripts.freeze_ocr_line_layout import freeze
 
 
 ROOT = Path(__file__).resolve().parents[2]
-WORKSPACE = ROOT / "evaluation/ocr_annotations/v4-reviewed-01"
-LAYOUT = ROOT / "evaluation/ocr_layouts/v4-lines-v1/manifest.json"
+WORKSPACE = ROOT / "OCR/annotations/v4-reviewed-01"
+LAYOUT = ROOT / "OCR/layouts/v4-lines-v1/manifest.json"
 
 
 class ReaderStub:

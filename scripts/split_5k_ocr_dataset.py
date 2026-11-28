@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT/'.runtime/ocr_finetune_bundle-20261120-5k.zip'
 TRAIN = ROOT/'.runtime/ocr_dataset-20261120-5k-train-valid.zip'
 TEST = ROOT/'.runtime/ocr_dataset-20261120-5k-test.zip'
-OUT = ROOT/'evaluation/ocr_dataset/5k-split-20261120'
+OUT = ROOT/'OCR/dataset/5k-split-20261120'
 
 
 def sha(data):
@@ -58,7 +58,7 @@ def main():
     assert len(pairs) == 5000
     real = {r['review_id']:r for r in old['source_crops'] if r['split']=='train'}
     synthetic = {r['review_id']:r for r in old['synthetic']['crops']}
-    original_labels = {r['review_id']:r for r in csv.DictReader((ROOT/'evaluation/ocr_dataset/labels.csv').open())}
+    original_labels = {r['review_id']:r for r in csv.DictReader((ROOT/'OCR/dataset/labels.csv').open())}
     rows = []
     for path,text in pairs:
         rid = Path(path).stem.rsplit('_',1)[0]

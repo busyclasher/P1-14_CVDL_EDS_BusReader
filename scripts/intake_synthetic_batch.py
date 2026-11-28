@@ -52,7 +52,7 @@ from export_ocr_finetune_bundle import pairing  # noqa: E402
 
 COLUMNS = ['review_id', 'split', 'input_set', 'field', 'crop', 'crop_sha256', 'text', 'legibility', 'field_status',
            'label_source', 'human_check_status', 'scoring_eligible', 'exclusion_reason', 'source_name', 'note']
-REAL_LABELS = ROOT / 'evaluation/ocr_training/train_labels_final.csv'
+REAL_LABELS = ROOT / 'OCR/training/train_labels_final.csv'
 MIN_SIDE, LARGE_SIDE, NEAR_DUP_BITS = 10, 1000, 3
 
 

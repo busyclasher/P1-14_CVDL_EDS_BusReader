@@ -114,7 +114,7 @@ def prepare(repo, output):
             by_file[record["sha256"]].append(key)
             by_pixels[pixels].append(key)
             by_source[source_key(path.name)].append(key)
-    v4_path = repo / "evaluation/ocr_annotations/v4-reviewed-01/source/manifest.json"
+    v4_path = repo / "OCR/annotations/v4-reviewed-01/source/manifest.json"
     v4 = json.loads(v4_path.read_text())
     for image in v4["images"]:
         key = f"v4:valid/{image['image']}"
@@ -252,7 +252,7 @@ def prepare(repo, output):
             "Use the actual review date, not the export date. Blank cells remain unannotated. "
             "Partial/illegible text and [UNK] syntax are not literal whole-string training targets.\n\n"
             "Reproduce from the repository root with a new output path:\n\n"
-            "```sh\n.venv/bin/python scripts/prepare_local_ocr_training.py --output evaluation/ocr_training/local88-02\n```\n",
+            "```sh\n.venv/bin/python scripts/prepare_local_ocr_training.py --output OCR/training/local88-02\n```\n",
             encoding="utf-8",
         )
         # Sheets are aids only; every file and metadata row remains available at native resolution.
@@ -281,7 +281,7 @@ def prepare(repo, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("evaluation/ocr_training/local88-01"))
+    parser.add_argument("--output", type=Path, default=Path("OCR/training/local88-01"))
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[1]
     audit = prepare(repo, args.output.absolute())

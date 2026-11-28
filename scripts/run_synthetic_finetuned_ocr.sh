@@ -8,7 +8,7 @@
 #   Needs the run's best/ folders imported to .cache/finetuned-syn/<model>/
 #   (same file layout as .cache/finetuned/<model>/).
 #
-# Outputs: evaluation/ocr_runs/<model>-finetunedsyn-{valid-layoutv2,test}/ (published),
+# Outputs: OCR/runs/<model>-finetunedsyn-{valid-layoutv2,test}/ (published),
 #          .cache/ocr_runs/<model>-finetunedsyn-{train,routeholdout,routeholdout-partial}/.
 # Existing outputs are never overwritten; the runners refuse an existing folder.
 set -euo pipefail
@@ -18,27 +18,27 @@ RUN=${1:?RUN_ID required}; shift
 FROM="DRIVE/CVDL-OCR-finetune"
 TORCH_PY=.venv/bin/python
 PADDLE_PY=.cache/paddle-baseline-env/bin/python
-ANNOTATIONS=evaluation/ocr_annotations/v4-reviewed-01
+ANNOTATIONS=OCR/annotations/v4-reviewed-01
 TRAIN_SOURCE=.cache/ocr_training/v4-reviewed-01-ai-01/source
 HOLD=.runtime/route-holdout-20261117
-HOLD_REVIEW=evaluation/ocr_review/route-holdout-20261117
+HOLD_REVIEW=OCR/review/route-holdout-20261117
 
 split_args() {
   case "$1" in
     valid-layoutv2) echo --workspace "$ANNOTATIONS" --split valid \
-             --line-layout evaluation/ocr_layouts/v4-lines-v2/manifest.json ;;
+             --line-layout OCR/layouts/v4-lines-v2/manifest.json ;;
     test)  echo --workspace "$ANNOTATIONS" --crop-root .runtime/ocr-text-dataset-20261116 \
-             --review-manifest evaluation/ocr_review/test-20261116/test.source.csv \
-             --split test --line-layout evaluation/ocr_layouts/v4-test-automatic-v1/manifest.json ;;
+             --review-manifest OCR/review/test-20261116/test.source.csv \
+             --split test --line-layout OCR/layouts/v4-test-automatic-v1/manifest.json ;;
     train) echo --workspace "$TRAIN_SOURCE" --crop-root "$TRAIN_SOURCE" \
-             --review-manifest evaluation/ocr_review/human-verification-20261113/training.source.csv \
+             --review-manifest OCR/review/human-verification-20261113/training.source.csv \
              --split train --line-layout .cache/ocr_layouts/train-auto-20261115-01/manifest.json ;;
     routeholdout) echo --workspace "$HOLD" --crop-root "$HOLD" \
              --review-manifest $HOLD_REVIEW/route_holdout.source.csv \
-             --split train --line-layout evaluation/ocr_layouts/route-holdout-automatic-v1/manifest.json ;;
+             --split train --line-layout OCR/layouts/route-holdout-automatic-v1/manifest.json ;;
     routeholdout-partial) echo --workspace "$HOLD" --crop-root "$HOLD" \
              --review-manifest $HOLD_REVIEW/route_holdout_partial.inventory.csv \
-             --split train --line-layout evaluation/ocr_layouts/route-holdout-partial-automatic-v1/manifest.json ;;
+             --split train --line-layout OCR/layouts/route-holdout-partial-automatic-v1/manifest.json ;;
   esac
 }
 
@@ -62,9 +62,9 @@ run_model() {
     esac
     case "$split" in
       valid-layoutv2|test)
-        mkdir evaluation/ocr_runs/"$name"
-        cp "$out"/predictions.jsonl "$out"/report.json evaluation/ocr_runs/"$name"/
-        echo "Saved evaluation/ocr_runs/$name" ;;
+        mkdir OCR/runs/"$name"
+        cp "$out"/predictions.jsonl "$out"/report.json OCR/runs/"$name"/
+        echo "Saved OCR/runs/$name" ;;
     esac
   done
 }

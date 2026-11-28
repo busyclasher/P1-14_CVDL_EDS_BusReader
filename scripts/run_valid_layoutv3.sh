@@ -13,8 +13,8 @@ cd "$(dirname "$0")/.."
 TORCH_PY=.venv/bin/python
 PADDLE_PY=.cache/paddle-baseline-env/bin/python
 FROM="DRIVE/CVDL-OCR-finetune"
-LAYOUT=evaluation/ocr_layouts/v4-lines-v3/manifest.json
-VALID=(--workspace evaluation/ocr_annotations/v4-reviewed-01 --split valid --line-layout "$LAYOUT")
+LAYOUT=OCR/layouts/v4-lines-v3/manifest.json
+VALID=(--workspace OCR/annotations/v4-reviewed-01 --split valid --line-layout "$LAYOUT")
 
 run() {  # model version
   local model=$1 version=$2 out=.cache/ocr_runs/$1-$2-valid-layoutv3 best="" run_id=""

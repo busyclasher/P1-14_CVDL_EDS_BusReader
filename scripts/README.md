@@ -13,13 +13,13 @@ working order is **split -> annotate -> review/export -> audit -> augment**.
 
 ## Completed v9 detector experiment
 
-The [v9 results](../Object-Detection-v9/RESULTS.md) record three baseline
+The [v9 results](../Object-Detection/v9/RESULTS.md) record three baseline
 models, four YOLO A/B variants, validation comparisons, and one selected-model
-final test. The [benchmark notebook](../notebooks/object_detection_benchmark.ipynb)
+final test. The [benchmark notebook](../Object-Detection/notebooks/object_detection_benchmark.ipynb)
 contains the saved outputs and has execution switches off by default. With
 `--dataset data/training/2026-11-25-roboflow-v9-stem-isolated`, the trainer
-saves new runs under `Object-Detection-v9/object_detection/` and YOLO weight
-backups under `YOLO_Weights/v9/`. Use a new run ID for any new experiment; the
+saves new runs under `Object-Detection/v9/` and YOLO weight
+backups under `Object-Detection/weights/v9/`. Use a new run ID for any new experiment; the
 dataset itself is local and is not included in this branch.
 
 ## Historical v4 object detection training
@@ -33,7 +33,7 @@ venv\detector\Scripts\python.exe scripts\install_selected_detector.py --verify-o
 ```
 
 The earlier baseline checkpoint and its config remain under
-`evaluation/object_detection/bf938f526d2c/runs/baseline-01/`; pass that
+`Object-Detection/baseline/bf938f526d2c/runs/baseline-01/`; pass that
 configuration with `--config` to verify or reinstall it without changing the
 application default.
 
@@ -43,7 +43,7 @@ new run ID for a new attempt of the same model; existing model folders are not
 overwritten:
 
 The completed reviewed-v4 experiment is
-[`v4-reviewed-01`](../evaluation/object_detection/01760a841333/runs/v4-reviewed-01/RESULTS.md).
+[`v4-reviewed-01`](../Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md).
 It used `--dataset data/training/2026-11-05-roboflow-v4-reviewed --epochs 60`
 for all three models, with image size 640, batch size 4 and seed 42. YOLO used
 patience 15. Validation reports exist for all three models; only selected
@@ -80,7 +80,7 @@ The default dataset is `data/training/2026-10-30-torchvision`, with 30 epochs,
 640-pixel input and YOLO batch size 4. Use `--dataset`, `--epochs`,
 `--image-size` or `--batch-size` to change them. New outputs are stored under
 `.runtime/object_detection_benchmark/<dataset-id>/runs/<run-id>/<model>/` and
-mirrored to `evaluation/object_detection/<dataset-id>/runs/<run-id>/<model>/`.
+mirrored to `Object-Detection/<dataset-id>/runs/<run-id>/<model>/`.
 Set the same `RUN_ID` and model selection in the benchmark notebook for
 validation and test.
 
@@ -240,7 +240,7 @@ and [training handoff](../docs/archive/data_preparation/TRAINING_READINESS.md).
 
 | Script | Purpose |
 | --- | --- |
-| `export_optimised_detector.py` | Export the app's YOLO11s to ONNX and OpenVINO (FP32, INT8) and compare speed and boxes with PyTorch ([results](../evaluation/detector_optimisation/README.md)) |
+| `export_optimised_detector.py` | Export the app's YOLO11s to ONNX and OpenVINO (FP32, INT8) and compare speed and boxes with PyTorch ([results](../Object-Detection/optimisation/README.md)) |
 | `prepare_container_context.py` | Build the Docker context for the base image ([hosting](../docs/HOSTING.md)) |
 | `prepare_torchserve_context.py` | Package the detector as a TorchServe model archive; `--onnx` packages the ONNX export |
 | `capture_ui_evidence.cjs` | Screenshots of every page and an axe accessibility audit (app must be running) |

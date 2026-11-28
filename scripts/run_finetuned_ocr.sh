@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Step 6: run the three fine-tuned OCR models on the same train/valid/test crops,
-# frozen layouts and settings as the pretrained runs in evaluation/ocr_runs/.
+# frozen layouts and settings as the pretrained runs in OCR/runs/.
 # Full run folders go to .cache/ocr_runs/<name>/; predictions.jsonl and
-# report.json are then copied to evaluation/ocr_runs/<name>/ for Git.
+# report.json are then copied to OCR/runs/<name>/ for Git.
 #
 # Usage: scripts/run_finetuned_ocr.sh [easyocr|trocr|paddleocr|pretrained-test ...]
 #        (default: the three fine-tuned models; pretrained-test only when named)
@@ -15,28 +15,28 @@ RUN=20261117-031848
 FROM="DRIVE/CVDL-OCR-finetune"
 TORCH_PY=.venv/bin/python
 PADDLE_PY=.cache/paddle-baseline-env/bin/python
-ANNOTATIONS=evaluation/ocr_annotations/v4-reviewed-01
+ANNOTATIONS=OCR/annotations/v4-reviewed-01
 TRAIN_SOURCE=.cache/ocr_training/v4-reviewed-01-ai-01/source
 
 # Same split inputs as the pretrained runs' command.json.
 split_args() {
   case "$1" in
     train) echo --workspace "$TRAIN_SOURCE" --crop-root "$TRAIN_SOURCE" \
-             --review-manifest evaluation/ocr_review/human-verification-20261113/training.source.csv \
+             --review-manifest OCR/review/human-verification-20261113/training.source.csv \
              --split train --line-layout .cache/ocr_layouts/train-auto-20261115-01/manifest.json ;;
     valid) echo --workspace "$ANNOTATIONS" --split valid \
-             --line-layout evaluation/ocr_layouts/v4-lines-v2/manifest.json ;;
+             --line-layout OCR/layouts/v4-lines-v2/manifest.json ;;
     test)  echo --workspace "$ANNOTATIONS" --crop-root .runtime/ocr-text-dataset-20261116 \
-             --review-manifest evaluation/ocr_review/test-20261116/test.source.csv \
-             --split test --line-layout evaluation/ocr_layouts/v4-test-automatic-v1/manifest.json ;;
+             --review-manifest OCR/review/test-20261116/test.source.csv \
+             --split test --line-layout OCR/layouts/v4-test-automatic-v1/manifest.json ;;
   esac
 }
 
 publish() {
   local name=$1
-  mkdir evaluation/ocr_runs/"$name"
-  cp .cache/ocr_runs/"$name"/predictions.jsonl .cache/ocr_runs/"$name"/report.json evaluation/ocr_runs/"$name"/
-  echo "Saved evaluation/ocr_runs/$name"
+  mkdir OCR/runs/"$name"
+  cp .cache/ocr_runs/"$name"/predictions.jsonl .cache/ocr_runs/"$name"/report.json OCR/runs/"$name"/
+  echo "Saved OCR/runs/$name"
 }
 
 run_model() {

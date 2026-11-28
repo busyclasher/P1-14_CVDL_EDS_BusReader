@@ -39,4 +39,5 @@ COPY frontend ./frontend
 COPY data ./data
 COPY models ./models
 COPY evaluation ./evaluation
+COPY Object-Detection ./Object-Detection
 COPY .cache ./.cache

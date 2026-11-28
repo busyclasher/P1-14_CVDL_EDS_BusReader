@@ -3,7 +3,7 @@
 Usage: python3 scripts/merge_test_labels.py TEST_SOURCE.csv TEST_LABELS.csv OUT.csv
 
 TEST_SOURCE.csv holds crop identity/geometry with empty labels
-(evaluation/ocr_review/test-20261116/test.source.csv). TEST_LABELS.csv is the
+(OCR/review/test-20261116/test.source.csv). TEST_LABELS.csv is the
 output of finalize_test_labels.py. Every source row must have exactly one
 confirmed label with the same crop path; nothing is filled from AI proposals.
 """

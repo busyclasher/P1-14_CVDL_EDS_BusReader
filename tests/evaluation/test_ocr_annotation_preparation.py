@@ -13,7 +13,7 @@ from scripts.prepare_ocr_annotations import ORIGINAL_COLUMNS, prepare
 
 
 REPO = Path(__file__).resolve().parents[2]
-WORKSPACE = REPO / "evaluation/ocr_annotations/v4-reviewed-01"
+WORKSPACE = REPO / "OCR/annotations/v4-reviewed-01"
 
 
 def read_csv(path):

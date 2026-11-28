@@ -29,10 +29,10 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 from backend.app.evaluation.crop_scoring import build_report, write_report  # noqa: E402
 import build_step6_scoring  # noqa: E402
 
-RUNS = ROOT / 'evaluation/ocr_runs'
+RUNS = ROOT / 'OCR/runs'
 CACHE = ROOT / '.cache/ocr_runs'
-HOLD = ROOT / 'evaluation/ocr_scoring/route-holdout-20261117'
-HOLD_SOURCE = ROOT / 'evaluation/ocr_review/route-holdout-20261117/route_holdout_partial.inventory.csv'
+HOLD = ROOT / 'OCR/scoring/route-holdout-20261117'
+HOLD_SOURCE = ROOT / 'OCR/review/route-holdout-20261117/route_holdout_partial.inventory.csv'
 MODELS = (('paddleocr', 'PaddleOCR'), ('trocr', 'TrOCR'), ('easyocr', 'EasyOCR'))
 FIELDS = (('front_eds_num', 'number'), ('front_eds_destination', 'destination'),
           ('front_eds_route', 'route'), ('all', '**all fields**'))
@@ -86,8 +86,8 @@ def table(title, real, syn, split, input_set, note=''):
 
 def main(out):
     out = Path(out).resolve()
-    if out.parent != (ROOT / 'evaluation/ocr_scoring').resolve():
-        raise SystemExit('OUTPUT_DIR must be directly under evaluation/ocr_scoring/ (step 6 run paths are relative)')
+    if out.parent != (ROOT / 'OCR/scoring').resolve():
+        raise SystemExit('OUTPUT_DIR must be directly under OCR/scoring/ (step 6 run paths are relative)')
     build_step6_scoring.main(out)  # refuses an existing folder
     manifest = json.loads((out / 'manifest.json').read_text())
     keep = {r['review_id'] for r in manifest['rows'] if r['split'] == 'train'}

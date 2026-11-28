@@ -91,7 +91,7 @@ def prepare(workspace, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workspace", type=Path, default=Path("evaluation/ocr_annotations/v4-reviewed-01"))
+    parser.add_argument("--workspace", type=Path, default=Path("OCR/annotations/v4-reviewed-01"))
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     output = args.output or args.workspace / "human_review"
