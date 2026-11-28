@@ -244,11 +244,32 @@ xychart-beta
     bar [7827, 7410, 5133, 5505]
 ```
 
-Augmentation of the training split was done in Roboflow, three outputs per
-photo. v4: rotation ±5°, brightness ±15%, exposure ±10%, blur up to 1 px, noise
-on 1.01% of pixels. v9: rotation ±5°, brightness ±20%, exposure ±15%, blur up
-to 2 px, noise up to 1.49% of pixels. Flips are not used because they mirror
-the text.
+**Augmentation.** Only the training split was augmented, in Roboflow, with
+three outputs per photo. Each augmentation copies a change that happens when a
+person photographs an approaching bus, and each is kept small enough that the
+text inside every labelled box stays readable.
+
+| Augmentation | v4 | v9 | Real-world change it copies |
+| --- | --- | --- | --- |
+| Rotation | ±5° | ±5° | A phone held slightly tilted, or a bus leaning on a cambered road or a bend |
+| Brightness | ±15% | ±20% | Time of day, shade and overcast weather |
+| Exposure | ±10% | ±15% | The phone over- or under-exposing because the bright LED panel sits on a darker bus front |
+| Blur | up to 1 px | up to 2 px | A moving bus, hand shake or missed focus |
+| Noise | 1.01% of pixels | up to 1.49% of pixels | Sensor noise in low light and image compression |
+
+These augmentations were not used:
+
+| Augmentation | Why it was not used |
+| --- | --- |
+| Horizontal flip | Mirrors the numbers and text, giving signs that never appear on a real bus |
+| Vertical flip | Turns the bus and its text upside down |
+| 90° rotation | Gives sideways or upside-down signs; small tilts are realistic, quarter turns are not |
+| Heavy cropping | Can remove a small side display or cut off numbers and text, losing the layout needed to tell route from destination |
+| Heavy blur | Can erase thin route text and small service numbers while their boxes stay labelled |
+| Large cutout | Can hide a whole small display or its text while its label remains, giving contradictory training examples |
+
+For the same reasons, YOLO's own training-time augmentations (mosaic, flips,
+rotation, colour changes) were switched off; see [5.2](#52-object-detection).
 Details: [data/training/README.md](data/training/README.md).
 
 ### 4.2 OCR dataset
@@ -850,11 +871,14 @@ Further reading:
 
 | Member | Main responsibilities |
 | --- | --- |
-| Jun Yong Goh | Data preparation scripts, dataset documentation, object detection and OCR evaluation and experiments, reference matching, latency measurement |
-| Brendan Chan | Detection dataset (Roboflow v4, v9), detector training and benchmarks (YOLO11n/s, DETR), v9 training-strategy experiments |
-| Cody T. | OCR transcription, fine-tuning and evaluation of PaddleOCR, EasyOCR and TrOCR; ElevenLabs voices; low-vision display changes |
-| Sitt Min Naing | App integration, Live page, aiming hints, speech wording and its Whisper evaluation, OCR run with generated EDS lines |
-| Wai Yan (GitHub: CharmTzy, waiyan0x) | Web application, Docker image, TorchServe and Azure deployment |
+| Jun Yong Goh (junyonggoh2004) | Data preparation scripts, dataset documentation, object detection and OCR evaluation and experiments, reference matching, latency measurement |
+| Brendan Chan (brendanc2122) | Detection dataset (Roboflow v4, v9), detector training and benchmarks (YOLO11n/s, DETR), v9 training-strategy experiments |
+| Cody T. (busyclasher) | OCR transcription, fine-tuning and evaluation of PaddleOCR, EasyOCR and TrOCR; ElevenLabs voices; low-vision display changes |
+| Sitt Min Naing (smn-sit10) | App integration, Live page, aiming hints, speech wording and its Whisper evaluation, OCR run with generated EDS lines |
+| Wai Yan (waiyan0x) | Web application, Docker image, TorchServe and Azure deployment |
+
+Names in brackets are GitHub usernames. Wai Yan's account was previously named
+CharmTzy, which appears on older commits.
 
 ---
 

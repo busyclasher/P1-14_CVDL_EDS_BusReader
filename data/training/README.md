@@ -88,6 +88,9 @@ three outputs per original. It produced the earlier `2026-10-30-torchvision`
 export. The v4 and v9 exports were augmented in Roboflow with the settings above
 instead.
 
+Why each augmentation was used, and why flips, 90° rotation, heavy cropping,
+heavy blur and large cutout were not: [README section 4.1](../../README.md#41-detection-dataset).
+
 ```sh
 python scripts/03_augment_dataset.py                                       # check the labelled source only
 python scripts/03_augment_dataset.py --output data/training/<new-version> --write
