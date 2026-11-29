@@ -1,6 +1,6 @@
 # Bus EDS Reader
 
-A web app that reads the electronic destination sign (EDS) on the front or side
+A web app that reads the electronic display sign (EDS) on the front or side
 of a Singapore bus from a camera frame or photo, and says the service number and
 destination aloud. It is built for commuters who are blind or have low vision
 and cannot read an approaching bus's sign in time to board it.
