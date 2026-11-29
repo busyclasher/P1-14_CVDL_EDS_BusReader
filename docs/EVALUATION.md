@@ -9,25 +9,25 @@ OCR results under [`OCR/`](../OCR/README.md), and whole-system results
 
 | Stage | Result file | Data | Main metric |
 | --- | --- | --- | --- |
-| Detection, latest model (v9, 7 models) | [RESULTS.md](../Object-Detection/v9/RESULTS.md) | 299 test images | mAP50 90.5%, mAP50:95 68.2% (YOLO11s-A) |
-| Detection, model in the app (v4 YOLO11s) | [RESULTS.md](../Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md) | 53 test images | mAP50 63.1%, mAP50:95 32.7% |
+| Detection, model in the app (v9, 7 models compared) | [RESULTS.md](../Object-Detection/v9/RESULTS.md) | 299 test images | mAP50 90.5%, mAP50:95 68.2% (YOLO11s-A) |
+| Detection, earlier app model (v4 YOLO11s) | [RESULTS.md](../Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md) | 53 test images | mAP50 63.1%, mAP50:95 32.7% |
 | Detection, first baseline (2026-10-30 export) | [RESULTS.md](../Object-Detection/baseline/bf938f526d2c/runs/baseline-01/RESULTS.md) | 20 test images | mAP50 70.8%, mAP50:95 39.4% (YOLO11s) |
 | Detection, optimised exports (ONNX, OpenVINO) | [README.md](../Object-Detection/optimisation/README.md) | 44 sample photos | CPU latency and agreement with PyTorch |
 | OCR, three models before and after fine-tuning | [OCR_RESULTS.md](../OCR/OCR_RESULTS.md), raw predictions: [run index](../OCR/runs/README.md) | 45 test crops, 130 validation crops | CER, WER, exact match |
 | OCR, real + synthetic training | [OCR_RESULTS_SYNTHETIC.md](../OCR/OCR_RESULTS_SYNTHETIC.md) | Same crops | CER, WER, exact match |
-| Whole app on real test photos (detector + OCR + matching) | [RESULTS.md](../evaluation/end_to_end/RESULTS.md) | 53 v4 test photos (53 signs, 12 photos without a sign) | Services and destinations announced correctly / wrongly / withheld |
+| Whole app on real test photos (v4 detector + OCR + matching) | [RESULTS.md](../evaluation/end_to_end/RESULTS.md) | 53 v4 test photos (53 signs, 12 photos without a sign) | Services and destinations announced correctly / wrongly / withheld |
 | Reference matching | [REFERENCE_MATCHING_RESULTS.md](../evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) | 64 + 49 validation displays, 53 test displays | Correct / withheld / wrong |
 | Matching cutoff on whole images | [PHOTO_BENCHMARK.md](../evaluation/photo_benchmark/PHOTO_BENCHMARK.md) | 40 AI-generated images | Correct destinations |
 | Spoken wording | [tts/README.md](../evaluation/tts/README.md) | 1,923 + 2,748 transcribed clips (two rounds, three Windows voices) | Whisper transcription accuracy |
 | Aiming prompts | [summary-table.md](../evaluation/guiding_prompts/summary-table.md) | Sample photos re-framed into 23 situations (30–31 frames each) | Correct prompt rate |
 | Accessibility (automated) | [axe_results.json](../evaluation/accessibility/axe_results.json) | 5 pages | WCAG 2.0/2.1 A and AA violations (0) |
-| End-to-end speed, local and cloud | [latency.json](../evaluation/latency/latency.json), [latency_azure.json](../evaluation/latency/latency_azure.json) | 45 sample photos × 3 | ms per frame by stage |
+| End-to-end speed, local and cloud (v4 detector) | [latency.json](../evaluation/latency/latency.json), [latency_azure.json](../evaluation/latency/latency_azure.json) | 45 sample photos × 3 | ms per frame by stage |
 
 ## Which numbers are independent
 
-- **Detector (v4, used by the app):** validation chose the model and threshold;
+- **Detector (v4, used by the app before v9):** validation chose the model and threshold;
   the test split was evaluated once. The test result is independent.
-- **Detector (v9):** also chosen on validation, but v9 contains AI-generated
+- **Detector (v9, used by the app):** also chosen on validation, but v9 contains AI-generated
   scenes made in three or four versions each, and versions of one scene can be in
   both training and test. The v9 test score is likely optimistic.
 - **OCR:** the app model was chosen on the test crops, so the OCR test scores

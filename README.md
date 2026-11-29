@@ -14,17 +14,18 @@ first visit after a quiet period loads more slowly while the container starts.
 
 **Results at a glance** (details and caveats in [section 8](#8-results)):
 
-- **Whole app on 53 real test photos:** the correct service number for 17 of 22
-  legible signs and the correct destination for 10 of 16, with 1 wrong of each;
-  nothing announced on the 12 photos without a sign.
-- **Detector (YOLO11s):** the latest model (v9, trained on 3,030 images)
-  scores test mAP50 90.5% and mAP50:95 68.2% on a test set of real and
-  generated images. The app currently runs the earlier v4 model (63.1% and
-  32.7% on real photos). The OpenVINO export runs 6 times faster on a CPU.
+- **Detector (YOLO11s, trained on the v9 dataset of 3,030 images):** test
+  mAP50 90.5% and mAP50:95 68.2% on a test set of real and generated images.
+  The OpenVINO export runs 6 times faster on a CPU.
+- **Whole app on 53 real test photos** (measured with the earlier v4 detector):
+  the correct service number for 17 of 22 legible signs and the correct
+  destination for 10 of 16, with 1 wrong of each; nothing announced on the 12
+  photos without a sign.
 - **OCR (fine-tuned PaddleOCR):** exact match on test crops rose from 64.4% to
   82.2% after fine-tuning.
 - **Speed:** 357 ms per frame on a laptop CPU, 536 ms through the Azure
-  deployment, including the network.
+  deployment, including the network (measured with the v4 detector; v9 uses
+  the same YOLO11s network and input size).
 - The OCR model and the matching cutoff were chosen with the test data in view,
   so the OCR and whole-app figures are not untouched estimates.
 
@@ -97,12 +98,12 @@ git clone https://github.com/busyclasher/P1-14_CVDL_EDS_BusReader.git
 cd P1-14_CVDL_EDS_BusReader
 ```
 
-The app's detector checkpoint (v4 YOLO11s, 18 MB) and the fine-tuned PaddleOCR
+The app's detector checkpoint (YOLO11s trained on v9, 18 MB) and the fine-tuned PaddleOCR
 weights are stored as normal files. The detector is checked against its SHA-256
 at start-up. On Windows, run `git config --global core.longpaths true` before
 cloning; some OCR crop file names are longer than the default Windows path limit.
 
-The v4 archive and v9 experiment checkpoints (about 925 MB) are stored with
+The other v4 and v9 checkpoints (about 925 MB) are stored with
 [Git LFS](https://git-lfs.com). The app does not need them. To clone without
 downloading them:
 
@@ -238,8 +239,8 @@ Photos of Singapore buses were collected and annotated with four box classes:
 
 | Version | Source images | Train / valid / test (after augmentation and clean-up) | Empty images | Used for |
 | --- | ---: | --- | --- | --- |
-| v4 reviewed | 354 real photos | 735 / 53 / 53 | 147 / 10 / 12 | **Detector in the app** |
-| v9 stem-isolated | 3,030 (real + AI-generated) | 6,858 / 294 / 299 | 579 / 20 / 20 | Latest detector experiment |
+| v4 reviewed | 354 real photos | 735 / 53 / 53 | 147 / 10 / 12 | Earlier detector; OCR crops and whole-app test |
+| v9 stem-isolated | 3,030 (real + AI-generated) | 6,858 / 294 / 299 | 579 / 20 / 20 | **Detector in the app** |
 
 **Samples in this repository.** The full datasets are not in Git (145 MB and
 1.7 GB). [data/dataset_samples](data/dataset_samples/README.md) holds 32 labelled
@@ -410,8 +411,8 @@ both datasets. The v9 dataset (3,030 images) raised every model's score.
 
 The v9 validation rows are the baselines without augmentation. With gentle
 augmentation (strategy A, below) YOLO11s reached 0.920 / 0.684 on validation
-and was selected. The app currently runs the v4 YOLO11s (one false detection on
-12 empty test images, median 26 ms per image on a CUDA GPU). The chart is drawn
+and was selected. The app runs this v9 YOLO11s (median 16 ms per image on a
+CUDA GPU); it replaced the v4 YOLO11s, which the app used before. The chart is drawn
 by `scripts/plot_detector_comparison.py`.
 [v4 results](Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md),
 [v9 results](Object-Detection/v9/RESULTS.md).
@@ -479,8 +480,10 @@ empty images. [v9 results](Object-Detection/v9/RESULTS.md),
 [benchmark notebook](Object-Detection/notebooks/object_detection_benchmark.ipynb),
 [all detector runs](Object-Detection/README.md).
 
-The app still runs the v4 YOLO11s: the OCR, matching and speed results below
-were measured with it. The v9 model has not been installed in the app.
+The app now runs the v9 YOLO11s. The whole-app and speed results in sections
+6 and 8 were measured earlier with the v4 YOLO11s. v9 uses the same network and
+input size, so the speed is unchanged; the whole-app accuracy will be measured
+again with v9.
 
 ### 5.3 OCR (reading the text)
 
@@ -649,7 +652,8 @@ The app runs on a laptop with the steps in [section 2](#2-run-the-app). Speed wa
 measured the same way on the laptop and on the cloud deployment
 ([6.2](#62-cloud-torchserve-on-azure)): 45 sample photos, each sent 3 times
 through the running app, with PaddleOCR (`evaluation/latency/run_latency.py`).
-Times are median / p95 in milliseconds.
+Times are median / p95 in milliseconds, measured with the v4 detector (v9 uses
+the same YOLO11s network and input size).
 
 | Measure | Local: Apple M1 CPU, PyTorch | Cloud: Azure, TorchServe, from a laptop in Singapore |
 | --- | ---: | ---: |
@@ -721,7 +725,8 @@ Build and deploy commands: [docs/HOSTING.md](docs/HOSTING.md).
 
 `scripts/export_optimised_detector.py` exports the app's YOLO11s and runs each
 version on the same 44 sample photos with the app's settings (2-core x86 CPU,
-detector call only):
+detector call only). The table was measured on the v4 checkpoint; v9 has the
+same network, so the speed-ups carry over:
 
 | Format | Size | Median ms | Speed-up | PyTorch boxes found (of 161) |
 | --- | ---: | ---: | ---: | ---: |
@@ -737,7 +742,7 @@ the app with an export:
 ```sh
 .venv/bin/python -m pip install -r requirements-optimised.txt
 .venv/bin/python scripts/export_optimised_detector.py --formats openvino
-EDS_DETECTOR_WEIGHTS=models/detector/yolo11s-v4_openvino_model bash scripts/run.sh
+EDS_DETECTOR_WEIGHTS=models/detector/yolo11s-v9_openvino_model bash scripts/run.sh
 ```
 
 [Full comparison](Object-Detection/optimisation/README.md).
@@ -801,14 +806,14 @@ No study with visually impaired users has been run yet (see
 
 | Stage | Test result | Source |
 | --- | --- | --- |
-| Detection, latest model (v9 YOLO11s-A) | mAP50 0.905, mAP50:95 0.682 (299 images)\*\* | [RESULTS.md](Object-Detection/v9/RESULTS.md) |
-| Detection, model in the app (v4 YOLO11s) | mAP50 0.631, mAP50:95 0.327 (53 images) | [RESULTS.md](Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md) |
+| Detection, model in the app (v9 YOLO11s-A) | mAP50 0.905, mAP50:95 0.682 (299 images)\*\* | [RESULTS.md](Object-Detection/v9/RESULTS.md) |
+| Detection, earlier model (v4 YOLO11s) | mAP50 0.631, mAP50:95 0.327 (53 images) | [RESULTS.md](Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md) |
 | OCR (fine-tuned PaddleOCR) | Exact match 64.4% → 82.2%, CER 11.6% → 8.2% (45 crops)\* | [OCR_RESULTS.md](OCR/OCR_RESULTS.md) |
-| **Whole app on real test photos** (detector + OCR + matching) | Services 17 of 22 correct, 1 wrong; destinations 10 of 16 correct, 1 wrong; 0 announcements on 12 photos without a sign\* | [end_to_end/RESULTS.md](evaluation/end_to_end/RESULTS.md) |
+| **Whole app on real test photos** (v4 detector + OCR + matching) | Services 17 of 22 correct, 1 wrong; destinations 10 of 16 correct, 1 wrong; 0 announcements on 12 photos without a sign\* | [end_to_end/RESULTS.md](evaluation/end_to_end/RESULTS.md) |
 | Reference matching (labelled sign boxes) | Destinations 68.8% → 93.8% correct, 0 wrong (16 displays)\* | [REFERENCE_MATCHING_RESULTS.md](evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) |
 | Speech wording | Destinations heard exactly 20.4% → 62.2% (Whisper) | [evaluation/tts](evaluation/tts/README.md) |
-| Speed, local (Apple M1, CPU) | Median 357 ms per frame, p95 713 ms (135 requests) | [latency.json](evaluation/latency/latency.json) |
-| Speed, cloud (Azure, TorchServe) | Median 536 ms per frame including network, p95 771 ms (135 requests) | [latency_azure.json](evaluation/latency/latency_azure.json) |
+| Speed, local (Apple M1, CPU, v4 detector) | Median 357 ms per frame, p95 713 ms (135 requests) | [latency.json](evaluation/latency/latency.json) |
+| Speed, cloud (Azure, TorchServe, v4 detector) | Median 536 ms per frame including network, p95 771 ms (135 requests) | [latency_azure.json](evaluation/latency/latency_azure.json) |
 
 \* The OCR model and the matching cutoff were chosen with the test data in view,
 so these figures are not independent estimates.
@@ -817,8 +822,8 @@ so these figures are not independent estimates.
 matching confirms 22 of 22 service numbers and 15 of 16 destinations. Through
 the whole app, with the detector's own boxes, it is 17 of 22 and 10 of 16: the
 detector missed 12 of the 53 signs, and its boxes give OCR slightly different
-text. Detection therefore offers the largest gain, which the v9 experiment
-targets. Two partial readings ("98" from a 983 sign, "5" from a partly hidden
+text. Detection therefore offered the largest gain, which is why the app now
+uses the v9 detector. Two partial readings ("98" from a 983 sign, "5" from a partly hidden
 75) matched other real services as partial matches; on the Live page a partial
 match is only spoken after two frames in a row agree.
 [Details](evaluation/end_to_end/RESULTS.md).
@@ -854,8 +859,8 @@ The v4 detector figure is an independent estimate on real photos.
 - New or changed routes need only an updated CSV; no retraining.
 - Other operators or cities: add a few hundred annotated photos with the same
   four classes and fine-tune from the current weights.
-- Use the v9 detector in the app after re-measuring OCR and matching with its
-  crops.
+- Re-measure the whole app with the v9 detector on new real photos that are in
+  neither the v4 nor the v9 training data.
 - Track each bus over several frames to combine readings and to announce when a
   bus is arriving or leaving.
 
@@ -902,7 +907,7 @@ reference list it could read:
 
 ```text
 Object-Detection/   Detector: runs and results per dataset version, checkpoints, exports
-  baseline/  v4/  v9/     Runs for each dataset version (v4 = the app's detector)
+  baseline/  v4/  v9/     Runs for each dataset version (v9 = the app's detector)
   weights/  optimisation/  notebooks/   Checkpoint backups, ONNX/OpenVINO exports, benchmark notebook
 OCR/                OCR: results, raw runs, scoring, labels, fine-tuning code and runs
   runs/  scoring/  training/  colab/  dataset/  review/  layouts/  annotations/
@@ -946,7 +951,7 @@ Further reading:
 | Topic | Document |
 | --- | --- |
 | Data | [data/README.md](data/README.md), [dataset samples](data/dataset_samples/README.md), [training datasets](data/training/README.md), [annotation guide](docs/annotation/guide.md), [data-preparation phases](docs/data_preparation/README.md) |
-| Detection | [overview and all runs](Object-Detection/README.md), [v4 results (app)](Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md), [v9 results](Object-Detection/v9/RESULTS.md), [benchmark notebook](Object-Detection/notebooks/object_detection_benchmark.ipynb), [detector deployment](Object-Detection/DEPLOYMENT.md) |
+| Detection | [overview and all runs](Object-Detection/README.md), [v9 results (app)](Object-Detection/v9/RESULTS.md), [v4 results](Object-Detection/v4/01760a841333/runs/v4-reviewed-01/RESULTS.md), [benchmark notebook](Object-Detection/notebooks/object_detection_benchmark.ipynb), [detector deployment](Object-Detection/DEPLOYMENT.md) |
 | OCR | [overview and folder index](OCR/README.md), [results](OCR/OCR_RESULTS.md), [run index](OCR/runs/README.md), [fine-tuning](OCR/colab/ocr_finetune/README.md) |
 | Reference matching | [rules and settings](docs/REFERENCE_MATCHING.md), [results](evaluation/reference_matching/REFERENCE_MATCHING_RESULTS.md) |
 | Speech | [wording evaluation](evaluation/tts/README.md) |
