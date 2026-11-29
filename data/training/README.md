@@ -9,7 +9,7 @@ Classes (all versions): `front_eds` (whole display panel), `front_eds_num`
 `front_eds_destination` (destination). Rules: [annotation guide](../../docs/annotation/guide.md).
 
 <a id="v9"></a>
-## v9: `2026-11-25-roboflow-v9-stem-isolated/` (latest experiment)
+## v9: `2026-11-25-roboflow-v9-stem-isolated/` (detector used by the app)
 
 Source: Roboflow project Front EDS, version 9
 ([public on Roboflow Universe](https://universe.roboflow.com/jy-workspace/front-eds/dataset/9), CC BY 4.0).
@@ -50,7 +50,7 @@ a new training or evaluation run needs the extracted export. Results:
 [v9 detector results](../../Object-Detection/v9/RESULTS.md).
 
 <a id="v4"></a>
-## v4: `2026-11-05-roboflow-v4-reviewed/` (detector used by the app)
+## v4: `2026-11-05-roboflow-v4-reviewed/` (earlier detector)
 
 Source: Roboflow project Front EDS, version 4 (export dated 5 November 2026,
 CC BY 4.0). 354 source photos: 164 phone screenshots, 114 carried over from an

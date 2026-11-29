@@ -30,11 +30,15 @@ def model_catalog(settings, pipeline=None) -> dict:
     root = settings.root
     detector = settings.detector_path
     detector_hash = file_hash(detector) if detector.is_file() else None
+    v9_hash = "44bec14038815655341ddb8b9d8859ed9fe52d8223d29bcadc3cd30c1d6f3522"
     v4_hash = "97150601de39a999754015648cad2ef930842d52e8e37eb77d7576ffe2da33b5"
     baseline_hash = "01d832cb6eda71dcf4a88e6ebbafc080f9dc299be8161c76ab15c75f7c60c2e3"
-    if detector_hash == v4_hash or (detector_hash is None and "01760a841333" in str(detector)):
+    if detector_hash == v9_hash or (detector_hash is None and "43159c679cbe" in str(detector)):
+        detector_id, expected_hash, operating_confidence = "eds-yolo11s-v9-gentle-aug", v9_hash, .50
+        detector_note = "Validation-selected YOLO11s (gentle augmentation) trained on the v9 dataset."
+    elif detector_hash == v4_hash or (detector_hash is None and "01760a841333" in str(detector)):
         detector_id, expected_hash, operating_confidence = "eds-yolo11s-v4-reviewed-01", v4_hash, .50
-        detector_note = "Validation-selected YOLO11s from the reviewed-v4 experiment; human annotation review remains open."
+        detector_note = "Earlier YOLO11s from the reviewed-v4 experiment."
     elif detector_hash == baseline_hash:
         detector_id, expected_hash, operating_confidence = "eds-yolo11s-baseline-01", baseline_hash, .20
         detector_note = "Historical baseline-01 YOLO11s checkpoint."

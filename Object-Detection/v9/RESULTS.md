@@ -87,9 +87,9 @@ Its [status](43159c679cbe/runs/v9-tuning-01/yolo11s-gentle_aug/status.json)
 marks training, validation, and test saved. An identical backup is in
 [Object-Detection/weights/v9](../weights/v9/43159c679cbe/runs/v9-tuning-01/yolo11s-gentle_aug/best.pt).
 
-## Comparison with the v4 detector used by the app
+## Comparison with the earlier v4 detector
 
-| | v4 YOLO11s (app default) | v9 YOLO11s-A |
+| | v4 YOLO11s (earlier app detector) | v9 YOLO11s-A (app detector) |
 | --- | ---: | ---: |
 | Training images | 735 | 6,858 |
 | Test images | 53 | 299 |
@@ -99,8 +99,10 @@ marks training, validation, and test saved. An identical backup is in
 
 The two test sets are different (v9's includes AI-generated scenes related to
 training scenes), so the numbers are not a like-for-like comparison. The app
-still uses v4: the OCR, matching and latency results in the main README were
-measured with v4 crops.
+now uses v9 YOLO11s-A
+([configuration](43159c679cbe/runs/v9-tuning-01/yolo11s-gentle_aug/detector_config.json)).
+The whole-app and latency results in the main README were measured earlier with
+the v4 detector.
 
 ## Artifact and review status
 

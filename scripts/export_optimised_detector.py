@@ -33,16 +33,16 @@ from PIL import Image
 os.environ.setdefault('YOLO_AUTOINSTALL', 'false')
 
 ROOT = Path(__file__).resolve().parents[1]
-CHECKPOINT = ROOT / 'Object-Detection/v4/01760a841333/runs/v4-reviewed-01/checkpoints/yolo11s-best.pt'
+CHECKPOINT = ROOT / 'Object-Detection/v9/43159c679cbe/runs/v9-tuning-01/yolo11s-gentle_aug/checkpoints/yolo11s-best.pt'
 EXPORT_DIR = ROOT / 'models/detector'
 OUT = ROOT / 'Object-Detection/optimisation/results.json'
 SAMPLES = ROOT / 'data/samples'
 SETTINGS = dict(imgsz=640, conf=.50, iou=.70, max_det=100, device='cpu', verbose=False)
 FORMATS = {
-    'onnx': dict(format='onnx', simplify=True, dynamic=True, name='yolo11s-v4.onnx'),
-    'onnx-static': dict(format='onnx', simplify=True, dynamic=False, name='yolo11s-v4-static.onnx'),
-    'openvino': dict(format='openvino', dynamic=True, name='yolo11s-v4_openvino_model'),
-    'openvino-int8': dict(format='openvino', dynamic=True, int8=True, name='yolo11s-v4_int8_openvino_model'),
+    'onnx': dict(format='onnx', simplify=True, dynamic=True, name='yolo11s-v9.onnx'),
+    'onnx-static': dict(format='onnx', simplify=True, dynamic=False, name='yolo11s-v9-static.onnx'),
+    'openvino': dict(format='openvino', dynamic=True, name='yolo11s-v9_openvino_model'),
+    'openvino-int8': dict(format='openvino', dynamic=True, int8=True, name='yolo11s-v9_int8_openvino_model'),
 }
 
 
@@ -108,7 +108,7 @@ def export(name, workdir):
     if target.exists():
         return target
     workdir.mkdir(parents=True, exist_ok=True)
-    copy = workdir / 'yolo11s-v4.pt'
+    copy = workdir / 'yolo11s-v9.pt'
     shutil.copy2(CHECKPOINT, copy)
     if spec.get('int8'):
         spec['data'] = str(calibration_yaml(workdir / 'calibration'))

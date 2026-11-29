@@ -6,6 +6,11 @@ app's settings: v4 YOLO11s, fine-tuned PaddleOCR and reference matching (cutoff
 65, margin 10). Every earlier accuracy figure scores one stage on its own; this
 one chains all of them.
 
+The app has since switched to the v9 YOLO11s detector. These results are for the
+v4 detector and have not yet been re-measured with v9. The v9 training data may
+include these v4 test photos, so a re-run needs new real photos to be a fair
+test.
+
 - Photos: 53 real photos (41 with a sign, 53 signs in total; 12 with no sign).
   SHA-256 of each photo is in [results.json](results.json).
 - Gold labels: the same human-checked service numbers and destination answer key
@@ -58,8 +63,8 @@ The difference comes from the detection stage: 12 signs were not found, and the
 detector's boxes differ from the labelled ones, so OCR reads different text and
 the matcher withholds more destinations. The same effect shows on validation,
 where matching on detector crops confirmed 8 of 10 destinations against 16 of 17
-on labelled boxes. Detection therefore offers the largest gain, which the v9
-experiment (about nine times more training images) targets.
+on labelled boxes. Detection therefore offered the largest gain, which is why
+the app now uses the v9 detector (about nine times more training images).
 
 ## Limits
 

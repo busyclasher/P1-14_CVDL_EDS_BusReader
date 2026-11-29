@@ -17,14 +17,14 @@ class Detector:
         if not settings.detector_path.exists():
             raise RuntimeError('YOLO11s checkpoint is missing.')
         if settings.detector_weights is None:
-            config_path = settings.root / 'Object-Detection/v4/01760a841333/runs/v4-reviewed-01/detector_config.json'
+            config_path = settings.root / 'Object-Detection/v9/43159c679cbe/runs/v9-tuning-01/yolo11s-gentle_aug/detector_config.json'
             expected = json.loads(config_path.read_text(encoding='utf-8'))['checkpoint_sha256']
             digest = hashlib.sha256()
             with settings.detector_path.open('rb') as stream:
                 for chunk in iter(lambda: stream.read(1024 * 1024), b''):
                     digest.update(chunk)
             if digest.hexdigest() != expected:
-                raise RuntimeError('Default v4 YOLO11s checkpoint SHA-256 mismatch.')
+                raise RuntimeError('Default v9 YOLO11s checkpoint SHA-256 mismatch.')
         import torch
         from ultralytics import YOLO
         torch.set_num_threads(settings.torch_threads)

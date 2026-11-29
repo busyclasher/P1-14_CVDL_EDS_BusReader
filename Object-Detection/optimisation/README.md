@@ -1,6 +1,6 @@
 # Optimised detector exports
 
-The app's YOLO11s detector (v4, `yolo11s-best.pt`) was exported to ONNX and
+The YOLO11s detector the app used at the time (v4, `yolo11s-best.pt`) was exported to ONNX and
 OpenVINO and compared with the PyTorch checkpoint on the same 44 sample photos
 (`data/samples/`, excluding the augmentation previews), 3 repeats each, with the
 app's settings: 640 px, confidence 0.50, NMS IoU 0.70.
@@ -34,6 +34,11 @@ Findings:
 
 Raw numbers: [results.json](results.json).
 
+The app now uses the v9 YOLO11s. It has the same network and input size, so the
+speed-ups above apply to it; the box agreement figures are for v4. The export
+script now exports the v9 checkpoint (`yolo11s-v9*` files) and rewrites
+`results.json` when run.
+
 ## Reproduce
 
 ```sh
@@ -46,8 +51,8 @@ Exports are written to `models/detector/` (ignored by Git).
 ## Use an export in the app
 
 ```sh
-EDS_DETECTOR_WEIGHTS=models/detector/yolo11s-v4_openvino_model bash scripts/run.sh   # OpenVINO
-EDS_DETECTOR_WEIGHTS=models/detector/yolo11s-v4.onnx bash scripts/run.sh             # ONNX
+EDS_DETECTOR_WEIGHTS=models/detector/yolo11s-v9_openvino_model bash scripts/run.sh   # OpenVINO
+EDS_DETECTOR_WEIGHTS=models/detector/yolo11s-v9.onnx bash scripts/run.sh             # ONNX
 ```
 
 The app loads the export through Ultralytics, checks that the four class names

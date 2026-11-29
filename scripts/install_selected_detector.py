@@ -1,4 +1,4 @@
-"""Install the current v4 YOLO11s checkpoint; old baseline config stays selectable."""
+"""Install the current v9 YOLO11s checkpoint; older configs stay selectable with --config."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import shutil
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = ROOT / "Object-Detection/v4/01760a841333/runs/v4-reviewed-01/detector_config.json"
+CONFIG = ROOT / "Object-Detection/v9/43159c679cbe/runs/v9-tuning-01/yolo11s-gentle_aug/detector_config.json"
 BASELINE_SOURCE = ROOT / ".runtime/object_detection_benchmark/bf938f526d2c/runs/baseline-01/yolo11s/weights/best.pt"
 
 

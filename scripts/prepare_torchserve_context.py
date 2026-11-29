@@ -39,7 +39,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('destination', type=Path)
     parser.add_argument('--archiver', default='torch-model-archiver')
-    parser.add_argument('--onnx', type=Path, nargs='?', const=ROOT / 'models/detector/yolo11s-v4.onnx',
+    parser.add_argument('--onnx', type=Path, nargs='?', const=ROOT / 'models/detector/yolo11s-v9.onnx',
                         help='package the ONNX export instead of the PyTorch checkpoint')
     args = parser.parse_args()
     prepare(args.destination.resolve(), args.archiver, args.onnx)

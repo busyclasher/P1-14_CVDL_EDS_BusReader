@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "model_id": "eds-yolo11s-v9-gentle-aug",
+  "status": "application_default",
+  "architecture": "YOLO11s",
+  "selection_basis": "Highest validation mAP50:95 among the seven v9 candidates (YOLO11n, YOLO11s and DETR-ResNet50 baselines and four YOLO tuning variants); confidence chosen using validation F1",
+  "dataset_manifest_sha256": "43159c679cbe4ea7d3b791ef106d66ce7795a10307155fbc33863205868198d7",
+  "checkpoint_sha256": "44bec14038815655341ddb8b9d8859ed9fe52d8223d29bcadc3cd30c1d6f3522",
+  "checkpoint_local_path": "Object-Detection/v9/43159c679cbe/runs/v9-tuning-01/yolo11s-gentle_aug/weights/best.pt",
+  "checkpoint_install_path": "Object-Detection/v9/43159c679cbe/runs/v9-tuning-01/yolo11s-gentle_aug/checkpoints/yolo11s-best.pt",
+  "input_size": 640,
+  "confidence": 0.5,
+  "nms_iou": 0.7,
+  "max_detections": 100,
+  "class_contract": [
+    {"model_id": 0, "model_label": "front_eds", "api_label": "eds", "meaning": "Complete visible front- or side-facing EDS panel"},
+    {"model_id": 1, "model_label": "front_eds_num", "api_label": "bus_number", "meaning": "Complete service-number group"},
+    {"model_id": 2, "model_label": "front_eds_route", "api_label": "route", "meaning": "Intermediate route or landmark text"},
+    {"model_id": 3, "model_label": "front_eds_destination", "api_label": "destination", "meaning": "Final destination, terminal or interchange text"}
+  ],
+  "final_test": {"split": "test", "images": 299, "map50": 0.905, "map50_95": 0.682,
+                 "note": "The test set mixes real and AI-generated images, and other versions of some test scenes are in training."},
+  "checkpoint_tracked_in_git": true,
+  "application_default_changed": true
+}

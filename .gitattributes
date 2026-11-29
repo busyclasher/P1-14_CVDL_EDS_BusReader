@@ -6,4 +6,5 @@
 /Object-Detection/**/*.bin filter=lfs diff=lfs merge=lfs -text
 /Object-Detection/v4/ocr_handoff_package/*.zip filter=lfs diff=lfs merge=lfs -text
 # Exception: the app's detector is a normal file, verified by SHA-256 at start-up.
+/Object-Detection/v9/43159c679cbe/runs/v9-tuning-01/yolo11s-gentle_aug/checkpoints/yolo11s-best.pt -filter -diff -merge -text
 /Object-Detection/v4/01760a841333/runs/v4-reviewed-01/checkpoints/yolo11s-best.pt -filter -diff -merge -text

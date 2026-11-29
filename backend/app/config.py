@@ -83,7 +83,7 @@ class Settings(BaseModel):
     def detector_path(self):
         return self._path(
             self.detector_weights,
-            'Object-Detection/v4/01760a841333/runs/v4-reviewed-01/checkpoints/yolo11s-best.pt',
+            'Object-Detection/v9/43159c679cbe/runs/v9-tuning-01/yolo11s-gentle_aug/checkpoints/yolo11s-best.pt',
         )
 
     @property

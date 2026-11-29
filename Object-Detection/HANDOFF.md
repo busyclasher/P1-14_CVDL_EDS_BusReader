@@ -14,8 +14,8 @@ The [v4 validation crop handoff](v4/01760a841333/runs/v4-reviewed-01/OCR_HANDOFF
 is committed as individual annotation and detector-predicted crop files.
 The [validation NMS/failure review](v4/01760a841333/runs/v4-reviewed-01/validation_review/REVIEW.md)
 and [tested v4 detector configuration](v4/01760a841333/runs/v4-reviewed-01/detector_config.json)
-are also saved. The v4 checkpoint is now installed as the application default
-and passed a local detection/crop smoke test at confidence `0.50`, NMS `0.70`.
+are also saved. The v4 checkpoint was installed as the application default
+(later replaced by the v9 YOLO11s, see [DEPLOYMENT.md](DEPLOYMENT.md)) and passed a local detection/crop smoke test at confidence `0.50`, NMS `0.70`.
 The older `baseline-01` result and weights remain preserved as historical
 documentation. The sections below describe that earlier baseline separately.
 
